@@ -25,10 +25,21 @@ import updater  # noqa: E402
 
 
 def cmd_update_check(a):
-    """Diagnostics > Check for updates: this build, the newest release, newer or not (JSON for the card; only on click)"""
+    """Diagnostics > Check for updates: this build, the newest release, newer or not (JSON for the card; only on click).
+    (2026-12-21, the user's window: "Could not check: the plugin gave no answer (exit 0)") Greyhound reads a question's answer from
+    <plugin data>\\update-check.json, never from what is printed: it was only printed, so the button never worked in the window
+    (the 2026-12-13 Map Kit version neither). The answer goes into that file; it is printed too, for a command line."""
+    import os
     r = updater.check()
     r['last'] = updater.last_result()
-    print(json.dumps(r))
+    text = json.dumps(r)
+    d = Path(os.environ.get('GREYHOUND_PLUGIN_DATA') or _HERE / 'plugin_data')
+    try:
+        d.mkdir(parents=True, exist_ok=True)
+        (d / 'update-check.json').write_text(text, encoding='utf8')
+    except OSError as e:
+        print('!! update-check.json was not written in %s (%s: %s): Greyhound cannot show this answer' % (d, type(e).__name__, e))
+    print(text)
     return 0
 
 
