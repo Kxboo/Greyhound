@@ -469,7 +469,7 @@ function exportCard(api) {
     if (!L.length) return;
     // (2026-12-14, the user: "one row the user can select from different maps so they all use the same buttons ... like a dropdown of map
     // selections") one picker for every export, its folder under it, and ONE row of buttons for the picked one; rare actions under More.
-    const key = e => e.package || e.folder;
+    const key = e => e.package || e.folder + (e.into ? "@" + e.into : "");
     if (!L.some(e => key(e) === pickedExport)) pickedExport = key(L.find(e => e.this_map) || L.find(e => e.installed === "installed") || L[0]);
     const kindName = e => e.kind === "gallery" ? "gallery" : e.kind === "fxgallery" ? "effects gallery" : "full map";
     const instName = e => e.no_package ? "Installed, package gone" : !e.package ? "" : e.installed === "installed" ? "Installed" : e.installed === "partly installed" ? "Partly installed" : "Not installed";
@@ -478,7 +478,7 @@ function exportCard(api) {
       + '<div class="h exp-pick-info" style="overflow-wrap:anywhere;padding:6px 0 8px"></div><div class="exp-row-btns" style="display:flex;gap:6px;flex-wrap:wrap"></div>';
     box.appendChild(wrap);
     const sel = wrap.querySelector(".exp-pick");
-    sel.innerHTML = L.map(e => `<option value="${esc(key(e))}">${esc(e.name + " · " + kindName(e) + (instName(e) ? " · " + instName(e) : "") + (e.state === "done" ? "" : " · " + e.state) + (e.this_map ? " · the loaded map" : ""))}</option>`).join("");
+    sel.innerHTML = L.map(e => `<option value="${esc(key(e))}">${esc(e.name + " · " + (e.into ? "inside your map " + e.into : kindName(e)) + (instName(e) ? " · " + instName(e) : "") + (e.state === "done" ? "" : " · " + e.state) + (e.this_map ? " · the loaded map" : ""))}</option>`).join("");
     sel.value = pickedExport;
     const draw = () => {
       const e = L.find(x => key(x) === pickedExport) || L[0];
@@ -492,7 +492,9 @@ function exportCard(api) {
       }
       // (2026-12-21, the user: "Does inject world work if the user deleted their previous greyhound which held their packages?") a map installed
       // in Black Ops III whose package folder is not here: Inject world needs only Black Ops III's own files, so it is offered by the map's name
-      if (e.no_package) info.append("In Black Ops III, but its package folder is not here any more (an older Greyhound folder deleted or moved?). Inject world still works: it reads only Black Ops III's own files. Install, Repair and Uninstall need the package. ");
+      if (e.no_package) info.append(e.into
+        ? "Installed into your map " + e.into + " (Install into my map), but its package folder is not here any more. Inject world still works on " + e.into + ": it reads only Black Ops III's own files (the Cold War prefab must still sit at 0 0 0, not turned). Uninstall needs the package. "
+        : "In Black Ops III, but its package folder is not here any more (an older Greyhound folder deleted or moved?). Inject world still works: it reads only Black Ops III's own files. Install, Repair and Uninstall need the package. ");
       if (e.parts_left.length && e.kind === "map") info.append("Still to do: " + e.parts_left.join(", ") + " · ");
       info.append(e.package || e.folder);
       info.style.color = e.state === "done" ? "" : "var(--warn, #d9a441)";
@@ -572,7 +574,7 @@ function exportCard(api) {
       if (answer !== "go") return;
     }
     if (action === "world") {
-      const answer = await api.dialog("Inject the world into " + e.name + "?", "Do this after Compile + Light in the Launcher (with the world prefab, as usual), with Radiant and Black Ops III closed. A window opens: it takes the world pieces out of the compiled map and adds their triangles as world surfaces, which stops the flicker, then asks you to type YES before it writes anything (a copy of the compiled map is kept). Then Link the map: Link only, do not run Light again after it (Light would bake over the injected map). A new Compile undoes it: run it again after every Compile + Light. Inject collision compiles the map again too: when you use both, run Inject collision first.",
+      const answer = await api.dialog("Inject the world into " + (e.into ? "your map " + e.into + " (Cold War " + e.name + ")" : e.name) + "?", "Do this after Compile + Light in the Launcher (with the world prefab, as usual), with Radiant and Black Ops III closed. A window opens: it takes the world pieces out of the compiled map and adds their triangles as world surfaces, which stops the flicker, then asks you to type YES before it writes anything (a copy of the compiled map is kept). Then Link the map: Link only, do not run Light again after it (Light would bake over the injected map). A new Compile undoes it: run it again after every Compile + Light. Inject collision compiles the map again too: when you use both, run Inject collision first.",
         [{ id: "cancel", label: "Cancel" }, { id: "go", label: "Inject the world", primary: true }]);
       if (answer !== "go") return;
     }
@@ -607,8 +609,8 @@ function exportCard(api) {
     }
     // (2026-12-21 review) a Greyhound started before this Map Kit was installed does not store cwbo3pkgmap (it learns the Map Kit's settings when
     // it starts): said, instead of a window that says "no package was chosen"
-    if (e.no_package && !("cwbo3pkgmap" in api.app.settings())) { api.toast("Restart Greyhound first: the Map Kit was updated while it was running", "err"); return; }
-    await api.app.setSettings({ cwbo3pkgaction: action, cwbo3pkgfolder: e.package, cwbo3pkgpart: part || "", cwbo3pkgmap: e.no_package ? e.name : "" });
+    if (e.no_package && !("cwbo3pkgmap" in api.app.settings() && "cwbo3pkginto" in api.app.settings())) { api.toast("Restart Greyhound first: the Map Kit was updated while it was running", "err"); return; }
+    await api.app.setSettings({ cwbo3pkgaction: action, cwbo3pkgfolder: e.package, cwbo3pkgpart: part || "", cwbo3pkgmap: e.no_package ? e.name : "", cwbo3pkginto: e.no_package && e.into ? e.into : "" });
     const r = await api.run("package-bo3");
     api.toast(r && r.ok ? "A window opened: it shows what will happen and asks first" : "Could not start: " + ((r && r.message) || "unknown error"), r && r.ok ? "ok" : "err");
   };

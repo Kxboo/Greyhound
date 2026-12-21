@@ -89,6 +89,37 @@ try:
     check('an old "Not installed" export of mp_gone and the installed mp_gone (package gone) are both listed',
           sorted((r['name'], bool(r.get('no_package'))) for r in rows if r['name'] == 'mp_gone') == [('mp_gone', False), ('mp_gone', True)], rows)
 
+    # (2026-12-21, the user: "Add it first") a Cold War map installed INTO a map of the user's own, package gone: found from that map's .map
+    (bo3 / 'map_source' / 'zm').mkdir(parents=True, exist_ok=True)
+    (bo3 / 'usermaps' / 'zm_mine').mkdir(parents=True, exist_ok=True)
+    (bo3 / 'map_source' / 'zm' / 'zm_mine.map').write_text('iwmap 4\n// entity 0\n{\n"classname" "worldspawn"\n}\n// entity 1\n{\nguid "{X}"\n'
+                                                       '"classname" "misc_prefab"\n"angles" "0 0 0"\n"model" "_prefabs/cold_war/mp_into_only/'
+                                                       'mp_into_only_cold_war.map"\n"origin" "0 0 0"\n}\n')
+    (bo3 / 'map_source' / 'mp').mkdir(parents=True, exist_ok=True)
+    (bo3 / 'map_source' / 'mp' / 'mp_gone.map').write_text('{\n"classname" "misc_prefab"\n"model" "_prefabs/cold_war/mp_gone/mp_gone_cold_war.map"\n}\n')
+    into = bo3map.installed_into_your_maps(set())
+    check('a Cold War map installed INTO a map of yours is found from that map (a Cold War map\'s own map is not)',
+          [(r['name'], r['into']) for r in into] == [('mp_into_only', 'zm_mine')], into)
+    check('... unless a package already lists it', bo3map.installed_into_your_maps({'mp_into_only@zm_mine'}) == [])
+    rows = bo3map.exports_list()
+    check('Your exports shows it', any(r.get('into') == 'zm_mine' and r['name'] == 'mp_into_only' and r.get('no_package') for r in rows), rows)
+    seen = []
+    bo3map.subprocess.Popen = lambda cmd, **k: seen.append((cmd, k.get('cwd')))
+    try:
+        r = bo3map.package_action(N(action='world', package=None, map='mp_into_only', into='zm_mine', part=None))
+        check('Inject world by name INTO your map: --map and --into', r == 0 and seen and '--map mp_into_only' in seen[0][0]
+              and '--into zm_mine' in seen[0][0], seen)
+        seen.clear()
+        bo3map.greyhound_settings = lambda: {'cwbo3pkgaction': 'world', 'cwbo3pkgfolder': '', 'cwbo3pkgmap': 'mp_into_only', 'cwbo3pkginto': 'zm_mine'}
+        r = bo3map.package_action(N(action=None, package=None, map=None, into=None, part=None))
+        check('... the card\'s choice (cwbo3pkginto) reaches it the same way', r == 0 and seen and '--into zm_mine' in seen[0][0], seen)
+        seen.clear()
+        r = bo3map.package_action(N(action='world', package=None, map='mp_into_only', into='zm mine; x', part=None))
+        check('... a name that is not a map name is refused', r == 2 and not seen, seen)
+    finally:
+        bo3map.subprocess.Popen = real_popen
+        bo3map.greyhound_settings = lambda: {}
+
     # the materials plug-in's side, run for real on the made-up folder: it reads Black Ops III, finds no compiled map and stops before writing
     # cw_bo3.py's own code runs here; the injector it starts runs for real with its output read (in a test there is no console for it to show in)
     import runpy
@@ -100,8 +131,9 @@ try:
         return r.returncode
     real_call, subprocess.call = subprocess.call, run_child
     try:
-        rc = runpy.run_path(str(Path(MATERIALS) / 'cw_bo3.py'), run_name='cw_bo3_under_test')['main'](
-            ['inject-world', '--map', 'mp_gone', '--bo3', str(bo3), '--yes'])
+        cw_main = runpy.run_path(str(Path(MATERIALS) / 'cw_bo3.py'), run_name='cw_bo3_under_test')['main']
+        rc = cw_main(['inject-world', '--map', 'mp_gone', '--bo3', str(bo3), '--yes'])
+        rc2 = cw_main(['inject-world', '--map', 'mp_into_only', '--into', 'zm_mine', '--bo3', str(bo3), '--yes'])
     finally:
         subprocess.call = real_call
     cmd, crc, out = calls[0] if calls else ([], None, '')
@@ -109,6 +141,9 @@ try:
           and '--package' not in cmd and str(bo3) in cmd and cmd[2].endswith('inject_world.py'), cmd)
     check('... which reads the installed prefab and stops before writing (not compiled yet, or a BO3 tool is open)', rc != 0 and crc != 0 and (
         'mp_gone.d3dbsp is not compiled yet' in out or 'close ' in out), out)
+    cmd2, crc2, out2 = calls[1] if len(calls) > 1 else ([], None, '')
+    check('cw_bo3.py inject-world --map --into: the Cold War map\'s pieces, YOUR map\'s compiled map', '--into' in cmd2 and 'zm_mine' in cmd2
+          and 'installed into your map zm_mine' in out2 and ('zm_mine.d3dbsp is not compiled yet' in out2 or 'close ' in out2) and rc2 != 0, out2)
     check('... nothing was written into the made-up Black Ops III', not list((bo3 / 'share').rglob('*.*')), list((bo3 / 'share').rglob('*.*')))
     p = subprocess.run([sys.executable, '-I', str(Path(MATERIALS) / 'cw_bo3.py'), 'inject-world'], capture_output=True, text=True, timeout=120,
                        cwd=str(MATERIALS))
@@ -123,9 +158,11 @@ try:
     check('a Greyhound started before this Map Kit says to restart (instead of "no package was chosen")', '"cwbo3pkgmap" in api.app.settings()' in card
           and 'Restart Greyhound first' in card)
     check('the Inject world dialog says Link only, no Light after it', 'Link only, do not run Light again after it' in card)
+    check('the card passes the map of yours (cwbo3pkginto) for an into row', 'cwbo3pkginto: e.no_package && e.into ? e.into : ""' in card
+          and '"inside your map " + e.into' in card)
     import json
     m = json.loads((PLUGIN / 'plugin.json').read_text(encoding='utf-8-sig'))
-    check('cwbo3pkgmap is one of the Map Kit\'s own Greyhound settings', 'cwbo3pkgmap' in m.get('app_settings', {}))
+    check('cwbo3pkgmap and cwbo3pkginto are the Map Kit\'s own Greyhound settings', {'cwbo3pkgmap', 'cwbo3pkginto'} <= set(m.get('app_settings', {})))
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 print('%d ok, %d bad' % (ok, bad))

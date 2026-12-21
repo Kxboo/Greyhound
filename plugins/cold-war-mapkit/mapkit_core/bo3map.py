@@ -281,6 +281,16 @@ def exports_list(this_label=None):
     # (2026-12-21) package gone: Inject world still works from Black Ops III. Only an INSTALLED row of the same name covers it (review: a stale
     # "Not installed" export of that name hid the installed map, and no row offered Inject world)
     out += installed_without_package(e['name'] for e in out if e.get('installed') in ('installed', 'partly installed'))
+    # (2026-12-21) and the ones installed INTO a map of the user's own, package gone (the map's .map names the Cold War prefab)
+    covered = set()
+    for e in out:
+        if e.get('package') and e.get('installed') in ('installed', 'partly installed'):
+            try:
+                t = (Path(e['package']) / 'installer' / 'install_into_map.txt').read_text(encoding='utf-8-sig').strip().splitlines()
+                covered.add('%s@%s' % (e['name'].lower(), t[0].strip().lower()))
+            except (OSError, IndexError):
+                pass
+    out += installed_into_your_maps(covered)
     # (2026-12-14, the user: "add inject collision there too") which packages carry Cold War's collision (inject_collision.bat): the card's
     # More menu offers Inject collision only for those
     for e in out:
@@ -448,7 +458,8 @@ def package_action(a):
     mapname = (getattr(a, 'map', None) or gs.get('cwbo3pkgmap') or '').strip().lower()
     # (2026-12-21 review) --map on the command line wins over a package the card chose earlier (it stays in greyhound.json)
     if action == 'world' and mapname and (not given or (getattr(a, 'map', None) and not getattr(a, 'package', None))):
-        return inject_world_by_name(mapname)
+        into = (getattr(a, 'into', None) if getattr(a, 'map', None) else gs.get('cwbo3pkginto')) or ''
+        return inject_world_by_name(mapname, into.strip().lower() or None)
     if not given:
         print('!! no package was chosen (press Install or Uninstall beside an export on the card in Greyhound)')
         return 2
@@ -572,13 +583,14 @@ def package_action(a):
     return 0
 
 
-def inject_world_by_name(name):
+def inject_world_by_name(name, into=None):
     """(2026-12-21, the user: "Does inject world work if the user deleted their previous greyhound which held their packages?") Inject world
     reads only Black Ops III's own files (the installed world prefab and models, the GDTs, the compiled map), so a map whose package folder is
     gone is injected by its name: cw_bo3.py inject-world --map, in a window that shows what it will do and asks first"""
-    if not re.fullmatch(r'[a-z0-9_]{1,63}', name):
-        print('!! "%s" is not a map name' % name)
-        return 2
+    for n in [name] + ([into] if into else []):
+        if not re.fullmatch(r'[a-z0-9_]{1,63}', n):
+            print('!! "%s" is not a map name' % n)
+            return 2
     plug = mexport.bo3_plugin()
     if plug is None:
         print(mexport.bo3_missing('injecting the world'))
@@ -588,14 +600,53 @@ def inject_world_by_name(name):
         print('!! no Black Ops III folder found: choose it in Greyhound\'s settings')
         return 2
     from .common import window_line
-    cmd = window_line(subprocess.list2cmdline([sys.executable, '-u', str(plug), 'inject-world', '--map', name, '--bo3', str(bo3)]))
+    cmd = window_line(subprocess.list2cmdline([sys.executable, '-u', str(plug), 'inject-world', '--map', name, '--bo3', str(bo3)]
+                                              + (['--into', into] if into else [])))
     new_console = getattr(subprocess, 'CREATE_NEW_CONSOLE', 0)
     try:
         subprocess.Popen(cmd, cwd=str(Path(plug).parent), creationflags=new_console | 0x01000000)          # CREATE_BREAKAWAY_FROM_JOB
     except OSError:
         subprocess.Popen(cmd, cwd=str(Path(plug).parent), creationflags=new_console)
-    print('A window opened: it shows what it will inject into the compiled map %s and asks first (then Link the map)' % name)
+    print('A window opened: it shows what it will inject into the compiled map %s and asks first (then Link the map)' % (into or name))
     return 0
+
+
+_COLD_WAR_PREFAB = re.compile(rb'"model"\s+"_prefabs[/\\]cold_war[/\\]([^/\\"]+)[/\\]', re.I)
+
+
+def installed_into_your_maps(covered):
+    """(2026-12-21, the user: "Add it first") Cold War maps installed INTO one of the user's own maps ("Install into my map" adds ONE
+    misc_prefab "_prefabs/cold_war/<cold war map>/..." at 0 0 0 to map_source\\<mp|zm|cp>\\<map>.map): found by reading those .map files,
+    so Inject world works without the package that recorded the choice. covered = "<cold war map>@<your map>" already listed with a package.
+    -> rows (name = the Cold War map, into = the user's map)"""
+    try:
+        bo3 = bo3_folder()
+    except Exception:          # noqa: BLE001 - the list still shows every other row
+        bo3 = None
+    if not bo3:
+        return []
+    bo3, out = Path(bo3), []
+    for kind in ('mp', 'zm', 'cp'):
+        for f in sorted((bo3 / 'map_source' / kind).glob('*.map')):
+            target = f.stem.lower()
+            if not (bo3 / 'usermaps' / f.stem).is_dir():
+                continue
+            try:
+                raw = f.read_bytes()
+            except OSError:
+                continue
+            if b'cold_war' not in raw:
+                continue
+            for cw in sorted({m.decode('latin-1').lower() for m in _COLD_WAR_PREFAB.findall(raw)}):
+                if cw == target or '%s@%s' % (cw, target) in covered:          # its own map (listed by installed_without_package) / has its package
+                    continue
+                d = bo3 / 'map_source' / '_prefabs' / 'cold_war' / cw
+                prefab = next(iter(sorted(d.rglob('%s_world.map' % cw))), None) if d.is_dir() else None
+                if prefab is None:
+                    continue
+                out.append(dict(map='', name=cw, into=target, kind='map', state='done', parts_made=[], parts_left=[], folder=str(prefab.parent),
+                                package='', this_map=False, installed='installed', no_package=True))
+    return out
 
 
 def installed_without_package(listed):

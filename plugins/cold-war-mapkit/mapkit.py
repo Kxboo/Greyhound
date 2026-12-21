@@ -271,6 +271,7 @@ def main():
     p.add_argument('--part', help='with --action update: sounds, lights, effects, entities, ropes, decals or uvs (default: what the card set)')
     p.add_argument('--package', metavar='FOLDER', help='the package folder (it has install.bat); default: what the card in Greyhound set')
     p.add_argument('--map', help='(2026-12-21) with --action world and no package: a map installed in Black Ops III whose package folder is gone')
+    p.add_argument('--into', help='with --map: the map of yours that Cold War map was installed INTO ("Install into my map")')
     p.set_defaults(fn=cmd_package_bo3)
     p = sub.add_parser('view', help='open the native viewer (cw_view.exe) for a cached map')
     p.add_argument('map_id', nargs='?')

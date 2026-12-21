@@ -331,7 +331,11 @@ def in_place(a):
     if not bo3:
         raise SystemExit('STOPPED: give --bo3 <Black Ops III folder>')
     bo3 = Path(bo3)
-    target = (into_map(package) if package and not a.map else None) or name
+    # (2026-12-21) by name, a Cold War map installed INTO the user's map: --into names that map (the package that recorded it may be gone)
+    into = (getattr(a, 'into', None) or '').strip().lower()
+    if into and not re.fullmatch(r'[a-z0-9_]{1,63}', into):
+        raise SystemExit('STOPPED: "%s" is not a map name. Nothing was changed.' % into)
+    target = (into_map(package) if package and not a.map else None) or into or name
     print(('Map %s in %s' % (name, bo3)) if target == name else ('Cold War map %s, installed into your map %s, in %s' % (name, target, bo3)), flush=True)
     busy = IT.busy_tools()
     if busy:
@@ -429,6 +433,7 @@ def main():
     ap.add_argument('--bo3', type=Path)
     ap.add_argument('--map')
     ap.add_argument('--package', type=Path, help='(one step) the package folder: the map and Black Ops III folder are read from it')
+    ap.add_argument('--into', help='(one step, with --map) the user\'s map the Cold War map was installed INTO (Install into my map)')
     ap.add_argument('--in-place', action='store_true', help='(one step) the world pieces out of the compiled map and their triangles in')
     ap.add_argument('--ask', action='store_true', help='(one step) show what will happen and wait for YES before writing')
     ap.add_argument('--prefab', type=Path, help='(models version only) default: <bo3>/map_source/_prefabs/cold_war/<map>/world/<map>_world.map')

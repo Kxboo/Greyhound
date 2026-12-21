@@ -62,7 +62,8 @@
     "cwbo3pkgaction": "",
     "cwbo3pkgfolder": "",
     "cwbo3pkgpart": "",
-    "cwbo3pkgmap": ""
+    "cwbo3pkgmap": "",
+    "cwbo3pkginto": ""
   },
   "commands": [
     {
