@@ -43,6 +43,8 @@
 
   .section-title { font-size: 44px; line-height: 1.08; letter-spacing: -.03em; margin: 104px 0 32px; font-weight: 700; }
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid.two { grid-template-columns: repeat(2, 1fr); }
+  .tile.lead { grid-column: 1 / -1; }
   .tile { padding: 30px 28px; }
   .icon { width: 46px; height: 46px; border-radius: 13px; background: var(--accent-soft); display: grid; place-items: center; margin-bottom: 20px; }
   .icon svg { width: 24px; height: 24px; stroke: var(--accent); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -52,7 +54,6 @@
   .seen::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
   li .seen { margin: 0 0 0 6px; vertical-align: 1px; }
 
-  .band-note { color: var(--soft); margin: -16px 0 28px; }
   .notes { border-top: 1px solid var(--line); }
   .row { display: grid; grid-template-columns: 250px 1fr; gap: 36px; padding: 34px 0; border-bottom: 1px solid var(--line); }
   .row h3 { font-size: 21px; margin: 0; letter-spacing: -.017em; line-height: 1.25; }
@@ -71,7 +72,7 @@
   @media (max-width: 860px) {
     main { padding-top: 52px; } h1 { font-size: 48px; } .lede { font-size: 21px; }
     .update { grid-template-columns: 1fr; padding: 28px 26px; gap: 24px; }
-    .grid { grid-template-columns: 1fr; } .section-title { font-size: 34px; margin-top: 80px; }
+    .grid, .grid.two { grid-template-columns: 1fr; } .section-title { font-size: 34px; margin-top: 80px; }
     .row { grid-template-columns: 1fr; gap: 14px; padding: 28px 0; }
   }
 </style>
@@ -86,8 +87,8 @@
 
 
   <h2 class="section-title">Highlights</h2>
-  <div class="grid">
-    <div class="card tile">
+  <div class="grid two">
+    <div class="card tile lead">
       <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3 3 7.5l9 4.5 9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg></div>
       <h3>No more flickering world</h3>
       <p>Inject world puts walls, floors and roads into the compiled map as real world surfaces. The flicker is gone and the lighting is kept.</p>
@@ -99,35 +100,19 @@
       <p>Holiday and Dark Aether versions stay out of normal matches. Pan, probability and stop-on-death come from Cold War's own data.</p>
     </div>
     <div class="card tile">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3c1.5 3-2 4.5-2 7.5a2 2 0 0 0 4 0c0-1-.5-1.7-1-2.3 2.5 1 4 3.3 4 5.8a5 5 0 0 1-10 0c0-4.2 3.5-6.5 5-11Z"/></svg></div>
+      <h3>Effect sounds</h3>
+      <p>Effects play their own sounds: fire crackle, sparks, steam. Sound volumes follow Cold War's own mix.</p>
+    </div>
+    <div class="card tile">
       <div class="icon"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-3.9L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14.9 3.9L21 15"/><path d="M21 20v-5h-5"/></svg></div>
       <h3>Update parts</h3>
       <p>Redo the sounds, lights, effects, entities, ropes, decals or the UV fix on a finished map. No re-export.</p>
     </div>
     <div class="card tile">
-      <div class="icon"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14"/><path d="M15 6v14"/></svg></div>
-      <h3>Install into your own map</h3>
-      <p>Put a Cold War map into a map you already have in Radiant. Uninstall removes exactly what it added.</p>
-    </div>
-    <div class="card tile">
-      <div class="icon"><svg viewBox="0 0 24 24"><path d="m3 19 6-9 4 5 3-3 5 7H3Z"/><circle cx="16.5" cy="6" r="2"/></svg></div>
-      <h3>Ground stays under floors</h3>
-      <p>Terrain no longer pokes through plazas and car parks. On by default, using Cold War's real heights.</p>
-      <span class="seen">Seen in game</span>
-    </div>
-    <div class="card tile">
       <div class="icon"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></div>
       <h3>Much faster exports</h3>
       <p>The UV check is about 11× faster and the vertex colour step about 12×. On Amsterdam that's about 26 minutes saved.</p>
-    </div>
-  </div>
-
-  <h2 class="section-title">Also in Greyhound</h2>
-  <p class="band-note">On by default, with the Extras chip "Entities + sounds".</p>
-  <div class="grid">
-    <div class="card tile">
-      <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3c1.5 3-2 4.5-2 7.5a2 2 0 0 0 4 0c0-1-.5-1.7-1-2.3 2.5 1 4 3.3 4 5.8a5 5 0 0 1-10 0c0-4.2 3.5-6.5 5-11Z"/></svg></div>
-      <h3>Effect sounds</h3>
-      <p>Effects play their own sounds: fire crackle, sparks, steam. Sound volumes follow Cold War's own mix.</p>
     </div>
     <div class="card tile">
       <div class="icon"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="m10 3-1.5 6 4 2.5L10 21"/><path d="m12.5 11.5 4.5-2"/></svg></div>
