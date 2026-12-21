@@ -3,6 +3,14 @@
 A Call of Duty asset exporter with Cold War and Black Ops 4 map research,
 capture, decoding, and conversion tools.
 
+## Download and what's new
+
+- **[What's new](https://kxboo.github.io/Greyhound/)**: the patch notes of the latest release
+  (21 December 2026).
+- **[Download the latest release](https://github.com/Kxboo/Greyhound/releases/latest)**: unzip
+  the whole folder and run `Greyhound.exe`. Already using it? **Diagnostics > Check for updates**
+  updates it in place and keeps your settings and exports.
+
 ## Build and use
 
 Start with the **[documentation](docs/README.md)**:
