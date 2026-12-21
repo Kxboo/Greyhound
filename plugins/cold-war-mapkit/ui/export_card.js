@@ -68,7 +68,9 @@ function exportCard(api) {
     ["Materials", "CWBO3_GLOW_CARDS", "Glow cards", ON_OFF, "See-through glow cards around lights."],
     ["Materials", "CWBO3_WATER", "Flowing water", ON_OFF, "Rivers and puddles with Cold War's flow."],
     ["Materials", "CWBO3_OCEAN", "Ocean", ON_OFF, "The sea surface like Cold War's."],
-    ["Materials", "CWBO3_OCEAN_WAVES", "Ocean waves", ON_OFF, "Moving waves on the sea."],
+    // (2026-12-21) two readers: Miami's sea has its waves unless "off"; Cold War's FFT sea (Armada, Hijacked) has its swell waves only with "on"
+    // (they drew stripes on Hijacked in game, 12-20: the plug-in's convert.ocean_fft_waves_on). "" = each sea's own default.
+    ["Materials", "CWBO3_OCEAN_WAVES", "Ocean waves", [["", "Default (off on the FFT sea)"], ["on", "On everywhere"], ["off", "Off everywhere"]], "Moving swell waves on the sea. Default: on for most seas; off on Cold War's FFT sea (Armada, Hijacked), where they drew stripes in game. On everywhere brings those back."],
     // (2026-12-19, Armada: "DECODE THIS AND TRANSLATE the water"; the user: "if i told you i was testing it why wasnt it turned on by default?") ON by default, still not seen in game; the plug-in's convert.ocean_fft
     ["Materials", "CWBO3_OCEAN_FFT", "Cold War FFT sea", [["", "Treyarch ocean + Cold War waves (default)"], ["test", "Our FFT shader (test)"], ["off", "Off"]], "Armada's and Hijacked's sea is Cold War's FFT ocean (its waves are computed every frame; Black Ops 3 cannot). Default: Treyarch's own swell water and open-ocean pictures, with Cold War's waves for the map (4 swell waves) and its highlight; colours are open-ocean stand-ins (Cold War keeps none). Our FFT shader (test): the waves baked into looping pictures and drawn by the plug-in's own shader; on Hijacked 12-20 it showed pale silver with streaks, not fixed yet. Off: the plain translation, not a sea look."],
     // (2026-12-13, the user on Raid's pool: jagged screen-space reflections) off by default; the plug-in's convert.water_ssr
