@@ -366,5 +366,6 @@ uv_backup_*/
 /plugins/*/tools/local_paths.json
 /plugins/*/export-status.json
 /plugins/cold-war-mapkit/cw_view/target/
+/plugins/cold-war-mapkit/fx_src/build/
 /plugins/cold-war-bo3-materials/**/_vehicle_poses_raw/
 /plugins/cold-war-bo3-materials/rules/cw_material_db.json.gz

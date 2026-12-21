@@ -46,3 +46,8 @@ Not included here. Greyhound vendors `src/External/*` as git submodules
 (DirectXShaderCompiler, CascLib, DirectXTex, Opus), each under its own licence,
 and none of them are modified by this work. `oo2core_8_win64.dll` (Oodle) is
 proprietary and is deliberately not redistributed.
+
+The Cold War Map Kit plug-in's effect decoder (`plugins/cold-war-mapkit/bin/fx`, shipped in the release zip, not in
+git) uses two libraries by Philip/Scobalula: `HydraX.Library.dll` ([HydraX](https://github.com/Scobalula/HydraX),
+GPL-3.0) and `PhilLibX.dll` ([PhilLibX](https://github.com/Scobalula/PhilLibX), MIT; it includes MiniZ, Zstandard,
+LZ4 and DirectXTex). Their notices: `plugins/cold-war-mapkit/fx_src/THIRD_PARTY_NOTICES.txt` (also beside the DLLs).

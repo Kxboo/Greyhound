@@ -9,7 +9,7 @@ from .siblings import ROOT, finish, file_rows, module_rows, plugin_dir, row, sib
 
 REZIP = 'Unpack the Greyhound release zip again: the Map Kit folder is incomplete'
 BINFIX = ('Release zip: extract the whole zip again. GitHub clone: run tools\\fetch_plugin_bins.ps1 (or build it: %s)')
-FX_BUILD = 'not from source: fx_src\\cw_fx_export.cs is an older version (no beams, no script effects); the decoder and its two DLLs come from the zip / fetch script'
+FX_BUILD = 'powershell -File fx_src\\build.ps1 -Install (its source; the two DLLs it needs come from the zip / fetch script)'
 PREPARE = 'Map export page > "Prepare Cold War maps for offline use" (mapkit.py offline)'
 
 
