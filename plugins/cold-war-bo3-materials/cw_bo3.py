@@ -192,7 +192,7 @@ def main(argv):
                     '(Inject world reads only Black Ops III\'s own files)')
     iw.add_argument('--bo3', help='with --map: the Black Ops III folder (default: the one chosen in Greyhound, else the one install.bat used last)')
     iw.add_argument('--into', help='with --map: the map of yours the Cold War map was installed INTO ("Install into my map"); its compiled map is injected')
-    iw.add_argument('--yes', action='store_true', help='do not ask (default: show what will happen and wait for YES)')
+    iw.add_argument('--yes', action='store_true', help='(kept for older callers) it never asks: the card\'s dialog is the question')
     sk = sub.add_parser('sound-check', help='READ ONLY (2026-12-15): an installed map\'s sounds checked for the faults found by ear before - '
                         'wrong-state variants (the Nuketown wind), bad / silent files, loop clicks, sounds that name nothing, duplicates')
     sk.add_argument('package', metavar='PACKAGE_FOLDER')
@@ -250,8 +250,10 @@ def main(argv):
             iw = Path(__file__).resolve().parent / 'cwbo3' / 'world_inject' / 'inject_world.py'
             print('Inject world for %s%s from Black Ops III\'s own files (%s); no package needed' % (
                 o.map, ' inside your map %s' % o.into if o.into else '', bo3), flush=True)
+            # (2026-12-21, the user: "why the heck do they need to type yes makes no sense") the card's dialog already asked: the window writes
+            # without a second YES (a copy of the compiled map is still kept beside it)
             return subprocess.call([sys.executable, '-I', str(iw), '--map', o.map.lower(), '--bo3', str(bo3), '--in-place']
-                                   + (['--into', o.into.lower()] if o.into else []) + ([] if o.yes else ['--ask']))
+                                   + (['--into', o.into.lower()] if o.into else []))
         if not o.package:
             print('!! give the package folder, or --map <name> for a map installed in Black Ops III')
             return 2
@@ -263,8 +265,7 @@ def main(argv):
         n = _pkg.write_world_inject(pkg)
         if n:
             print('inject_world.bat and its scripts brought into the package (%d files)' % n)
-        return subprocess.call([sys.executable, '-I', str(pkg / 'installer' / 'inject_world' / 'inject_world.py'), '--package', str(pkg), '--in-place']
-                               + ([] if o.yes else ['--ask']))
+        return subprocess.call([sys.executable, '-I', str(pkg / 'installer' / 'inject_world' / 'inject_world.py'), '--package', str(pkg), '--in-place'])
     if o.cmd == 'sound-check':          # (2026-12-15) cwbo3/audio_check.py: read only
         from cwbo3 import audio_check
         return audio_check.main_package(o.package, o.cache, o.report)

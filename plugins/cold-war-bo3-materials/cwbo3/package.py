@@ -101,7 +101,7 @@ WORLD_INJECT_BAT = ('@echo off\r\nsetlocal\r\n'
                     'if defined py if not exist "%py%" set "py="\r\n'
                     'if not defined py if exist "%here%collision\\python_runtime.txt" set /p py=<"%here%collision\\python_runtime.txt"\r\n'
                     'if defined py if not exist "%py%" set "py="\r\nif not defined py set "py=python"\r\n'
-                    '"%py%" -I "%iw%" --package "%here:~0,-1%" --in-place --ask %*\r\necho.\r\npause\r\n')
+                    '"%py%" -I "%iw%" --package "%here:~0,-1%" --in-place %*\r\necho.\r\npause\r\n')          # (2026-12-21) no second YES
 
 
 def remember_python():

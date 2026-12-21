@@ -30,8 +30,8 @@ def ok(cond, what):
 DRIVE = re.compile(r'(?i)\b[a-z]:[\\/](?!/)')          # C:\ or D:/ ... (not "://")
 bat = package.WORLD_INJECT_BAT
 ok(bat.encode('ascii') and '\r\n' in bat and '\n' not in bat.replace('\r\n', ''), 'inject_world.bat is ASCII with CRLF lines')
-ok('%~dp0' in bat and 'installer\\inject_world\\inject_world.py' in bat and 'python_runtime.txt' in bat and '--in-place --ask' in bat,
-   'the bat runs installer\\inject_world\\inject_world.py --in-place --ask with the remembered Python')
+ok('%~dp0' in bat and 'installer\\inject_world\\inject_world.py' in bat and 'python_runtime.txt' in bat and '--in-place' in bat and '--ask' not in bat,
+   'the bat runs installer\\inject_world\\inject_world.py --in-place with the remembered Python, without a second YES (2026-12-21)')
 ok(not DRIVE.search(bat), 'the bat names no folder of any PC')
 
 files = dict(package.world_inject_files())

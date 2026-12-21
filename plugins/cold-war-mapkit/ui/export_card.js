@@ -586,7 +586,7 @@ function exportCard(api) {
       if (answer !== "go") return;
     }
     if (action === "world") {
-      const answer = await api.dialog("Inject the world into " + (e.into ? "your map " + e.into + " (Cold War " + e.name + ")" : e.name) + "?", "Do this after Compile + Light in the Launcher (with the world prefab, as usual), with Radiant and Black Ops III closed. A window opens: it takes the world pieces out of the compiled map and adds their triangles as world surfaces, which stops the flicker, then asks you to type YES before it writes anything (a copy of the compiled map is kept). Then Link the map: Link only, do not run Light again after it (Light would bake over the injected map). A new Compile undoes it: run it again after every Compile + Light. Inject collision compiles the map again too: when you use both, run Inject collision first.",
+      const answer = await api.dialog("Inject the world into " + (e.into ? "your map " + e.into + " (Cold War " + e.name + ")" : e.name) + "?", "Do this after Compile + Light in the Launcher (with the world prefab, as usual), with Radiant and Black Ops III closed. A window opens: it takes the world pieces out of the compiled map and adds their triangles as world surfaces, which stops the flicker, and writes it when every check passes (a copy of the compiled map is kept beside it). Then Link the map: Link only, do not run Light again after it (Light would bake over the injected map). A new Compile undoes it: run it again after every Compile + Light. Inject collision compiles the map again too: when you use both, run Inject collision first.",
         [{ id: "cancel", label: "Cancel" }, { id: "go", label: "Inject the world", primary: true }]);
       if (answer !== "go") return;
     }

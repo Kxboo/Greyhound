@@ -237,7 +237,8 @@ def load_world(bo3, name, prefab, say=print, only=None):
 # ------------------------------------------------------------------------------------------------------------------------------------
 # ONE STEP, like inject_collision.bat (2026-12-14, mp_drive: the world as placed models flickered; injected as world surfaces it did not,
 # and the lighting baked with the world prefab in stayed right). The user compiles AND lights as usual with the world prefab in, then:
-#   inject_world.bat  =  python inject_world.py --package <package> --in-place --ask
+#   inject_world.bat  =  python inject_world.py --package <package> --in-place      (--ask waits for YES; nothing passes it since 2026-12-21:
+#                        the card's dialog is the question, and a copy of the compiled map is kept beside it)
 # which takes the world pieces out of the COMPILED map's entity list (lump 34: the only place placed models live in a compiled map;
 # cod2map puts none into the Umbra scene) and adds their triangles as world draw surfaces, then the user Links. A new Compile undoes it.
 ENTS = 34
