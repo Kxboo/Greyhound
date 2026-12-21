@@ -364,7 +364,7 @@ def in_place(a):
     report.update(world=led, input=str(compiled), input_sha256=IT.sha256(raw), output=str(compiled), output_sha256=IT.sha256(out),
                   world_pieces_dropped=dropped, entities_before=ents, backup=str(backup), mode='in place', linked=False,
                   started=time.strftime('%Y-%m-%d %I:%M:%S %p'))
-    rdir = (Path(package) / 'installer') if package else (HERE / 'receipts')
+    rdir = (Path(package) / 'installer') if package else Path(prefab).parent          # (2026-12-21) no package: beside the map's world prefab
     rdir.mkdir(parents=True, exist_ok=True)
     receipt = rdir / ('world_injection_%s.json' % time.strftime('%Y%m%d_%H%M%S'))
     receipt.write_text(json.dumps(report, indent=1, default=str), encoding='utf8')

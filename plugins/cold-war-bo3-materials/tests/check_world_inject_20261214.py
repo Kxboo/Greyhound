@@ -13,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'cwbo3' / 'world_inject'))
+sys.path.append(str(Path(__file__).resolve().parent))          # the tests folder (python -I leaves it out)
 from _card_text import card_text  # noqa: E402  (2026-12-21) the Map Kit's own export card
 from cwbo3 import installer_refresh, package  # noqa: E402
 import inject_world  # noqa: E402

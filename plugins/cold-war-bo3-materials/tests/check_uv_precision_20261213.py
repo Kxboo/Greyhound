@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
+sys.path.append(str(Path(__file__).resolve().parent))          # the tests folder (python -I leaves it out)
 from _card_text import card_text  # noqa: E402  (2026-12-21) the Map Kit's own export card
 from cwbo3 import uv_repair as U, material_conflicts as MC
 bad = 0

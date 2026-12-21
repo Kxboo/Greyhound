@@ -187,7 +187,10 @@ def main(argv):
     ri.add_argument('package', metavar='PACKAGE_FOLDER')
     iw = sub.add_parser('inject-world', help='after Compile + Light: the world drawn as world surfaces instead of placed models (then Link); '
                         'brings inject_world.bat into the package first')
-    iw.add_argument('package', metavar='PACKAGE_FOLDER')
+    iw.add_argument('package', metavar='PACKAGE_FOLDER', nargs='?')
+    iw.add_argument('--map', help='(2026-12-21) instead of a package: a map installed in Black Ops III whose package folder is gone '
+                    '(Inject world reads only Black Ops III\'s own files)')
+    iw.add_argument('--bo3', help='with --map: the Black Ops III folder (default: the one chosen in Greyhound, else the one install.bat used last)')
     iw.add_argument('--yes', action='store_true', help='do not ask (default: show what will happen and wait for YES)')
     sk = sub.add_parser('sound-check', help='READ ONLY (2026-12-15): an installed map\'s sounds checked for the faults found by ear before - '
                         'wrong-state variants (the Nuketown wind), bad / silent files, loop clicks, sounds that name nothing, duplicates')
@@ -234,6 +237,22 @@ def main(argv):
         return installer_refresh.main([o.package])
     if o.cmd == 'inject-world':          # (2026-12-14) the Inject world button on the export card; inject_world.bat does the same
         import subprocess
+        # (2026-12-21, the user: "Does inject world work if the user deleted their previous greyhound which held their packages?") it reads
+        # only Black Ops III's own files (the installed world prefab and models, the GDTs, the compiled map): by the map's name, no package
+        if o.map and not o.package:
+            from cwbo3 import templates as _tpl
+            bo3 = _tpl.bo3_folder(o.bo3) if o.bo3 else _tpl.bo3_folder()
+            if bo3 is None:
+                print('!! no Black Ops III folder found%s: choose it in Greyhound\'s settings, or give --bo3 <folder>' % (
+                    ' at %s' % o.bo3 if o.bo3 else ''))
+                return 2
+            iw = Path(__file__).resolve().parent / 'cwbo3' / 'world_inject' / 'inject_world.py'
+            print('Inject world for %s from Black Ops III\'s own files (%s); no package needed' % (o.map, bo3), flush=True)
+            return subprocess.call([sys.executable, '-I', str(iw), '--map', o.map.lower(), '--bo3', str(bo3), '--in-place']
+                                   + ([] if o.yes else ['--ask']))
+        if not o.package:
+            print('!! give the package folder, or --map <name> for a map installed in Black Ops III')
+            return 2
         from cwbo3 import package as _pkg
         pkg = Path(o.package).resolve()
         if not ((pkg / 'installer' / 'map.json').is_file() or (pkg / 'map.json').is_file()):
