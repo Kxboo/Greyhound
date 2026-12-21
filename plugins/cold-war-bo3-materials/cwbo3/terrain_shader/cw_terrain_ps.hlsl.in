@@ -1,0 +1,403 @@
+// cw_terrain_@MAP@: Cold War terrain composition, per pixel, as the bake runs it.
+// The bake executes captured compute shader 6159daeb... once per virtual-texture
+// texel; this runs the same translated instructions (cw_terrain_composition.hlsli)
+// once per pixel at the pixel's Cold War world position, then writes the bake's
+// own output maps to the BO3 GBuffer exactly as tools/cold_war/terrain/output_maps.py
+// turns them into colour / normal / gloss / AO:
+//   vt0.rgb  sRGB colour  -> linear albedo;   vt0.a > 0.5 -> solid (holes clip)
+//   vt1.xy   detail normal in the flat terrain frame (+X, +Y, up), octahedral-style pack
+//   vt1.z    roughness (bake gloss = 1 - roughness)
+//   vt2.x    ambient occlusion
+// Differences from the bake, both inherent to BO3:
+//   - Texture LOD follows this pixel's screen footprint (ddx/ddy of world XY)
+//     instead of the virtual-texture texel; the shader's own analytic gradients
+//     are kept, only their neighbour positions change.
+//   - Layer textures are atlas tiles (wrap-padded) instead of bindless images.
+// (2026-12-09) Checked against Cold War's terrain DRAW shaders, dumped from the running game (research\terrain_draw_shader_20261209: 16
+// tessellated techsets the renderer's code holds; pixel shader 1c40d778770abd95 = the virtual-texture variant, 27ecde9de6a1d192 = the
+// direct one; domain shaders 5d2f066c46745359 / 35959a670f221d3e):
+//   - albedo, detail normal, gloss, occlusion and the fixed 0.04 reflectance leave the shader as above (1c40d778770abd95: target 0 =
+//     page 0 rgb, normal = page 1 (g, a) x 4 - 2 unpacked the same way, target 2 = 0.04 / occlusion);
+//   - the normal frame is T = normalize(X - N N.x), B = normalize(Y - N N.y) (the same shader), N from the height map one cell either side;
+//   - THE GROUND LIFT: Cold War's domain shader adds the layers' push to the ground's z, z += push x fade (35959a670f221d3e: per layer
+//     push = max((1 - w) push, scale x w x height), layers with flag 2; fade = 1 - smoothstep((distance - start) / ((end - start) x 0.95)),
+//     PerSceneConsts terrainTesselationParms). The composition returns the same push in vt2.y (x 1/1280 + 0.5; Cold War's own compute
+//     shader stores the SUM of its 8 x 8 group there: mean push = (vt2.y - 0.5) x 1280 / 64; checked on Gas Station, 65,536 groups: ours
+//     0.954 units, Cold War 0.957, mean difference 0.002). 0 - 8 units on Gas Station. Without it the ground meets every world mesh and
+//     model along a straight line where Cold War has an irregular one (sand over the edge of a lot).
+//     !! IN GAME (Gas Station, 2026-12-09) CW_TERRAIN_LIFT 2 DREW THE GROUND AS STREAKS: the installer's default was 0 for an hour, and is 1 since about 1:25 pm (below). The cause: the domain stage
+//     computes garbage heights (it does not get the composition's pictures as the pixel stage does); x / y were right. 2 stays a test.
+//     CW_TERRAIN_LIFT 1 (depth from the pixel shader) was SEEN WORKING in game on Gas Station the same day, about 12:55 pm (the user),
+//     and is THE DEFAULT since about 1:25 pm (the user: test it as the default with Nuketown's full export).
+//     CW_TERRAIN_LIFT 2: Cold War's own way, TESSELLATION. BO3's mod tools run hull and domain shaders (shown by
+//     lit_tess, Noot_1337): the gbuffer pass goes local shader -> hull shader -> domain shader -> pixel shader, the hull shader with
+//     Cold War's factors (727d302029b0b83a), the domain shader adding the lift. Radiant and APE draw the flat ground (no tessellation).
+//     CW_TERRAIN_LIFT 1: the lifted surface written as DEPTH only (SV_Depth, as silver_cw_pom_reveal does): the point `lift` above this
+//     pixel's ground, on this pixel's view ray; no geometry moves. CW_TERRAIN_LIFT 0: off (the flat ground, as before 2026-12-09).
+//     The installer: CWBO3_TERRAIN_LIFT=tess / depth / off.
+//     NOT read from Cold War (its constant buffer was not found in readable memory): the fade distances (CW_TERRAIN_LIFT_FADE), the
+//     screen length of one segment (CW_TERRAIN_TESS_PIXELS) and tesselationMax (Cold War takes min(15, it): 15 is used). Those are ours.
+#if TOOLSGFX && GENERATE_MOTION_VECTOR
+#undef GENERATE_MOTION_VECTOR
+#define GENERATE_MOTION_VECTOR 0
+#endif
+#include "lib/silver_cw_lib_globals.hlsl"
+#include "lib/silver_cw_lib_vertdecl_vertex_tangentspace.hlsl"
+#include "lib/silver_cw_lib_gpu_skin.hlsl"
+#include "lib/silver_cw_lib_gbuffer.hlsl"
+#include "lib/cw_terrain_@MAP@_data.hlsl"
+#include "lib/cw_terrain_resources.hlsl"
+#include "lib/cw_terrain_composition.hlsl"
+
+// Where the terrain prefab sits in this BO3 map: BO3 world = Cold War world + origin.
+float2 cwTerrainOrigin;
+
+// Cold War's ground lift: 2 = tessellation (Cold War's way), 1 = written as depth only, 0 = off (the flat ground, as before 2026-12-09).
+#define CW_TERRAIN_LIFT @LIFT@
+#if TOOLSGFX
+#undef CW_TERRAIN_LIFT
+#define CW_TERRAIN_LIFT 0          // Radiant / APE: ALWAYS the flat ground, the shader they have always drawn (the lift is a game-only effect)
+#endif
+// (2026-12-10, the user: "update lift for the export, I don't want parallax, how it is in my Nuketown is perfect") BAKED: Cold War's lift baked
+// into the picture cwLiftPage over the play area (terrain_lift.py: B = lift / 8 units; the map's terrain decals already in it), written as
+// depth at the drawn point, no parallax (the colour stays where it is drawn); it fades out over the square's last 1,024 units.
+#define CW_LIFT_BAKED @LIFT_BAKED@
+#if CW_TERRAIN_LIFT == 1 && CW_LIFT_BAKED && !TOOLSGFX
+static const float4 kCwLiftPage = float4(@LIFT_PAGE@);          // the square's origin (Cold War world units) and 1 / its size in units
+#define CW_LIFT_BAKED_RANGE 8.0
+#define CW_LIFT_EDGE 1024.0
+Texture2D<float4> cwLiftPage;
+float CwBakedLift(float2 cwWorld, float lod)
+{
+    float2 uv = (cwWorld - kCwLiftPage.xy) * kCwLiftPage.zw;
+    float2 e = min(uv, 1.0 - uv) / (CW_LIFT_EDGE * kCwLiftPage.zw);
+    float edge = saturate(min(e.x, e.y));
+    if (edge <= 0.0)
+        return 0.0;          // outside the baked square: no lift
+    edge = edge * edge * (3.0 - 2.0 * edge);
+    return cwLiftPage.SampleLevel(cwAtlasSampler, uv, lod).b * CW_LIFT_BAKED_RANGE * edge;
+}
+#endif
+// The distances (units from the eye) between which the lift (and the tessellation) fades out. OURS: Cold War's (terrainTesselationParms.xy) were not read.
+#define CW_TERRAIN_LIFT_FADE float2(@LIFT_FADE@)
+// (2026-12-09, about 6 pm, Gas Station) Black Ops 3 draws the WORLD into the bottom 63/64 of the depth range and the view model above it
+// (lib/floatz.hlsl and postfx_common.h decode it so). A depth the shader writes must be squeezed the same way: unsqueezed, the ground landed
+// distance / 64 units NEARER (prone 0.8, jetpack at 1,000 units 15) and came up through everything the higher the camera went, lift or not.
+#define CW_WORLD_DEPTH_SCALE (63.0 / 64.0)
+// (2026-12-09, about 3 pm) The lift is held between 0 (never below the drawn ground: depth behind it fails BO3's depth test against the
+// terrain's own depth pass and leaves holes) and this cap in units (Cold War's lift reaches 3 - 8 units in rocky / sandy ground, where its
+// props stand on the flat height map; seen from above it covers everything lower than that). OURS: CWBO3_TERRAIN_LIFT_CAP (0 = no cap).
+#define CW_TERRAIN_LIFT_CAP @LIFT_CAP@
+// Tessellation: the screen length of one segment, in pixels of a 1920 x 1080 screen (OURS: Cold War's terrainTesselationParms.z was not read);
+// Cold War's cap of segments an edge of one of its grid cells (min(15, tesselationMax.x): 15); that cell's size in units (the map's own).
+#define CW_TERRAIN_TESS_PIXELS @TESS_PIXELS@
+#define CW_TERRAIN_TESS_MAX 15.0
+#ifdef CW_TERRAIN_CELL
+#define CW_TERRAIN_TESS_CELL CW_TERRAIN_CELL
+#else
+#define CW_TERRAIN_TESS_CELL 32.0
+#endif
+
+struct CwTerrainInput
+{
+    float4 position : SV_POSITION;
+    float3 worldNormal : TEXCOORD1;
+    float3 worldPosition : TEXCOORD2;
+#if GENERATE_MOTION_VECTOR
+    float4 motionVector : TEXCOORD7;
+#endif
+};
+
+struct CwTerrainOutput
+{
+    float4 Albedo : SV_TARGET0;
+    float4 NormalGloss : SV_TARGET1;
+    float4 ReflectanceOcclusion : SV_TARGET2;
+#if GENERATE_MOTION_VECTOR
+    float2 Velocity : SV_TARGET3;
+#endif
+#if CW_TERRAIN_LIFT == 1
+    float Depth : SV_Depth;
+#endif
+};
+
+CwTerrainInput vs_main(const GBufferVertexInput vertex, const uint instance : INSTANCE_SEMANTIC)
+{
+    CwTerrainInput p;
+    float3 position = vertex.position;
+    float3 normal = Vertex_DecodeNormal(vertex.normal);
+    float3 tangent = Vertex_DecodeNormal(vertex.tangent.xyz);
+#if GENERATE_MOTION_VECTOR
+    p.motionVector = Transform_GenerateMotionVector(position, vertex.weights, vertex.indices, instance);
+#endif
+    GPUSkin_SkinVertex(position, normal, tangent, vertex.weights, vertex.indices, instance);
+    position = Transform_PositionToWorld(position, instance);
+    p.position = Transform_OffsetToClip(position);
+    p.worldPosition = position;
+    p.worldNormal = Transform_NormalToWorld(normal, instance);
+    return p;
+}
+
+float3 CwTerrain_SrgbToLinear(float3 c)
+{
+    c = saturate(c);
+    return c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4);
+}
+
+// output_maps.decode_normal: q = (e - 0.5) * 4; xy = q * sqrt(1 - |q|^2 / 4); z = 1 - |q|^2 / 2.
+float3 CwTerrain_DecodeNormal(float2 encoded)
+{
+    float2 q = (encoded - 0.5) * 4.0;
+    float l2 = dot(q, q);
+    return float3(q * sqrt(max(0.0, 1.0 - l2 * 0.25)), 1.0 - l2 * 0.5);
+}
+
+// (2026-12-04, zm_nuke) Cold War lights its ground with the normal of its own height field: tools/cold_war/terrain/bake.py tile_geometry,
+// central differences one grid cell either side on the height atlas. The BO3 mesh is many small terrain patches whose flat triangles each
+// get their own normal; on Nuketown that normal jumped by up to 17 degrees across a shared edge (90th percentile 7), which drew straight
+// light / dark lines across the ground while the blend itself matched Cold War's shader. The tile record and the height atlas are already
+// here (tile byte 300 names the atlas; bytes 160 / 188 the camera-relative rows to its uv; 276 / 280 the height bias and scale).
+#ifdef CW_TERRAIN_CELL
+float CwTerrain_Height(float2 w)
+{
+    uint hid = CwTileWord(75u) & 16383u;
+    float2 cam = asfloat(kCwGenericBits[2].xy);
+    float3 r0 = asfloat(uint3(CwTileWord(40u), CwTileWord(41u), CwTileWord(42u)));
+    float3 r1 = asfloat(uint3(CwTileWord(47u), CwTileWord(48u), CwTileWord(49u)));
+    float2 bs = asfloat(uint2(CwTileWord(69u), CwTileWord(70u)));
+    float3 q = float3(w - cam, 1.0);
+    float2 uv = saturate(float2(dot(q, r0), dot(q, r1)));
+    return CwControlBilinear(hid, CwTexInfo(hid), CW_STATIC_CLAMP, uv).x * bs.y + bs.x;
+}
+#endif
+
+float3 CwTerrain_GroundNormal(float2 w, float3 meshNormal)
+{
+#ifdef CW_TERRAIN_CELL
+    if (CwTexInfo(CwTileWord(75u) & 16383u).x == 4u)
+    {
+        float c = CW_TERRAIN_CELL;
+        float zx = CwTerrain_Height(w + float2(c, 0)) - CwTerrain_Height(w - float2(c, 0));
+        float zy = CwTerrain_Height(w + float2(0, c)) - CwTerrain_Height(w - float2(0, c));
+        return normalize(float3(-zx, -zy, 2.0 * c));
+    }
+#endif
+    return normalize(meshNormal);
+}
+
+#if CW_TERRAIN_LIFT == 2
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Cold War's terrain tessellation on BO3's hull / domain stages. What BO3 hands each stage (measured in game by Noot_1337, lit_tess):
+// the local shader (the vertex shader in front of the hull shader) gets the engine's buffers and PerSceneConsts, but no material value
+// and no picture; the hull shader gets nothing; the domain shader gets the material's values and pictures. So the eye and the screen
+// positions are worked out in the local shader and travel with the corners, and the lift is added in the domain shader, as Cold War does.
+// ---------------------------------------------------------------------------------------------------------------------------------
+struct CwTerrainCorner
+{
+    float3 worldPosition : TEXCOORD0;
+    float3 worldNormal : TEXCOORD1;
+    float4 clipPosition : TEXCOORD2;          // the flat ground's
+    float3 eyeOffset : TEXCOORD3;          // from the eye
+#if GENERATE_MOTION_VECTOR
+    float4 motionVector : TEXCOORD7;
+#endif
+};
+
+struct CwTerrainPatch
+{
+    float edges[3] : SV_TessFactor;
+    float inside : SV_InsideTessFactor;
+};
+
+CwTerrainCorner ls_main(const GBufferVertexInput vertex, const uint instance : INSTANCE_SEMANTIC)
+{
+    CwTerrainCorner c;
+    float3 position = vertex.position;
+    float3 normal = Vertex_DecodeNormal(vertex.normal);
+    float3 tangent = Vertex_DecodeNormal(vertex.tangent.xyz);
+#if GENERATE_MOTION_VECTOR
+    c.motionVector = Transform_GenerateMotionVector(position, vertex.weights, vertex.indices, instance);
+#endif
+    GPUSkin_SkinVertex(position, normal, tangent, vertex.weights, vertex.indices, instance);
+    position = Transform_PositionToWorld(position, instance);
+    c.worldPosition = position;
+    c.worldNormal = Transform_NormalToWorld(normal, instance);
+    c.clipPosition = Transform_OffsetToClip(position);
+    c.eyeOffset = position - Transform_GetCameraWorldPosition();
+    return c;
+}
+
+// Cold War's hull shader 727d302029b0b83a, one edge:
+//   s      = the corner on a 1920 x 1080 screen: (ndc.x x 960 + 960, 540 - ndc.y x 540)
+//   f      = max(0.01, min(min(15, tesselationMax.x), |s_a - s_b| / terrainTesselationParms.z))
+//   k      = saturate((the edge's middle, flat distance from the eye - terrainTesselationParms.x) / (parms.y - parms.x))
+//   factor = lerp(f, 1, k);   inside = the mean of the three;   partitioning fractional_odd, triangles clockwise, patches off screen get 0.
+// BO3's ground triangles are not Cold War's 32-unit grid cells: the cap of 15 an edge is kept as Cold War's DENSITY (15 segments a cell),
+// so a longer edge may take more (D3D's limit is 64). An edge with a corner behind the eye has no screen length: it takes its cap.
+float CwTerrain_EdgeFactor(CwTerrainCorner a, CwTerrainCorner b)
+{
+    float2 fadeRange = CW_TERRAIN_LIFT_FADE;
+    float cap = clamp(CW_TERRAIN_TESS_MAX * length(a.worldPosition - b.worldPosition) / CW_TERRAIN_TESS_CELL, 1.0, 64.0);
+    float f = cap;
+    if (a.clipPosition.w > 1.0 && b.clipPosition.w > 1.0)
+    {
+        float2 sa = a.clipPosition.xy / a.clipPosition.w * float2(960.0, -540.0);
+        float2 sb = b.clipPosition.xy / b.clipPosition.w * float2(960.0, -540.0);
+        f = max(0.01, min(cap, length(sa - sb) / CW_TERRAIN_TESS_PIXELS));
+    }
+    float2 middle = (a.eyeOffset.xy + b.eyeOffset.xy) * 0.5;
+    float k = saturate((length(middle) - fadeRange.x) / max(fadeRange.y - fadeRange.x, 1e-3));
+    return max(lerp(f, 1.0, k), 1.0);
+}
+
+// A patch wholly off one side of the screen (with room for the lift: a quarter screen and 24 units) or wholly behind the eye is dropped.
+bool CwTerrain_OffScreen(float4 a, float4 b, float4 c)
+{
+    const float g = 1.25, m = 24.0;
+    if (a.x + g * a.w + m < 0.0 && b.x + g * b.w + m < 0.0 && c.x + g * c.w + m < 0.0) return true;
+    if (g * a.w - a.x + m < 0.0 && g * b.w - b.x + m < 0.0 && g * c.w - c.x + m < 0.0) return true;
+    if (a.y + g * a.w + m < 0.0 && b.y + g * b.w + m < 0.0 && c.y + g * c.w + m < 0.0) return true;
+    if (g * a.w - a.y + m < 0.0 && g * b.w - b.y + m < 0.0 && g * c.w - c.y + m < 0.0) return true;
+    return a.w < -m && b.w < -m && c.w < -m;
+}
+
+CwTerrainPatch hs_patch_constants(InputPatch<CwTerrainCorner, 3> patch)
+{
+    CwTerrainPatch k;
+    if (CwTerrain_OffScreen(patch[0].clipPosition, patch[1].clipPosition, patch[2].clipPosition))
+    {
+        k.edges[0] = k.edges[1] = k.edges[2] = k.inside = 0.0;
+        return k;
+    }
+    // D3D's triangle domain: edge i lies opposite corner i. Each factor comes from its own two corners only, so two patches agree on
+    // the edge they share and the lifted ground has no cracks.
+    k.edges[0] = CwTerrain_EdgeFactor(patch[1], patch[2]);
+    k.edges[1] = CwTerrain_EdgeFactor(patch[2], patch[0]);
+    k.edges[2] = CwTerrain_EdgeFactor(patch[0], patch[1]);
+    k.inside = (k.edges[0] + k.edges[1] + k.edges[2]) * (1.0 / 3.0);
+    return k;
+}
+
+[domain("tri")]
+[partitioning("fractional_odd")]
+#if CW_TERRAIN_TESS_FLIP
+[outputtopology("triangle_ccw")]
+#else
+[outputtopology("triangle_cw")]
+#endif
+[outputcontrolpoints(3)]
+[patchconstantfunc("hs_patch_constants")]
+[maxtessfactor(64.0)]
+CwTerrainCorner hs_main(InputPatch<CwTerrainCorner, 3> patch, uint id : SV_OutputControlPointID)
+{
+    return patch[id];
+}
+
+// Cold War's lift at a Cold War world position: the layers' push the composition returns in vt2.y (its own value at this point, at the
+// virtual texture's own footprint), as its domain shader adds it to the ground's z.
+float CwTerrain_Push(float2 world)
+{
+    float4 bake = asfloat(kCwGenericBits[0]);
+    cwFootprintRatio = 1.0;
+    CwComposeOutput c = CwTerrainCompose(world, world + float2(abs(bake.z), 0.0), world + float2(0.0, abs(bake.w)), uint3(0, 0, 0), 0u);
+    return max((c.vt2.y - 0.5) * 1280.0, 0.0);
+}
+
+#define CW_TERRAIN_AT(field) (patch[0].field * bary.x + patch[1].field * bary.y + patch[2].field * bary.z)
+
+[domain("tri")]
+CwTerrainInput ds_main(CwTerrainPatch constants, float3 bary : SV_DomainLocation, const OutputPatch<CwTerrainCorner, 3> patch)
+{
+    CwTerrainInput p;
+    float3 position = CW_TERRAIN_AT(worldPosition);
+    // Cold War's domain shader 35959a670f221d3e: z += push x (1 - smoothstep(saturate((distance - start) / ((end - start) x 0.95))))
+    float2 fadeRange = CW_TERRAIN_LIFT_FADE;
+    float dist = length(CW_TERRAIN_AT(eyeOffset));
+    float t = saturate((dist - fadeRange.x) / max((fadeRange.y - fadeRange.x) * 0.95, 1e-3));
+    float fade = 1.0 - t * t * (3.0 - 2.0 * t);
+    float lift = 0.0;
+    if (fade > 0.0)
+        lift = clamp(CwTerrain_Push(position.xy - cwTerrainOrigin) * fade, 0.0, CW_TERRAIN_LIFT_CAP);
+    position.z += lift;
+    p.position = Transform_OffsetToClip(position);
+    p.worldPosition = position;
+    p.worldNormal = CW_TERRAIN_AT(worldNormal);
+#if GENERATE_MOTION_VECTOR
+    // the lift stands still in the world: it goes through last frame's matrix too, or the lifted ground would seem to move
+    p.motionVector = CW_TERRAIN_AT(motionVector) + mul(float4(0.0, 0.0, lift, 0.0), motionVectorConstants.prevFrameOffToClpMatrixFull);
+#endif
+    return p;
+}
+#endif
+
+CwTerrainOutput ps_main(const CwTerrainInput p, const uint isFrontFace : SV_IsFrontFace)
+{
+    CwTerrainOutput output;
+    float2 world = p.worldPosition.xy - cwTerrainOrigin;
+    // The shader's analytic gradients sample one step along +X and +Y; here
+    // those steps are this pixel's screen footprint.
+    float2 dx = ddx_fine(world);
+    float2 dy = ddy_fine(world);
+    float2 px = world + dx;
+    float2 py = world + dy;
+    float4 bake = asfloat(kCwGenericBits[0]);
+    cwFootprintRatio = max(length(dx), length(dy)) / max(abs(bake.z), abs(bake.w));
+    CwComposeOutput c = CwTerrainCompose(world, px, py, uint3(0, 0, 0), 0u);
+    clip(c.vt0.a - 0.5);
+
+    float3 albedo = CwTerrain_SrgbToLinear(c.vt0.rgb);
+    float3 detail = normalize(CwTerrain_DecodeNormal(c.vt1.xy));
+    float3 normal = CwTerrain_GroundNormal(world, p.worldNormal);
+    // Cold War's frame (pixel shader 1c40d778770abd95): T = normalize(X - N N.x), B = normalize(Y - N N.y)
+    float3 tangent = normalize(float3(1, 0, 0) - normal * normal.x);
+    float3 binormal = normalize(float3(0, 1, 0) - normal * normal.y);
+    // BO3 encodes alpha-squared as exp2(-gloss); CW alpha-squared is roughness^4
+    // (as silver_cw_lit_roughness_r).
+    float roughness = saturate(c.vt1.z);
+    // (2026-12-09) CW roughness -> BO3 gloss as BO3's own G-buffer stores it (GBuffer_PackGloss: a specular power, log2(2^-g + variance)):
+    // g = log2(2 / r^4 - 2) / 17, the plug-in's picture recipe; 3,821 of 4,125 materials both games ship under one name match it
+    // (research\gloss_20261206, helper 12-09); the old (-4/17) log2 r read up to 1 gloss unit low.
+    float r4 = max(roughness * roughness * roughness * roughness, 1e-6);
+    float normalizedGloss = saturate(log2(max(2.0 / r4 - 2.0, 1e-6)) / 17.0);
+
+    float4 outAlbedo = float4(albedo, 1.0);
+    // Never true for a placed terrain; keeps every declared texture bound.
+    if (cwTerrainOrigin.x == 3.0e38)
+        outAlbedo += CwKeepAlive();
+    output.NormalGloss = GBuffer_CalculateNormalGloss(normal, tangent, binormal, isFrontFace, float4(detail, 0.0), normalizedGloss, float2(0.0, 17.0));
+    output.ReflectanceOcclusion = GBuffer_CalculateReflectanceOcclusion(p.position.xy, isFrontFace, outAlbedo, float3(0.04, 0.04, 0.04), float3(1, 1, 1), saturate(c.vt2.x), false, false);
+    output.Albedo = outAlbedo;
+#if CW_TERRAIN_LIFT == 1 && CW_LIFT_BAKED && !TOOLSGFX
+    {
+        // baked, no parallax (the user's Nuketown, 2026-12-10): the baked lift HERE, as a plane `lift` above the ground met by this pixel's
+        // view ray; grazing views held to 8 x the lift
+        float3 off = p.worldPosition - Transform_GetCameraWorldPosition();
+        float3 liftRay = off / max(length(off), 1e-3);
+        float3 gN = CwTerrain_GroundNormal(world, p.worldNormal);
+        float bakedHere = CwBakedLift(world, 0.0);
+        float along = bakedHere * gN.z / min(dot(liftRay, gN), -0.125);
+        float4 liftedClip = Transform_OffsetToClip(p.worldPosition + liftRay * along);
+        output.Depth = saturate(liftedClip.z / liftedClip.w) * CW_WORLD_DEPTH_SCALE;          // BO3's world depth range
+    }
+#elif CW_TERRAIN_LIFT == 1
+    {
+        // Cold War: z += push x fade (domain shader 35959a670f221d3e). push = this pixel's own value of the composition's vt2.y.
+        float push = max((c.vt2.y - 0.5) * 1280.0, 0.0);
+        float3 off = p.worldPosition - Transform_GetCameraWorldPosition();
+        float dist = max(length(off), 1e-3);
+        float2 fadeRange = CW_TERRAIN_LIFT_FADE;
+        float t = saturate((dist - fadeRange.x) / max((fadeRange.y - fadeRange.x) * 0.95, 1e-3));
+        float lift = clamp(push * (1.0 - t * t * (3.0 - 2.0 * t)), 0.0, CW_TERRAIN_LIFT_CAP);
+        // The ground `lift` higher, taken as a plane through (this point + lift up) with the ground's normal, meets this pixel's view ray
+        // lift x N.z / dot(ray, N) along it (towards the eye where the ground faces it). Grazing views are held to 8 x the lift.
+        float3 ray = off / dist;
+        float along = lift * normal.z / min(dot(ray, normal), -0.125);
+        float4 liftedClip = Transform_OffsetToClip(p.worldPosition + ray * along);
+        output.Depth = saturate(liftedClip.z / liftedClip.w) * CW_WORLD_DEPTH_SCALE;          // BO3's world depth range
+    }
+#endif
+#if GENERATE_MOTION_VECTOR
+    output.Velocity = MotionVector_CalculateVelocity(p.position.xy, p.motionVector);
+#endif
+    return output;
+}

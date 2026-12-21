@@ -1,0 +1,36 @@
+// RADIANT COPY (techsetdefs_stable_toolsgfx, 2026-12-09, the user on Nuketown: these volume decals "look like a block in radiant").
+// Radiant draws a misc_volume_decal as the vol_decal_cube model with the vd/ variant of the material (MTL_TYPE_VOL_DECAL "1"). The
+// Cold War shader below textures a MESH by its own UVs, so on the cube it painted the cube's faces: a solid block. For the vd/ variant
+// this copy uses Treyarch's own volume-decal path, exactly as the stock lit_detail_decal_reveal (it projects onto what is inside the box).
+// Only Radiant and the asset editor read this folder; the game's copy (techsetdefs_stable) is unchanged.
+// cw_decal_reveal_detail: Cold War reveal decal with Cold War's soft reveal threshold (2026-12-09; shader cw_decal_reveal_shared.hlsl, taken over from the
+// zm_silver prototype's silver_cw_color_reveal). Same fields as BO3's stock lit_detail_decal_reveal
+// plus cg00 (Cold War's roughness range x, y; reveal offset z, w) and cg01 (reveal rotation x, invert reveal y). Made by cwbo3/revealbake.py.
+#include "lit_detail_base_basic"
+#include "lit_decal_base.inc"
+#include "reveal_base"
+Globals() { category = "Decal" renderFlags = "reveal decal renderflags" availablePrefixes = "mc/ mcs/ wc/ / vd/" }
+Sampler( "detailSampler" ) { tile = "tile both" filter = <filterDetail> }
+Texture( "tintMask" ) { image = Image( <colorMap00, $white_reveal> ) semantic = "revealMap" }
+float2( "cwRoughnessRange" ) { x = <cg00_x> y = <cg00_y> }
+float2( "cwRevealOffset" ) { x = <cg00_z> y = <cg00_w> }
+float1( "cwRevealRotation" ) { x = <cg01_x> }
+float1( "cwInvertReveal" ) { x = <cg01_y> }
+Technique( "unlit" ) : "base lit decal unlit"
+{
+#if MTL_TYPE_VOL_DECAL == "1"
+ defines += "USE_REVEAL_MAP"
+#else
+ source = "cw_decal_reveal_unlit.hlsl"
+ defines = "CW_DECAL_DETAIL"
+#endif
+}
+Technique( "gbuffer" ) : "base lit decal gbuffer"
+{
+#if MTL_TYPE_VOL_DECAL == "1"
+ defines = "USE_DETAIL_MAP", "BASE_TEXTURES", "USE_REVEAL_MAP", "USE_COLOR_TINT", "USE_TINT_MASK"
+#else
+ source = "cw_decal_reveal.hlsl"
+ defines = "CW_DECAL_DETAIL"
+#endif
+}

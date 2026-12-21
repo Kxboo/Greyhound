@@ -1,0 +1,45 @@
+// cw_lit_extra_dc_vc: a lit surface (lit / lit_plus / lit_detail / lit_detail_plus fields) with Cold War's detail colour
+// + Cold War's painted vertex colour (CW_VERTEX_COLOR). (2026-12-09; shader cw_lit_extra.hlsl, made by cwbo3/extras.py). Detail colour in colorMap01 + cg00; grime colour / normal in colorMap02 / 03,
+// its breakup picture in alphaRevealMap, direction + weight cg01, tint cg02, harshness / threshold / normal height cg03, breakup tiling cg04.
+#include "lit_detail_base_mid"
+Globals()
+{
+    category = "Geometry Custom"
+    renderFlags = "lit deferred opaque"
+    availablePrefixes = "mc/ mcs/ wc/"
+    displayName = "CW cw_lit_extra_dc_vc"
+}
+Texture( "cwDetailColor" ) { image = Image( <colorMap01, $white_diffuse> ) semantic = "diffuseMap" }
+float2( "cwDetailColorScale" ) { x = <cg00_x> y = <cg00_y> tweak = Tweak() { category = "CW Extra" title = "Detail colour tiling" sortindex = "0" } }
+Technique( "build shadowmap depth" ) : "build shadowmap depth base" {}
+#if TETRAHEDRON_OMNI_SHADOWS=="1"
+Technique( "build shadowmap depth planes" ) : "build shadowmap depth planes base" {}
+#endif
+Technique( "build shadowmap depth layered" ) : "build shadowmap depth layered base" {}
+Technique( "unlit" )
+{
+    state = "replace + depth"
+    defines = "USE_COLOR_TINT"
+    source = "techsetdef_unlit_simple.hlsl"
+    vs = "vs_generic"
+    ps = "ps_generic"
+}
+Technique( "gbuffer" )
+{
+    state = "gbuffer opaque"
+    defines = "USE_DETAIL_MAP", "BASE_SPEC", "CW_VERTEX_COLOR", "CW_DETAIL_COLOR"
+    source = "cw_lit_extra.hlsl"
+    vs = "vs_generic"
+    ps = "ps_generic"
+}
+Technique( "gbuffer motion vector" ) : "gbuffer"
+{
+    defines += "GENERATE_MOTION_VECTOR"
+}
+Technique( "debug color texel" )
+{
+    state = "replace + depth"
+    source = "ToolsGfx/debug_texeldensity.hlsl"
+    vs = "vs_generic"
+    ps = PixelShader() : "ps_generic" { defines = "DEBUG_COLOR_TEXELS" }
+}

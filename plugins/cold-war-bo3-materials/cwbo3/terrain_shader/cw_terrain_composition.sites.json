@@ -1,0 +1,951 @@
+[
+ {
+  "site": 0,
+  "call": "dx.op.sampleLevel.f32",
+  "word": null,
+  "steps": null
+ },
+ {
+  "site": 1,
+  "call": "dx.op.sampleLevel.f32",
+  "word": null,
+  "steps": null
+ },
+ {
+  "site": 2,
+  "call": "dx.op.textureGather.i32",
+  "word": null,
+  "steps": null
+ },
+ {
+  "site": 3,
+  "call": "dx.op.textureGather.f32",
+  "word": null,
+  "steps": null
+ },
+ {
+  "site": 4,
+  "call": "dx.op.textureGather.f32",
+  "word": null,
+  "steps": null
+ },
+ {
+  "site": 5,
+  "call": "dx.op.textureGather.f32",
+  "word": null,
+  "steps": null
+ },
+ {
+  "site": 6,
+  "call": "dx.op.sampleLevel.f32",
+  "word": 24,
+  "steps": [
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 7,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 24,
+  "steps": [
+   [
+    "lshr",
+    14
+   ],
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 8,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 27,
+  "steps": [
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 9,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 27,
+  "steps": [
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 10,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 28,
+  "steps": [
+   [
+    "lshr",
+    14
+   ],
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 11,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 28,
+  "steps": [
+   [
+    "lshr",
+    14
+   ],
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 12,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 26,
+  "steps": [
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 13,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 26,
+  "steps": [
+   [
+    "lshr",
+    14
+   ],
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 14,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 28,
+  "steps": [
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 15,
+  "call": "dx.op.textureGather.f32",
+  "word": null,
+  "steps": null
+ },
+ {
+  "site": 16,
+  "call": "dx.op.sampleLevel.f32",
+  "word": null,
+  "steps": null
+ },
+ {
+  "site": 17,
+  "call": "dx.op.sampleGrad.f32",
+  "word": "weather",
+  "steps": [
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 18,
+  "call": "dx.op.sampleGrad.f32",
+  "word": "weather",
+  "steps": [
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 19,
+  "call": "dx.op.sampleGrad.f32",
+  "word": "weather",
+  "steps": [
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 20,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 25,
+  "steps": [
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 21,
+  "call": "dx.op.sampleLevel.f32",
+  "word": 24,
+  "steps": [
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 22,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 27,
+  "steps": [
+   [
+    "lshr",
+    14
+   ],
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 23,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 24,
+  "steps": [
+   [
+    "lshr",
+    14
+   ],
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 24,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 27,
+  "steps": [
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 25,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 27,
+  "steps": [
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 26,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 28,
+  "steps": [
+   [
+    "lshr",
+    14
+   ],
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 27,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 28,
+  "steps": [
+   [
+    "lshr",
+    14
+   ],
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 28,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 26,
+  "steps": [
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 29,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 26,
+  "steps": [
+   [
+    "lshr",
+    14
+   ],
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 30,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 28,
+  "steps": [
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 31,
+  "call": "dx.op.textureGather.f32",
+  "word": null,
+  "steps": null
+ },
+ {
+  "site": 32,
+  "call": "dx.op.sampleLevel.f32",
+  "word": null,
+  "steps": null
+ },
+ {
+  "site": 33,
+  "call": "dx.op.sampleGrad.f32",
+  "word": "weather",
+  "steps": [
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 34,
+  "call": "dx.op.sampleGrad.f32",
+  "word": "weather",
+  "steps": [
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 35,
+  "call": "dx.op.sampleGrad.f32",
+  "word": "weather",
+  "steps": [
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 36,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 25,
+  "steps": [
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 37,
+  "call": "dx.op.sampleLevel.f32",
+  "word": 24,
+  "steps": [
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 38,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 27,
+  "steps": [
+   [
+    "lshr",
+    14
+   ],
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 39,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 24,
+  "steps": [
+   [
+    "lshr",
+    14
+   ],
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 40,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 27,
+  "steps": [
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 41,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 27,
+  "steps": [
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 42,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 28,
+  "steps": [
+   [
+    "lshr",
+    14
+   ],
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 43,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 28,
+  "steps": [
+   [
+    "lshr",
+    14
+   ],
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 44,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 26,
+  "steps": [
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 45,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 26,
+  "steps": [
+   [
+    "lshr",
+    14
+   ],
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 46,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 28,
+  "steps": [
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 47,
+  "call": "dx.op.textureGather.f32",
+  "word": null,
+  "steps": null
+ },
+ {
+  "site": 48,
+  "call": "dx.op.sampleLevel.f32",
+  "word": null,
+  "steps": null
+ },
+ {
+  "site": 49,
+  "call": "dx.op.sampleGrad.f32",
+  "word": "weather",
+  "steps": [
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 50,
+  "call": "dx.op.sampleGrad.f32",
+  "word": "weather",
+  "steps": [
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 51,
+  "call": "dx.op.sampleGrad.f32",
+  "word": "weather",
+  "steps": [
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 52,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 25,
+  "steps": [
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 53,
+  "call": "dx.op.sampleLevel.f32",
+  "word": 24,
+  "steps": [
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 54,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 27,
+  "steps": [
+   [
+    "lshr",
+    14
+   ],
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 55,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 24,
+  "steps": [
+   [
+    "lshr",
+    14
+   ],
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 56,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 27,
+  "steps": [
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 57,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 27,
+  "steps": [
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 58,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 28,
+  "steps": [
+   [
+    "lshr",
+    14
+   ],
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 59,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 28,
+  "steps": [
+   [
+    "lshr",
+    14
+   ],
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 60,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 26,
+  "steps": [
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 61,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 26,
+  "steps": [
+   [
+    "lshr",
+    14
+   ],
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 62,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 28,
+  "steps": [
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 63,
+  "call": "dx.op.textureGather.f32",
+  "word": null,
+  "steps": null
+ },
+ {
+  "site": 64,
+  "call": "dx.op.sampleLevel.f32",
+  "word": null,
+  "steps": null
+ },
+ {
+  "site": 65,
+  "call": "dx.op.sampleGrad.f32",
+  "word": "weather",
+  "steps": [
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 66,
+  "call": "dx.op.sampleGrad.f32",
+  "word": "weather",
+  "steps": [
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 67,
+  "call": "dx.op.sampleGrad.f32",
+  "word": "weather",
+  "steps": [
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 68,
+  "call": "dx.op.sampleGrad.f32",
+  "word": 25,
+  "steps": [
+   [
+    "and",
+    16383
+   ],
+   [
+    "add",
+    256
+   ]
+  ]
+ },
+ {
+  "site": 69,
+  "call": "dx.op.sampleGrad.f32",
+  "word": null,
+  "steps": null
+ },
+ {
+  "site": 70,
+  "call": "dx.op.sampleGrad.f32",
+  "word": null,
+  "steps": null
+ }
+]

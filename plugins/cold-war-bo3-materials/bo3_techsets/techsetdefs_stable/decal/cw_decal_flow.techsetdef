@@ -1,0 +1,28 @@
+// cw_decal_flow: Cold War's FLOWING wet decal (water running down a surface), 2026-12-13 (shader cw_decal_flow_shared.hlsl). Writes NORMAL + GLOSS
+// only: ripple normals moving along a flow map; the colour and reflectance under it stay. Fields as BO3's reveal decals plus
+// cg00 (Cold War's roughness range x, y; reveal offset z, w), cg01 (reveal rotation x, invert reveal y), cg02 = Cold War's flowParams
+// (cells x, speed y), cg03 = normalTileScale (x, y) + normalAdjust (z, w), cg04_x = colorTint (wet darkening, linear) and
+// colorMap02 = the flow map (multipleMask, as BO3 water's flow_base).
+#include "lit_base_basic"
+#include "lit_decal_base.inc"
+#include "reveal_base"
+Globals() { category = "Decal" renderFlags = "reveal decal renderflags" availablePrefixes = "mc/ mcs/ wc/" }
+Texture( "flowMap" ) { image = Image( <colorMap02, $identityflowmap> ) semantic = "multipleMask" }
+float2( "cwRoughnessRange" ) { x = <cg00_x> y = <cg00_y> }
+float2( "cwRevealOffset" ) { x = <cg00_z> y = <cg00_w> }
+float1( "cwRevealRotation" ) { x = <cg01_x> }
+float1( "cwInvertReveal" ) { x = <cg01_y> }
+float4( "cwFlowParams" ) { x = <cg02_x> y = <cg02_y> z = <cg02_z> w = <cg02_w> }
+float2( "cwNormalTile" ) { x = <cg03_x> y = <cg03_y> }
+float2( "cwNormalAdjust" ) { x = <cg03_z> y = <cg03_w> }
+float1( "cwWetTint" ) { x = <cg04_x> }
+Technique( "unlit" ) : "base lit decal unlit"
+{
+ source = "cw_decal_flow_unlit.hlsl"
+ defines = ""
+}
+Technique( "gbuffer" ) : "base lit decal gbuffer"
+{
+ source = "cw_decal_flow.hlsl"
+ defines = ""
+}

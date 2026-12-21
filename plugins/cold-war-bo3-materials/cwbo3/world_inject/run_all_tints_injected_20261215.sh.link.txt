@@ -1,0 +1,102 @@
+[L3akMod (D3V)] (v1.0.4) Initializing modifications...
+[L3akMod (D3V)] Modifications have loaded successfully!
+Linking "mp_drive" (usermaps\mp_drive stable 3421953 v593): processing...
+^1Material 'mc/cw_fxm_xmaterial_b119363955f2d58' (mc/lit_advanced): Image '$reveal' (specColorMap) has a mismatched usage ( 'revealMap' expected: [specularMask] )
+  material:mc/cw_fxm_xmaterial_b119363955f2d58
+    xmodel:cw_fxm_3535991680341b5
+      fx:cold_war/mp_drive/fx_76496f3d78277508
+        col_map:maps/mp/mp_drive.d3dbsp
+^1material 'mc/cw_fxm_xmaterial_b119363955f2d58' using technique 'mc/lit_advanced#e6142445.gbuffer' from techniqueSet 'mc/lit_advanced#e6142445' doesn't expose a 'specColorMap' texture. Material textures:
+  MATERIAL_DRAW_METHOD:ship
+    material:mc/cw_fxm_xmaterial_b119363955f2d58
+      xmodel:cw_fxm_3535991680341b5
+        fx:cold_war/mp_drive/fx_76496f3d78277508
+          col_map:maps/mp/mp_drive.d3dbsp
+^1    0: aoMap $occlusion
+  MATERIAL_DRAW_METHOD:ship
+    material:mc/cw_fxm_xmaterial_b119363955f2d58
+      xmodel:cw_fxm_3535991680341b5
+        fx:cold_war/mp_drive/fx_76496f3d78277508
+          col_map:maps/mp/mp_drive.d3dbsp
+^1    1: thermalHeatmap $gray_32_one_channel
+  MATERIAL_DRAW_METHOD:ship
+    material:mc/cw_fxm_xmaterial_b119363955f2d58
+      xmodel:cw_fxm_3535991680341b5
+        fx:cold_war/mp_drive/fx_76496f3d78277508
+          col_map:maps/mp/mp_drive.d3dbsp
+^1    2: normalMap cw_fxm_i_mtl_p8_ice_foliage_shrub_01_set_branch_06_n_normalmap
+  MATERIAL_DRAW_METHOD:ship
+    material:mc/cw_fxm_xmaterial_b119363955f2d58
+      xmodel:cw_fxm_3535991680341b5
+        fx:cold_war/mp_drive/fx_76496f3d78277508
+          col_map:maps/mp/mp_drive.d3dbsp
+^1    3: glossMap $white_gloss
+  MATERIAL_DRAW_METHOD:ship
+    material:mc/cw_fxm_xmaterial_b119363955f2d58
+      xmodel:cw_fxm_3535991680341b5
+        fx:cold_war/mp_drive/fx_76496f3d78277508
+          col_map:maps/mp/mp_drive.d3dbsp
+^1    4: colorMap cw_fxm_i_mtl_p8_ice_foliage_shrub_01_set_branch_06_c_diffusemap
+  MATERIAL_DRAW_METHOD:ship
+    material:mc/cw_fxm_xmaterial_b119363955f2d58
+      xmodel:cw_fxm_3535991680341b5
+        fx:cold_war/mp_drive/fx_76496f3d78277508
+          col_map:maps/mp/mp_drive.d3dbsp
+^1The model (cw_fxm_3535991680341b5) uses material (cw_fxm_xmaterial_b119363955f2d58) but there is no techset for surface 0
+  xmodel:cw_fxm_3535991680341b5
+    fx:cold_war/mp_drive/fx_76496f3d78277508
+      col_map:maps/mp/mp_drive.d3dbsp
+^1Material 'mc/cw_fxm_xmaterial_6edfe0ce8a50e44' (mc/lit_advanced): Image '$thickness' (specColorMap) has a mismatched usage ( 'thicknessMap' expected: [specularMask] )
+  material:mc/cw_fxm_xmaterial_6edfe0ce8a50e44
+    xmodel:cw_fxm_5d2de127247d13e
+      fx:cold_war/mp_drive/fx_728af8e27433d7b3
+        col_map:maps/mp/mp_drive.d3dbsp
+^1material 'mc/cw_fxm_xmaterial_6edfe0ce8a50e44' using technique 'mc/lit_advanced#e6142445.gbuffer' from techniqueSet 'mc/lit_advanced#e6142445' doesn't expose a 'specColorMap' texture. Material textures:
+  MATERIAL_DRAW_METHOD:ship
+    material:mc/cw_fxm_xmaterial_6edfe0ce8a50e44
+      xmodel:cw_fxm_5d2de127247d13e
+        fx:cold_war/mp_drive/fx_728af8e27433d7b3
+          col_map:maps/mp/mp_drive.d3dbsp
+^1    0: aoMap $white_ao
+  MATERIAL_DRAW_METHOD:ship
+    material:mc/cw_fxm_xmaterial_6edfe0ce8a50e44
+      xmodel:cw_fxm_5d2de127247d13e
+        fx:cold_war/mp_drive/fx_728af8e27433d7b3
+          col_map:maps/mp/mp_drive.d3dbsp
+^1    1: thermalHeatmap $gray_32_one_channel
+  MATERIAL_DRAW_METHOD:ship
+    material:mc/cw_fxm_xmaterial_6edfe0ce8a50e44
+      xmodel:cw_fxm_5d2de127247d13e
+        fx:cold_war/mp_drive/fx_728af8e27433d7b3
+          col_map:maps/mp/mp_drive.d3dbsp
+^1    2: normalMap cw_fxm_mtl_p9_leaf_oak_n_normalmap
+  MATERIAL_DRAW_METHOD:ship
+    material:mc/cw_fxm_xmaterial_6edfe0ce8a50e44
+      xmodel:cw_fxm_5d2de127247d13e
+        fx:cold_war/mp_drive/fx_728af8e27433d7b3
+          col_map:maps/mp/mp_drive.d3dbsp
+^1    3: glossMap $white_gloss
+  MATERIAL_DRAW_METHOD:ship
+    material:mc/cw_fxm_xmaterial_6edfe0ce8a50e44
+      xmodel:cw_fxm_5d2de127247d13e
+        fx:cold_war/mp_drive/fx_728af8e27433d7b3
+          col_map:maps/mp/mp_drive.d3dbsp
+^1    4: colorMap cw_fxm_mtl_p9_leaf_oak_c_diffusemap
+  MATERIAL_DRAW_METHOD:ship
+    material:mc/cw_fxm_xmaterial_6edfe0ce8a50e44
+      xmodel:cw_fxm_5d2de127247d13e
+        fx:cold_war/mp_drive/fx_728af8e27433d7b3
+          col_map:maps/mp/mp_drive.d3dbsp
+^1The model (cw_fxm_5d2de127247d13e) uses material (cw_fxm_xmaterial_6edfe0ce8a50e44) but there is no techset for surface 0
+  xmodel:cw_fxm_5d2de127247d13e
+    fx:cold_war/mp_drive/fx_728af8e27433d7b3
+      col_map:maps/mp/mp_drive.d3dbsp
+^1The model (cw_fxm_7eb6557e33938cd) uses material (cw_fxm_xmaterial_6edfe0ce8a50e44) but there is no techset for surface 0
+  xmodel:cw_fxm_7eb6557e33938cd
+    fx:cold_war/mp_drive/fx_728af8e27433d7b3
+      col_map:maps/mp/mp_drive.d3dbsp
+^3Found 127 bad bulletmeshes, dumped to C:\Program Files (x86)\Steam\steamapps\common\Call of Duty Black Ops III\/usermaps\mp_drive/zone_source/all/assetinfo/mp_drive_bulletreport.csv file.
+done: 1m23.83s
+[L3akMod (D3V)] (v1.0.4) Initializing modifications...
+[L3akMod (D3V)] Modifications have loaded successfully!
+Linking "en_mp_drive" (usermaps\mp_drive stable 3421953 v593): processing...done: 0m1.88s

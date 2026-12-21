@@ -1,0 +1,28 @@
+{
+ "_what": "Cold War's FFT ocean (mc/mtl_p9_rus_water_ocean_mp_black_sea + the vista sea: Armada mp_black_sea, Hijacked mp_hijacked_rm) baked for the cw_ocean_fft type (cwbo3/ocean_fft.py). Only used with the export switch CWBO3_OCEAN_FFT=test. NOT SEEN IN GAME YET.",
+ "_preset": "wave_mp_black_sea DECODED 2026-12-19 from the gfx_map record (+0x660, 60 bytes, identical on both maps; research/armada_water_20261219/preset/read_wave_preset.py): enabled 1, seed 1234, cascade sizes 2000 225 100 9 m, wind direction 0.523599 rad, wind dependency 0.985, wind speed 12 m/s, 3 (taken as the significant wave height in m), choppiness 4 3.25 2.25 1.75, 0.5 (not known; time_scale stays 1). Ours: the Phillips spectrum (Cold War makes its spectrum on the CPU), the random numbers, the loop lengths, the k bands, n = 120.",
+ "_look": "Stand-ins: Cold War colours its sea from engine scattering tables (gPbrSEAscatteringTex2D / 3D) that are not in the game files. sRGB 0..1. Tune by eye, or in the asset editor (CW FFT Sea: cg26 deep colour, cg27 sheen).",
+ "preset": {
+  "spectrum": "phillips",
+  "seed": 1234,
+  "wind_dir_deg": 30.0,
+  "wind_dependency": 0.985,
+  "wind_speed": 12.0,
+  "wave_height_m": 3.0,
+  "time_scale": 1.0,
+  "cascades": [
+   {"domain_m": 2000.0, "choppiness": 4.0, "period_s": 36.0, "cut_k": 0.094},
+   {"domain_m": 225.0, "choppiness": 3.25, "period_s": 12.0, "cut_k": 0.84},
+   {"domain_m": 100.0, "choppiness": 2.25, "period_s": 8.0, "cut_k": 1.88},
+   {"domain_m": 9.0, "choppiness": 1.75, "period_s": 2.4, "cut_k": 1000000000.0}
+  ]
+ },
+ "look": {
+  "deep_srgb": [0.05, 0.13, 0.16],
+  "absorb_units": 80.0,
+  "sheen_srgb": [0.58, 0.66, 0.74],
+  "sheen_strength": 1.0,
+  "highlight_strength": 1.0,
+  "highlight_clamp": 8.0
+ }
+}

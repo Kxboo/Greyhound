@@ -1,0 +1,3 @@
+python-lz4 4.4.5 (BSD licence, lz4-4.4.5-LICENSE.txt), only lz4.block, built for the Python 3.14 that Greyhound bundles (tools/runtime).
+Used by cwbo3/renames.py to rewrite XMODEL_BIN files (cw_bo3.py patch --steps names). Added 2026-12-05.
+cw_opus/cw_opus.dll (2026-12-08): Cold War sound data -> 16-bit PCM offline, Greyhound's own Opus loop (GameBlackOpsCW::ReadXSound), built from Greyhound's src/External/Opus (Release x64, static C runtime: no install needed). Opus BSD licence: cw_opus/COPYING. Source and build line: cw_opus/cw_opus.c. Used by cwbo3/audio.py through the toolkit's cw_sound_files.py.

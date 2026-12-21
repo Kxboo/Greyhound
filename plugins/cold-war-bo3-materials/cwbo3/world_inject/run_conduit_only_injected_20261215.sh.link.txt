@@ -1,0 +1,143 @@
+[L3akMod (D3V)] (v1.0.4) Initializing modifications...
+[L3akMod (D3V)] Modifications have loaded successfully!
+Linking "mp_drive" (usermaps\mp_drive stable 3421953 v593): processing...
+^1Material 'mc/cw_fxm_xmaterial_b119363955f2d58' (mc/lit_advanced): Image '$reveal' (specColorMap) has a mismatched usage ( 'revealMap' expected: [specularMask] )
+  material:mc/cw_fxm_xmaterial_b119363955f2d58
+    xmodel:cw_fxm_3535991680341b5
+      fx:cold_war/mp_drive/fx_76496f3d78277508
+        col_map:maps/mp/mp_drive.d3dbsp
+^1material 'mc/cw_fxm_xmaterial_b119363955f2d58' using technique 'mc/lit_advanced#e6142445.gbuffer' from techniqueSet 'mc/lit_advanced#e6142445' doesn't expose a 'specColorMap' texture. Material textures:
+  MATERIAL_DRAW_METHOD:ship
+    material:mc/cw_fxm_xmaterial_b119363955f2d58
+      xmodel:cw_fxm_3535991680341b5
+        fx:cold_war/mp_drive/fx_76496f3d78277508
+          col_map:maps/mp/mp_drive.d3dbsp
+^1    0: aoMap $occlusion
+  MATERIAL_DRAW_METHOD:ship
+    material:mc/cw_fxm_xmaterial_b119363955f2d58
+      xmodel:cw_fxm_3535991680341b5
+        fx:cold_war/mp_drive/fx_76496f3d78277508
+          col_map:maps/mp/mp_drive.d3dbsp
+^1    1: thermalHeatmap $gray_32_one_channel
+  MATERIAL_DRAW_METHOD:ship
+    material:mc/cw_fxm_xmaterial_b119363955f2d58
+      xmodel:cw_fxm_3535991680341b5
+        fx:cold_war/mp_drive/fx_76496f3d78277508
+          col_map:maps/mp/mp_drive.d3dbsp
+^1    2: normalMap cw_fxm_i_mtl_p8_ice_foliage_shrub_01_set_branch_06_n_normalmap
+  MATERIAL_DRAW_METHOD:ship
+    material:mc/cw_fxm_xmaterial_b119363955f2d58
+      xmodel:cw_fxm_3535991680341b5
+        fx:cold_war/mp_drive/fx_76496f3d78277508
+          col_map:maps/mp/mp_drive.d3dbsp
+^1    3: glossMap $white_gloss
+  MATERIAL_DRAW_METHOD:ship
+    material:mc/cw_fxm_xmaterial_b119363955f2d58
+      xmodel:cw_fxm_3535991680341b5
+        fx:cold_war/mp_drive/fx_76496f3d78277508
+          col_map:maps/mp/mp_drive.d3dbsp
+^1    4: colorMap cw_fxm_i_mtl_p8_ice_foliage_shrub_01_set_branch_06_c_diffusemap
+  MATERIAL_DRAW_METHOD:ship
+    material:mc/cw_fxm_xmaterial_b119363955f2d58
+      xmodel:cw_fxm_3535991680341b5
+        fx:cold_war/mp_drive/fx_76496f3d78277508
+          col_map:maps/mp/mp_drive.d3dbsp
+^1The model (cw_fxm_3535991680341b5) uses material (cw_fxm_xmaterial_b119363955f2d58) but there is no techset for surface 0
+  xmodel:cw_fxm_3535991680341b5
+    fx:cold_war/mp_drive/fx_76496f3d78277508
+      col_map:maps/mp/mp_drive.d3dbsp
+^1Material 'mc/cw_fxm_xmaterial_6edfe0ce8a50e44' (mc/lit_advanced): Image '$thickness' (specColorMap) has a mismatched usage ( 'thicknessMap' expected: [specularMask] )
+  material:mc/cw_fxm_xmaterial_6edfe0ce8a50e44
+    xmodel:cw_fxm_5d2de127247d13e
+      fx:cold_war/mp_drive/fx_728af8e27433d7b3
+        col_map:maps/mp/mp_drive.d3dbsp
+^1material 'mc/cw_fxm_xmaterial_6edfe0ce8a50e44' using technique 'mc/lit_advanced#e6142445.gbuffer' from techniqueSet 'mc/lit_advanced#e6142445' doesn't expose a 'specColorMap' texture. Material textures:
+  MATERIAL_DRAW_METHOD:ship
+    material:mc/cw_fxm_xmaterial_6edfe0ce8a50e44
+      xmodel:cw_fxm_5d2de127247d13e
+        fx:cold_war/mp_drive/fx_728af8e27433d7b3
+          col_map:maps/mp/mp_drive.d3dbsp
+^1    0: aoMap $white_ao
+  MATERIAL_DRAW_METHOD:ship
+    material:mc/cw_fxm_xmaterial_6edfe0ce8a50e44
+      xmodel:cw_fxm_5d2de127247d13e
+        fx:cold_war/mp_drive/fx_728af8e27433d7b3
+          col_map:maps/mp/mp_drive.d3dbsp
+^1    1: thermalHeatmap $gray_32_one_channel
+  MATERIAL_DRAW_METHOD:ship
+    material:mc/cw_fxm_xmaterial_6edfe0ce8a50e44
+      xmodel:cw_fxm_5d2de127247d13e
+        fx:cold_war/mp_drive/fx_728af8e27433d7b3
+          col_map:maps/mp/mp_drive.d3dbsp
+^1    2: normalMap cw_fxm_mtl_p9_leaf_oak_n_normalmap
+  MATERIAL_DRAW_METHOD:ship
+    material:mc/cw_fxm_xmaterial_6edfe0ce8a50e44
+      xmodel:cw_fxm_5d2de127247d13e
+        fx:cold_war/mp_drive/fx_728af8e27433d7b3
+          col_map:maps/mp/mp_drive.d3dbsp
+^1    3: glossMap $white_gloss
+  MATERIAL_DRAW_METHOD:ship
+    material:mc/cw_fxm_xmaterial_6edfe0ce8a50e44
+      xmodel:cw_fxm_5d2de127247d13e
+        fx:cold_war/mp_drive/fx_728af8e27433d7b3
+          col_map:maps/mp/mp_drive.d3dbsp
+^1    4: colorMap cw_fxm_mtl_p9_leaf_oak_c_diffusemap
+  MATERIAL_DRAW_METHOD:ship
+    material:mc/cw_fxm_xmaterial_6edfe0ce8a50e44
+      xmodel:cw_fxm_5d2de127247d13e
+        fx:cold_war/mp_drive/fx_728af8e27433d7b3
+          col_map:maps/mp/mp_drive.d3dbsp
+^1The model (cw_fxm_5d2de127247d13e) uses material (cw_fxm_xmaterial_6edfe0ce8a50e44) but there is no techset for surface 0
+  xmodel:cw_fxm_5d2de127247d13e
+    fx:cold_war/mp_drive/fx_728af8e27433d7b3
+      col_map:maps/mp/mp_drive.d3dbsp
+^1The model (cw_fxm_7eb6557e33938cd) uses material (cw_fxm_xmaterial_6edfe0ce8a50e44) but there is no techset for surface 0
+  xmodel:cw_fxm_7eb6557e33938cd
+    fx:cold_war/mp_drive/fx_728af8e27433d7b3
+      col_map:maps/mp/mp_drive.d3dbsp
+UmbraConvert: smallest_occluder=72.000 small_hole=4.000
+[21:48:15] INFO: T: 288 O: 72 H: 4 B: 50
+[21:48:23] INFO: Tile grid 1828x1828x100 (at -912,-916,-32) created for scene: 4118 tiles (227 empties not included) in 7.980 seconds
+WARNING: SN-DBS is not installed, tome will be compiled locally
+WARNING: SN-DBS service is not running, tome will be compiled locally
+UmbraConvert: fetching tiles with 19 worker threads
+[21:48:50] DEBUG: Total allocations 152140, peak 1075 (size 63 MB 391 kB 842 B)
+[21:48:50] DEBUG: Total allocations 178254, peak 1793 (size 46 MB 522 kB 206 B)
+[21:48:50] DEBUG: Total allocations 150723, peak 1813 (size 47 MB 723 kB 89 B)
+[21:48:50] DEBUG: Total allocations 169859, peak 1215 (size 89 MB 177 kB 453 B)
+[21:48:50] DEBUG: Total allocations 170178, peak 1257 (size 26 MB 194 kB 90 B)
+[21:48:50] DEBUG: Total allocations 136787, peak 1329 (size 53 MB 161 kB 104 B)
+[21:48:50] DEBUG: Total allocations 129774, peak 1395 (size 48 MB 1010 kB 821 B)
+[21:48:50] DEBUG: Total allocations 180189, peak 1407 (size 46 MB 384 kB 783 B)
+[21:48:50] DEBUG: Total allocations 166323, peak 1661 (size 33 MB 826 kB 132 B)
+[21:48:50] DEBUG: Total allocations 156065, peak 1809 (size 42 MB 212 kB 604 B)
+[21:48:50] DEBUG: Total allocations 159936, peak 1881 (size 60 MB 857 kB 235 B)
+[21:48:50] DEBUG: Total allocations 161002, peak 2147 (size 59 MB 1017 kB 54 B)
+[21:48:50] DEBUG: Total allocations 163648, peak 1445 (size 52 MB 613 kB 542 B)
+[21:48:51] DEBUG: Total allocations 154478, peak 1623 (size 41 MB 559 kB 330 B)
+[21:48:51] DEBUG: Total allocations 188068, peak 1341 (size 52 MB 739 kB 406 B)
+UmbraConvert: 35.923 seconds to fetch tile inputs
+UmbraConvert: computing 0 tiles
+[21:48:52] DEBUG: Total allocations 191468, peak 2892 (size 56 MB 569 kB 158 B)
+[21:48:52] DEBUG: Total allocations 153698, peak 3134 (size 64 MB 121 kB 176 B)
+[21:48:56] DEBUG: Total allocations 228723, peak 6614 (size 150 MB 8 kB 182 B)
+[21:49:04] DEBUG: Total allocations 332414, peak 11692 (size 258 MB 792 kB 202 B)
+[21:49:04] INFO: Strict view volumes: no
+[21:49:04] INFO: Filtered 1057/1058 inside clusters
+[21:49:04] INFO: Filtered 2658/2659 global clusters
+[21:49:04] INFO: 8469/11127 cells reachable after global analysis
+[21:49:06] INFO: collapsed leaf tiles 4400 => 115
+[21:49:06] INFO: Generating LOD tiles using 19 threads
+[21:49:08] INFO: Connecting LOD tiles
+[21:49:08] INFO: Compressing lists
+[21:49:08] INFO: Average index range size: 19281.06
+[21:49:09] INFO: object list: 291 kB 960 B, cluster list: 588 B
+[21:49:09] INFO: created tome with 229 tiles, 60601 targets and 0 gates
+UmbraConvert: 3569 tiles loaded from cache
+UmbraConvert: finished processing tiles in 0:54
+[21:49:10] DEBUG: Total allocations 9499914, peak 193284 (size 2938 MB 867 kB 633 B)
+^3Found 127 bad bulletmeshes, dumped to C:\Program Files (x86)\Steam\steamapps\common\Call of Duty Black Ops III\/usermaps\mp_drive/zone_source/all/assetinfo/mp_drive_bulletreport.csv file.
+done: 2m40.79s
+[L3akMod (D3V)] (v1.0.4) Initializing modifications...
+[L3akMod (D3V)] Modifications have loaded successfully!
+Linking "en_mp_drive" (usermaps\mp_drive stable 3421953 v593): processing...done: 0m5.53s

@@ -1,0 +1,98 @@
+{
+ "_about": "(2026-12-13, mp_raid pool) Cold War water materials written as Treyarch's OWN Black Ops 3 water: the stock reference's type, pictures and settings, read from Treyarch's GDT entry (texture_assets/t7_mp_freerun.gdt). The user on Raid's pool: 'why cant we use normal one like black ops 3?'. Scoped by Cold War material NAME; add a name here only after checking what it draws. convert.water_stock() applies it.",
+ "references": {
+  "t7_water_freerun_01": {
+   "source": "texture_assets/t7_mp_freerun.gdt (Treyarch). It is the pool of map_source/zm/zm_advanced.map (and _MidgetBlaster/water_example). Treyarch also puts this type on plain world brushes (zm_giant vats t7_water_zm_der_vats), no wave_water entity needed.",
+   "materialType": "lit_water_sim_flow_normal_color",
+   "materialCategory": "Geometry",
+   "pictures": {
+    "colorMap": "i_t7_water_pond_backscatter_c",
+    "colorMap01": "i_t7_water_pond_refraction_ramp_c",
+    "colorMap02": "i_t7_water_sgen_lobby_fountain",
+    "colorMap03": "i_t7_water_base_c",
+    "colorMap04": "flow_map_noise_test",
+    "colorMap14": "img_foam",
+    "normalMap": "i_t7_water_sector_n"
+   },
+   "settings": {
+    "cg01_x": "0.0125",
+    "cg01_y": "0.25",
+    "cg01_z": "0.975",
+    "cg02_w": "1",
+    "cg02_x": "3",
+    "cg02_y": "0.05",
+    "cg02_z": "10",
+    "cg04_x": "32",
+    "cg04_y": "0.5",
+    "cg05_w": "2",
+    "cg05_x": "0.003",
+    "cg05_y": "0.002",
+    "cg05_z": "0.1",
+    "cg16_w": "0",
+    "cg16_x": "1",
+    "cg16_y": "0",
+    "colorTint": "0.285435 0.407706 0.501961 1",
+    "doubleSidedLighting": "0",
+    "foamColor": "1 1 1 1",
+    "foamMapEnable": "0",
+    "foamWaveIncrease": "0",
+    "gDepthFeather": "10",
+    "gFoamScrollAngle0": "90",
+    "gFoamScrollAngle1": "180",
+    "gFoamScrollAngle2": "270",
+    "gFoamScrollAngle3": "0",
+    "gFoamScrollSpeed0": "25",
+    "gFoamScrollSpeed1": "29.75",
+    "gFoamScrollSpeed2": "25.0625",
+    "gFoamScrollSpeed3": "38.25",
+    "gFoamUVScale0": "1024",
+    "gFoamUVScale1": "1795",
+    "gFoamUVScale2": "3142",
+    "gFoamUVScale3": "5497",
+    "maxRayDepth": "400",
+    "normalsFlowScaleMin": "0",
+    "orientNormalsToFlow": "1",
+    "overwaterOpacityScale": "0.8",
+    "scaleNormalsWithFlow": "0",
+    "ssrRayDepthScale": "1",
+    "ssrRayStepSize": "20",
+    "translucentShadowOpacity": "0.5",
+    "underwaterOpacityScale": "0.8",
+    "useLoopedScreenspaceReflection": "0",
+    "useScreenspaceReflection": "1",
+    "waterShadowOffset": "0",
+    "zFeather": "1",
+    "zFeatherDepth": "60",
+    "noCastShadow": "1",
+    "surfaceType": "water"
+   }
+  }
+ },
+ "materials": {
+  "wc/t8_geo_water_puddle_clear": {
+   "reference": "t7_water_freerun_01",
+   "take": [
+    "type",
+    "pictures",
+    "settings"
+   ],
+   "keep_cw": [],
+   "why": "mp_raid: draws the swimming pool's surface (142 flat world triangles at z -6 over the clip_water swim brushes x 1392..3008, y 4224..4816, top z -8; 538,000 square units) plus its side faces. Its Cold War pictures were a muddy puddle flow map, an ocean normal map and a white see-through colour on lit_transparent_water_flow (Treyarch uses that type for drips, waterfalls and liquid props, never for a pool)."
+  },
+  "xmaterial_7fd076fc86f7f40": {
+   "reference": "t7_water_freerun_01",
+   "take": [
+    "settings",
+    "pictures:colorMap"
+   ],
+   "keep_cw": [
+    "flowMap",
+    "normalMap",
+    "rColorRamp",
+    "decalMap",
+    "colorTint"
+   ],
+   "why": "mp_raid 'water sim' (Cold War lit_water_sim_flow_normal_color, techset ddeee2912c678f): 12 world triangles, a small water strip at z 27 (x 3288..3651, y 2092..2785) and a spot at z 104 (x 2970, y 1780). Its pictures are already BO3's own (i_t7_dlc1_water_lazy_river_c flow, i_mtl_p7_eth_vista_water_n, img_refraction_ramp) and stay; the backscatter colour was $black_color (filled in, Cold War binds none) and the constants came through inverted formulas (cg02_w unmeasured, ssrRayDepthScale 20 where every Treyarch water has 1): Treyarch's settings and backscatter instead."
+  }
+ }
+}

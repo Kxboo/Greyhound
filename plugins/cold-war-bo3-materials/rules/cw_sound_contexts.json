@@ -1,0 +1,540 @@
+{
+ "about": [
+  "(2026-12-15) Cold War sound contexts -> Black Ops 3 (cwbo3/audio.py variant_context; research audio_fx_audit_20261215).",
+  "Every Cold War alias variant carries up to four (context index, value index) pairs, 1-based into \"contexts\" (block B; 0 = not set).",
+  "A context Black Ops 3 also has (bo3, through type_map / value_map) is written as ContextType / ContextValue .. ContextType3 / ContextValue3:",
+  "BO3 picks the variant as Cold War does. A context only Cold War has and \"normal\" names (ltm, dark_aether): only the variants of that",
+  "state are kept (null = not set: a variant with the context set is left out, listed). CWBO3_SOUND_CONTEXT=\"ltm:halloween\" picks another",
+  "state (a seasonal port). Any other context (unnamed, team): its variants are kept as plain variants."
+ ],
+ "made": "contexts_table.py from snddriverglobals (zone core_bootstrap) + Black Ops 3 share/raw/sound/contexts",
+ "normal": {
+  "dark_aether": "inactive",
+  "ltm": null
+ },
+ "type_map": {
+  "water_global": "water"
+ },
+ "value_map": {
+  "plr_impact": {
+   "vehicle": "veh"
+  }
+ },
+ "contexts": [
+  {
+   "index": 1,
+   "name": "ctx_010251acd3a62c52",
+   "hash": "010251acd3a62c52",
+   "default_always_play": false,
+   "values": [
+    "default",
+    "v_1a7a059baa52c9cd",
+    "v_51a11dca3fb3277e",
+    "v_603f91e135cda8c7",
+    "v_6c53bbc679f1c0ea",
+    "v_1d351888bd1dd363",
+    "v_0c572172f64bea02",
+    "v_42d2afc696e40dac",
+    "v_74b7b4d2ecf55fe0",
+    "v_10708c167d45e3fe",
+    "v_46dc5118e28e0df2",
+    "v_39aea992e993327c",
+    "v_6020f618f0a9a4f5",
+    "v_5b10197538abe974"
+   ]
+  },
+  {
+   "index": 2,
+   "name": "ringoff_plr",
+   "hash": "0730721b0b6373e1",
+   "default_always_play": true,
+   "values": [
+    "indoor",
+    "outdoor",
+    "underwater"
+   ]
+  },
+  {
+   "index": 3,
+   "name": "plr_body",
+   "hash": "091e7a9dcd43b4ce",
+   "default_always_play": false,
+   "values": [
+    "reaper",
+    "prophet",
+    "nomad",
+    "outrider",
+    "seraph",
+    "ruin",
+    "assassin",
+    "pyro",
+    "grenadier"
+   ]
+  },
+  {
+   "index": 4,
+   "name": "water_global",
+   "hash": "0c1a08e51be2ea76",
+   "default_always_play": false,
+   "values": [
+    "under",
+    "over"
+   ]
+  },
+  {
+   "index": 5,
+   "name": "ltm",
+   "hash": "12ac69191dfda1e0",
+   "default_always_play": false,
+   "values": [
+    "xmas",
+    "v_357d05a770bc3269",
+    "v_2822d05700ba4d07",
+    "v_323454486d57c876",
+    "halloween"
+   ]
+  },
+  {
+   "index": 6,
+   "name": "perspective",
+   "hash": "1f7fb6af8fd92cb5",
+   "default_always_play": false,
+   "values": [
+    "player",
+    "npc"
+   ]
+  },
+  {
+   "index": 7,
+   "name": "plr_stance",
+   "hash": "2122b7e7f7fb15f6",
+   "default_always_play": true,
+   "values": [
+    "stand",
+    "crouch",
+    "prone"
+   ]
+  },
+  {
+   "index": 8,
+   "name": "ctx_2822d05700ba4d07",
+   "hash": "2822d05700ba4d07",
+   "default_always_play": false,
+   "values": [
+    "true"
+   ]
+  },
+  {
+   "index": 9,
+   "name": "mature",
+   "hash": "2ba4ee5bae8b42e1",
+   "default_always_play": true,
+   "values": [
+    "explicit",
+    "safe"
+   ]
+  },
+  {
+   "index": 10,
+   "name": "ctx_2f1cddd59bf00125",
+   "hash": "2f1cddd59bf00125",
+   "default_always_play": false,
+   "values": [
+    "normal",
+    "v_7df87060c9a24d58"
+   ]
+  },
+  {
+   "index": 11,
+   "name": "plr_gender",
+   "hash": "415eea52fc2f97f3",
+   "default_always_play": true,
+   "values": [
+    "male",
+    "female",
+    "classified"
+   ]
+  },
+  {
+   "index": 12,
+   "name": "ctx_4544f751f0e763bc",
+   "hash": "4544f751f0e763bc",
+   "default_always_play": false,
+   "values": [
+    "v_15fc152b35b593f2",
+    "v_1bf34aa5dfbb55c8",
+    "v_1cd2132132bb1791",
+    "v_4738825a1fd6beb8",
+    "v_0de0a71f1b8beaa7",
+    "v_2af641a7d0cd9ad3",
+    "v_1fdaee6df200cbcc"
+   ]
+  },
+  {
+   "index": 13,
+   "name": "ctx_469440a87c26c768",
+   "hash": "469440a87c26c768",
+   "default_always_play": false,
+   "values": [
+    "v_237e161ff0e79754",
+    "v_5872b118ec96d932"
+   ]
+  },
+  {
+   "index": 14,
+   "name": "ctx_4b4c922cc1ba6528",
+   "hash": "4b4c922cc1ba6528",
+   "default_always_play": false,
+   "values": [
+    "male",
+    "female",
+    "classified"
+   ]
+  },
+  {
+   "index": 15,
+   "name": "boot",
+   "hash": "4d2fdc9bc6b02255",
+   "default_always_play": false,
+   "values": [
+    "wet"
+   ]
+  },
+  {
+   "index": 16,
+   "name": "plr_impact",
+   "hash": "4de1ae7ee9f19820",
+   "default_always_play": false,
+   "values": [
+    "v_774618a97447c0ed",
+    "vehicle",
+    "pwr_armor"
+   ]
+  },
+  {
+   "index": 17,
+   "name": "water",
+   "hash": "53cacd4c82e5be70",
+   "default_always_play": true,
+   "values": [
+    "under",
+    "over"
+   ]
+  },
+  {
+   "index": 18,
+   "name": "ctx_53cd793d502ae95f",
+   "hash": "53cd793d502ae95f",
+   "default_always_play": false,
+   "values": [
+    "silent"
+   ]
+  },
+  {
+   "index": 19,
+   "name": "ctx_5446b785e0df219d",
+   "hash": "5446b785e0df219d",
+   "default_always_play": false,
+   "values": [
+    "indoor",
+    "outdoor"
+   ]
+  },
+  {
+   "index": 20,
+   "name": "ctx_56b846846277f758",
+   "hash": "56b846846277f758",
+   "default_always_play": false,
+   "values": [
+    "v_1b2bdd347dcfc0dc",
+    "v_4e75b037f2bc92ff"
+   ]
+  },
+  {
+   "index": 21,
+   "name": "train",
+   "hash": "5ee795a6c5087209",
+   "default_always_play": true,
+   "values": [
+    "country",
+    "city",
+    "tunnel"
+   ]
+  },
+  {
+   "index": 22,
+   "name": "ctx_6554cd82362dc41a",
+   "hash": "6554cd82362dc41a",
+   "default_always_play": false,
+   "values": [
+    "true"
+   ]
+  },
+  {
+   "index": 23,
+   "name": "plr_vehicle",
+   "hash": "65b8cfec09054626",
+   "default_always_play": false,
+   "values": [
+    "driver"
+   ]
+  },
+  {
+   "index": 24,
+   "name": "ctx_69d656f8d24d552d",
+   "hash": "69d656f8d24d552d",
+   "default_always_play": false,
+   "values": [
+    "v_4a8d3918f4578f1d",
+    "v_4f77b2414b2c8001"
+   ]
+  },
+  {
+   "index": 25,
+   "name": "ctx_69f1e8adafce6931",
+   "hash": "69f1e8adafce6931",
+   "default_always_play": false,
+   "values": [
+    "v_33578d4c974242b7"
+   ]
+  },
+  {
+   "index": 26,
+   "name": "dark_aether",
+   "hash": "70ce1650358c0923",
+   "default_always_play": true,
+   "values": [
+    "active",
+    "inactive"
+   ]
+  },
+  {
+   "index": 27,
+   "name": "movement",
+   "hash": "70d7928fbc5645d8",
+   "default_always_play": true,
+   "values": [
+    "normal",
+    "loud",
+    "quiet"
+   ]
+  },
+  {
+   "index": 28,
+   "name": "ctx_746b46a11c83a249",
+   "hash": "746b46a11c83a249",
+   "default_always_play": false,
+   "values": [
+    "inactive",
+    "active"
+   ]
+  },
+  {
+   "index": 29,
+   "name": "ctx_75728dba7b8fcb89",
+   "hash": "75728dba7b8fcb89",
+   "default_always_play": false,
+   "values": [
+    "inactive"
+   ]
+  },
+  {
+   "index": 30,
+   "name": "ctx_75e4c49a41ac37be",
+   "hash": "75e4c49a41ac37be",
+   "default_always_play": false,
+   "values": [
+    "default",
+    "v_1a7a059baa52c9cd",
+    "v_2657f4cc0d89eb6b",
+    "v_641deb4b60037d24",
+    "v_64db788eefff853a",
+    "v_1f62791cede09086",
+    "v_6dbdfd1fd1f50453",
+    "v_1731f3c21bfd3ff4",
+    "v_659367ea12bc61cc"
+   ]
+  },
+  {
+   "index": 31,
+   "name": "ctx_771428806887f67d",
+   "hash": "771428806887f67d",
+   "default_always_play": false,
+   "values": [
+    "active"
+   ]
+  },
+  {
+   "index": 32,
+   "name": "ctx_78a3bd40554679c9",
+   "hash": "78a3bd40554679c9",
+   "default_always_play": false,
+   "values": [
+    "default",
+    "v_2007c0dd99064dd3"
+   ]
+  },
+  {
+   "index": 33,
+   "name": "team",
+   "hash": "7a23d9ef19afc32c",
+   "default_always_play": false,
+   "values": [
+    "ally",
+    "enemy"
+   ]
+  },
+  {
+   "index": 34,
+   "name": "vehicle",
+   "hash": "7ad9715041e583af",
+   "default_always_play": true,
+   "values": [
+    "interior",
+    "exterior"
+   ]
+  }
+ ],
+ "bo3": {
+  "aquifer_cockpit": {
+   "values": [
+    "active"
+   ],
+   "default_always_play": false
+  },
+  "battle": {
+   "values": [
+    "silent",
+    "slomo"
+   ],
+   "default_always_play": true
+  },
+  "boot": {
+   "values": [
+    "wet"
+   ],
+   "default_always_play": false
+  },
+  "foley": {
+   "values": [
+    "normal",
+    "igc"
+   ],
+   "default_always_play": true
+  },
+  "healthstate": {
+   "values": [
+    "human",
+    "cyber",
+    "infected"
+   ],
+   "default_always_play": true
+  },
+  "igc": {
+   "values": [
+    "on"
+   ],
+   "default_always_play": false
+  },
+  "laststand": {
+   "values": [
+    "active"
+   ],
+   "default_always_play": false
+  },
+  "mature": {
+   "values": [
+    "explicit",
+    "safe"
+   ],
+   "default_always_play": true
+  },
+  "movement": {
+   "values": [
+    "normal",
+    "loud",
+    "quiet"
+   ],
+   "default_always_play": true
+  },
+  "perspective": {
+   "values": [
+    "player",
+    "npc"
+   ],
+   "default_always_play": false
+  },
+  "plr_body": {
+   "values": [
+    "reaper",
+    "prophet",
+    "nomad",
+    "outrider",
+    "seraph",
+    "ruin",
+    "assassin",
+    "pyro",
+    "grenadier"
+   ],
+   "default_always_play": false
+  },
+  "plr_gender": {
+   "values": [
+    "male",
+    "female"
+   ],
+   "default_always_play": true
+  },
+  "plr_impact": {
+   "values": [
+    "veh",
+    "pwr_armor"
+   ],
+   "default_always_play": false
+  },
+  "plr_stance": {
+   "values": [
+    "stand",
+    "crouch",
+    "prone"
+   ],
+   "default_always_play": true
+  },
+  "plr_vehicle": {
+   "values": [
+    "driver"
+   ],
+   "default_always_play": false
+  },
+  "ringoff_plr": {
+   "values": [
+    "indoor",
+    "outdoor",
+    "underwater"
+   ],
+   "default_always_play": true
+  },
+  "train": {
+   "values": [
+    "country",
+    "city",
+    "tunnel"
+   ],
+   "default_always_play": true
+  },
+  "vehicle": {
+   "values": [
+    "interior",
+    "exterior"
+   ],
+   "default_always_play": true
+  },
+  "water": {
+   "values": [
+    "under",
+    "over"
+   ],
+   "default_always_play": true
+  }
+ }
+}

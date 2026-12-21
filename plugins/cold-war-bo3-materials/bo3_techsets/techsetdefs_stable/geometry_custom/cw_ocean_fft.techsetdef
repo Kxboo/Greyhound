@@ -1,0 +1,274 @@
+// cw_ocean_fft: Cold War's FFT ocean (mc/mtl_p9_rus_water_ocean_mp_black_sea: Armada mp_black_sea, Hijacked mp_hijacked_rm) for Black Ops 3
+// (2026-12-19). NOT SEEN IN GAME YET: written only with the export switch CWBO3_OCEAN_FFT=test (the card: Materials > FFT ocean (test)).
+// Cold War animates a 4-cascade FFT ocean every frame; BO3 cannot, so the plug-in bakes the same kind of FFT once (cwbo3\ocean_fft.py) into
+// four looping atlases (normalMap, detailMap, colorMap10, colorMap11: Cold War's 4 cascades, 128 frames each) with the map's decoded wave preset
+// (gfx_map +0x660: wave_mp_black_sea) and this type plays them back. Decoded:
+// research\armada_water_20261219\README.md. Built on cw_ocean (Miami's see-through sea, 2026-12-04, seen in game).
+// Vertex stage: BO3's own water_shore (nonflat) vertex shader, unchanged: the swell = its Gerstner waves (fitted to the bake's spectrum).
+// Pixel shader: cw_ocean/cw_ocean_fft_ps.hlsl (= cw_ocean_ps.hlsl with CW_OCEAN_FFT; needs shaders_stable/lib/silver_cw_lib_globals.hlsl).
+// Render flags / techniques: as cw_ocean / BO3's lit_transparent_water_flow: transparent, refracting, NO depth prepass, so floatZSampler /
+// resolvedPostSun hold the opaque scene WITHOUT the sea.
+#include "water_shore_base.techsetdef"
+#include "water_shore_scroll_base.techsetdef"
+
+// ---- as water_shore_nonflat ------------------------------------------------------------------------------------------
+float4( "waveFrequency" )
+{
+	//	nonflat: the frequency is relative to texcoord, x 0.01 (speed 100 = deep-water speed)
+	x = "sqrt(386.22 * 6.2831853 / <waterVertexGerstnerWaveWavelength0>) * <waterVertexGerstnerWaveSpeed0> * 0.01"
+	y = "sqrt(386.22 * 6.2831853 / <waterVertexGerstnerWaveWavelength1>) * <waterVertexGerstnerWaveSpeed1> * 0.01"
+	z = "sqrt(386.22 * 6.2831853 / <waterVertexGerstnerWaveWavelength2>) * <waterVertexGerstnerWaveSpeed2> * 0.01"
+	w = "sqrt(386.22 * 6.2831853 / <waterVertexGerstnerWaveWavelength3>) * <waterVertexGerstnerWaveSpeed3> * 0.01"
+}
+
+float4( "foamNoiseScroll" )
+{
+	x =	"sin(radians(<gFoamUVNoiseAngle0>)) * <gFoamUVNoiseSpeed0> * 0.01"
+	y =	"cos(radians(<gFoamUVNoiseAngle0>)) * <gFoamUVNoiseSpeed0> * 0.01"
+	z =	"sin(radians(<gFoamUVNoiseAngle1>)) * <gFoamUVNoiseSpeed1> * 0.01"
+	w =	"cos(radians(<gFoamUVNoiseAngle1>)) * <gFoamUVNoiseSpeed1> * 0.01"
+}
+
+float4( "foamMaskScroll01" )
+{
+	x =	"-cos(radians(<gFoamScrollAngle0>)) * <gFoamScrollSpeed0> / <gFoamUVScale0> * 0.01"
+	y =	" sin(radians(<gFoamScrollAngle0>)) * <gFoamScrollSpeed0> / <gFoamUVScale0> * 0.01"
+	z =	"-cos(radians(<gFoamScrollAngle1>)) * <gFoamScrollSpeed1> / <gFoamUVScale1> * 0.01"
+	w =	" sin(radians(<gFoamScrollAngle1>)) * <gFoamScrollSpeed1> / <gFoamUVScale1> * 0.01"
+}
+
+float4( "foamMaskScroll23" )
+{
+	x =	"-cos(radians(<gFoamScrollAngle2>)) * <gFoamScrollSpeed2> / <gFoamUVScale2> * 0.01"
+	y =	" sin(radians(<gFoamScrollAngle2>)) * <gFoamScrollSpeed2> / <gFoamUVScale2> * 0.01"
+	z =	"-cos(radians(<gFoamScrollAngle3>)) * <gFoamScrollSpeed3> / <gFoamUVScale3> * 0.01"
+	w =	" sin(radians(<gFoamScrollAngle3>)) * <gFoamScrollSpeed3> / <gFoamUVScale3> * 0.01"
+}
+
+// ---- Cold War's FFT sea (cw_ocean_ps.hlsl, CW_OCEAN_FFT) ----------------------------------------------------------------
+// (2026-12-20) cascades 2 and 3: normal maps. Not colorMap03 / colorMap05: water_shore's noiseMap / maskMap slots take mask pictures only.
+Texture( "cwOceanFFTMap2" )
+{
+	image = Image( <colorMap10, $identitynormalmap> )
+	semantic = "normalMap"
+	tweak = Tweak()
+	{
+		category  = "CW FFT Sea"
+		title     = "Wave cascade 2 (baked atlas, normal map)"
+		sortindex = "67"
+	}
+}
+
+Texture( "cwOceanFFTMap3" )
+{
+	image = Image( <colorMap11, $identitynormalmap> )
+	semantic = "normalMap"
+	tweak = Tweak()
+	{
+		category  = "CW FFT Sea"
+		title     = "Wave cascade 3 (baked atlas, normal map)"
+		sortindex = "68"
+	}
+}
+
+float4( "cwOceanFFTDomain" )
+{
+	x = <cg18_x>
+	y = <cg18_y>
+	z = <cg18_z>
+	w = <cg18_w>
+	tweak = Tweak()
+	{
+		category  = "CW FFT Sea"
+		title     = "Wave cascade sizes in units (4, big .. small) - Cold War 2000 225 100 9 m"
+		sortindex = "70"
+	}
+}
+
+float4( "cwOceanFFTLoop" )
+{
+	x = <cg19_x>
+	y = <cg19_y>
+	z = <cg19_z>
+	w = <cg19_w>
+	tweak = Tweak()
+	{
+		category  = "CW FFT Sea"
+		title     = "Seconds of one wave loop (4 cascades; as baked)"
+		sortindex = "71"
+	}
+}
+
+float4( "cwOceanFFTScale" )
+{
+	x = <cg20_x>
+	y = <cg20_y>
+	z = <cg20_z>
+	w = <cg20_w>
+	tweak = Tweak()
+	{
+		category  = "CW FFT Sea"
+		title     = "Wave normal strength (4 cascades) - Cold War NormalScale 1 1 1 0.5"
+		sortindex = "72"
+	}
+}
+
+float4( "cwOceanFFTAtlas" )
+{
+	x = <cg21_x>
+	y = <cg21_y>
+	z = <cg21_z>
+	w = <cg21_w>
+	tweak = Tweak()
+	{
+		category  = "CW FFT Sea"
+		title     = "Baked atlas: columns, rows, cell pixels, gutter pixels (leave as baked: 16 8 128 4)"
+		sortindex = "73"
+	}
+}
+
+float4( "cwOceanFFTVariance" )
+{
+	x = <cg22_x>
+	y = <cg22_y>
+	z = <cg22_z>
+	w = <cg22_w>
+	tweak = Tweak()
+	{
+		category  = "CW FFT Sea"
+		title     = "Wave slope variance (4 cascades; from the bake): roughness where a cascade is too small to draw"
+		sortindex = "74"
+	}
+}
+
+float4( "cwOceanLobes" )
+{
+	x = <cg23_x>
+	y = <cg23_y>
+	z = <cg23_z>
+	w = <cg23_w>
+	tweak = Tweak()
+	{
+		category  = "CW FFT Sea"
+		title     = "Highlight lobe weights (soft A, sharp B) - Cold War 0.15 0.85; highlight clamp (x the light); time scale (1)"
+		sortindex = "75"
+	}
+}
+
+float4( "cwOceanRefraction" )
+{
+	x = <cg24_x>
+	y = <cg24_y>
+	z = <cg24_z>
+	w = <cg24_w>
+	tweak = Tweak()
+	{
+		category  = "CW FFT Sea"
+		title     = "Refraction (1 / fade depth, strength px@1080p, vertical x N.V 1/0, -) - Cold War 1/32, 64, 1"
+		sortindex = "80"
+	}
+}
+
+float4( "cwOceanAbsorb" )
+{
+	x = <cg26_x>
+	y = <cg26_y>
+	z = <cg26_z>
+	w = <cg26_w>
+	tweak = Tweak()
+	{
+		category  = "CW FFT Sea"
+		title     = "Deep colour (sRGB R, G, B), absorb distance (units)"
+		sortindex = "82"
+	}
+}
+
+float4( "cwOceanScatter" )
+{
+	x = <cg27_x>
+	y = <cg27_y>
+	z = <cg27_z>
+	w = <cg27_w>
+	tweak = Tweak()
+	{
+		category  = "CW FFT Sea"
+		title     = "Sheen colour = the sky it reflects (sRGB R, G, B), sheen strength"
+		sortindex = "83"
+	}
+}
+
+float4( "cwOceanSpecular" )
+{
+	x = <cg28_x>
+	y = <cg28_y>
+	z = <cg28_z>
+	w = <cg28_w>
+	tweak = Tweak()
+	{
+		category  = "CW FFT Sea"
+		title     = "Highlight lobe A alpha (Cold War 0.09), F0 (0.02), lobe B alpha (0.002025), highlight strength"
+		sortindex = "84"
+	}
+}
+
+float4( "cwOceanDeep" )
+{
+	x = <cg29_x>
+	y = <cg29_y>
+	z = <cg29_z>
+	w = <cg29_w>
+	tweak = Tweak()
+	{
+		category  = "CW FFT Sea"
+		title     = "No seabed below z (x), its water path (y; 0 = off), -, debug view (w; 9 normal, 11 / 12 cascades, 99 = 4 bands)"
+		sortindex = "85"
+	}
+}
+
+float4( "cwOceanFrame" )
+{
+	x = <cg30_x>
+	y = <cg30_y>
+	z = <cg30_z>
+	w = <cg30_w>
+	tweak = Tweak()
+	{
+		category  = "CW FFT Sea"
+		title     = "Normal frame (x: 1 world, 0 vertex)"
+		sortindex = "86"
+	}
+}
+
+//----------------------------------------------------------------------------------------------
+
+Globals()
+{
+	category = "Geometry Custom"
+	renderFlags = "lit transparent distortion"
+	availablePrefixes = "mc/ mcs/ wc/"
+}
+
+Technique( "unlit" )
+{
+	state = "blend + depth"
+	defines += "UNLIT_PASS","USE_NONFLAT"
+	source = "water_shore.hlsl"
+	vs = "vs_generic"
+	ps = "ps_generic"
+}
+
+Technique( "lit" )
+{
+	state = "blend + depth"
+	defines += "USE_NONFLAT"
+	source = "water_shore.hlsl"
+	vs = "vs_generic"
+	ps = PixelShader() : "ps_generic"
+	{
+		source = "cw_ocean/cw_ocean_fft_ps.hlsl"
+	#if TOOLSGFX != "1"
+		ifloatZScene = CodeTexture( "floatZSampler" )
+		iResolveScene = CodeTexture( "resolvedPostSun" )
+	#endif
+	}
+}

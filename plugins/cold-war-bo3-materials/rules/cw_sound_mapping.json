@@ -1,0 +1,1441 @@
+{
+ "source": "cw_calibrate_map.py, research/audio_20261206",
+ "pairs_all": 283,
+ "pairs_same_file": 106,
+ "block": "208-byte parameter block per variant (cw_alias_params.py)",
+ "columns": {
+  "DistMin": {
+   "field": "u16@0x98 x2",
+   "status": "measured",
+   "pairs_same_file": 106,
+   "pairs_all": 283,
+   "exact_same_pct": 42,
+   "exact_all_pct": 27,
+   "rho_all": 0.58,
+   "evidence": "u16 x2: exact on 35% of same-recording pairs (x1 21%, x2.54 0%); alias float = 2 x max wet distance on 283/283; the rest are Cold War retunes, which is what we port"
+  },
+  "DistMaxDry": {
+   "field": "u16@0x9a x2",
+   "status": "measured",
+   "pairs_same_file": 106,
+   "pairs_all": 283,
+   "exact_same_pct": 38,
+   "exact_all_pct": 24,
+   "rho_all": 0.52,
+   "evidence": "u16 x2: exact on 38% of same-recording pairs (x1 4%); rest = Cold War retunes"
+  },
+  "DistMaxWet": {
+   "field": "u16@0x9c x2",
+   "status": "measured",
+   "pairs_same_file": 106,
+   "pairs_all": 283,
+   "exact_same_pct": 25,
+   "exact_all_pct": 19,
+   "rho_all": 0.26,
+   "evidence": "u16 x2: exact on 25% of same-recording pairs (x1 0%); alias record float = 2 x this field on 283/283"
+  },
+  "EnvelopMin": {
+   "field": "u16@0x9e x2",
+   "status": "measured",
+   "pairs_same_file": 81,
+   "pairs_all": 258,
+   "exact_same_pct": 64,
+   "exact_all_pct": 82,
+   "rho_all": 0.49,
+   "evidence": "u16 x2: 23% exact on the 35 same-recording pairs with a non-zero value, 0% with x1"
+  },
+  "EnvelopMax": {
+   "field": "u16@0xa0 x2",
+   "status": "measured",
+   "pairs_same_file": 81,
+   "pairs_all": 258,
+   "exact_same_pct": 64,
+   "exact_all_pct": 82,
+   "rho_all": 0.67,
+   "evidence": "u16 x2: 23% exact on the 35 same-recording pairs with a non-zero value, 0% with x1"
+  },
+  "DistanceLpfMin": {
+   "field": "u16@0xa6",
+   "status": "measured",
+   "pairs_same_file": 72,
+   "pairs_all": 244,
+   "exact_same_pct": 67,
+   "exact_all_pct": 36,
+   "rho_all": 0.26,
+   "evidence": "u16 as is: 67% exact on same-recording pairs (1500 / 6000 flame thrower pair exact)"
+  },
+  "DistanceLpfMax": {
+   "field": "u16@0xa8",
+   "status": "measured",
+   "pairs_same_file": 72,
+   "pairs_all": 244,
+   "exact_same_pct": 67,
+   "exact_all_pct": 35,
+   "rho_all": -0.01,
+   "evidence": "u16 as is: 67% exact on same-recording pairs"
+  },
+  "StartDelay": {
+   "field": "u16@0x92 (ms)",
+   "status": "measured",
+   "pairs_same_file": 81,
+   "pairs_all": 258,
+   "exact_same_pct": 89,
+   "exact_all_pct": 90,
+   "rho_all": 0.67,
+   "evidence": "u16 ms: 89% exact on same-recording pairs (220 and 100 ms rows exact)"
+  },
+  "PitchMin": {
+   "field": "u16@0x94 ratio*32767 -> cents",
+   "status": "measured",
+   "pairs_same_file": 106,
+   "pairs_all": 283,
+   "exact_same_pct": 86,
+   "exact_all_pct": 89,
+   "rho_all": 0.76,
+   "evidence": "u16 = 32767 * 2^(cents/1200): 86% exact (-200 cents = 29192, -20 cents = 32390)"
+  },
+  "PitchMax": {
+   "field": "u16@0x96 ratio*32767 -> cents",
+   "status": "measured",
+   "pairs_same_file": 106,
+   "pairs_all": 283,
+   "exact_same_pct": 88,
+   "exact_all_pct": 89,
+   "rho_all": 0.85,
+   "evidence": "u16 = 32767 * 2^(cents/1200): 88% exact"
+  },
+  "PriorityMin": {
+   "field": "u8@0xc5",
+   "status": "measured",
+   "pairs_same_file": 106,
+   "pairs_all": 283,
+   "exact_same_pct": 35,
+   "exact_all_pct": 65,
+   "rho_all": 0.82,
+   "evidence": "u8 as is: 65% exact over all pairs (80, 65, 40, 90 rows exact)"
+  },
+  "PriorityMax": {
+   "field": "u8@0xc6",
+   "status": "measured",
+   "pairs_same_file": 106,
+   "pairs_all": 283,
+   "exact_same_pct": 38,
+   "exact_all_pct": 66,
+   "rho_all": 0.79,
+   "evidence": "u8 as is: 66% exact over all pairs"
+  },
+  "LimitCount": {
+   "field": "u8@0xc9",
+   "status": "measured",
+   "pairs_same_file": 106,
+   "pairs_all": 283,
+   "exact_same_pct": 42,
+   "exact_all_pct": 26,
+   "rho_all": 0.36,
+   "evidence": "u8 as is: 42% exact on same-recording pairs (3, 8, 10 exact); rest Cold War retunes"
+  },
+  "EntityLimitCount": {
+   "field": "u8@0xca",
+   "status": "measured",
+   "pairs_same_file": 81,
+   "pairs_all": 258,
+   "exact_same_pct": 58,
+   "exact_all_pct": 76,
+   "rho_all": 0.56,
+   "evidence": "u8 as is: 76% exact over all pairs"
+  },
+  "FadeIn": {
+   "field": "u16@0xb8 (ms)",
+   "status": "measured",
+   "pairs_same_file": 76,
+   "pairs_all": 251,
+   "exact_same_pct": 99,
+   "exact_all_pct": 100,
+   "rho_all": 0.7,
+   "evidence": "u16 ms: 99% exact on same-recording pairs"
+  },
+  "FadeOut": {
+   "field": "u16@0xba (ms)",
+   "status": "measured",
+   "pairs_same_file": 76,
+   "pairs_all": 251,
+   "exact_same_pct": 92,
+   "exact_all_pct": 89,
+   "rho_all": 0.58,
+   "evidence": "u16 ms: 92% exact on same-recording pairs"
+  },
+  "VolMin": {
+   "field": "f32@0x6c linear -> dB",
+   "status": "measured",
+   "pairs_same_file": 106,
+   "pairs_all": 283,
+   "exact_same_pct": null,
+   "exact_all_pct": null,
+   "rho_all": 0.33,
+   "fit_all": "BO3 = 0.162 * dB +80.4 (rms 11.6)",
+   "fit_same": "BO3 = 0.084 * dB +79.2 (rms 8.2)",
+   "mean_offset_same": 93.4,
+   "evidence": "linear amplitude -> dB, plus a per-group offset (see volume_offset): +102 +-4.5 on 131 foley pairs, +98 +-6.5 on the 6 pairs of the code Nuketown uses",
+   "rule_20261212": "dB + 100 (volume_groups.volume_rule); the fitted per-group offset (volume_offset) is only used when the group index is not in the table"
+  },
+  "VolMax": {
+   "field": "f32@0x70 linear -> dB",
+   "status": "measured",
+   "pairs_same_file": 106,
+   "pairs_all": 283,
+   "exact_same_pct": null,
+   "exact_all_pct": null,
+   "rho_all": 0.2,
+   "fit_all": "BO3 = 0.157 * dB +82.1 (rms 12.0)",
+   "fit_same": "BO3 = 0.075 * dB +79.7 (rms 8.6)",
+   "mean_offset_same": 93.7,
+   "evidence": "as VolMin, field f32@0x70",
+   "rule_20261212": "dB + 100 (volume_groups.volume_rule); the fitted per-group offset (volume_offset) is only used when the group index is not in the table"
+  },
+  "ReverbSend": {
+   "field": "f32@0x60 linear -> dB",
+   "status": "fitted",
+   "pairs_same_file": 106,
+   "pairs_all": 283,
+   "exact_same_pct": null,
+   "exact_all_pct": null,
+   "rho_all": 0.59,
+   "fit_all": "BO3 = 0.389 * dB +67.5 (rms 21.5)",
+   "fit_same": "BO3 = 0.048 * dB +37.5 (rms 26.1)",
+   "mean_offset_same": 100.2,
+   "evidence": "linear amplitude -> dB + 100 (median offset 100); rms about 21-26: weak, Cold War reverb mix differs"
+  },
+  "CenterSend": {
+   "field": "f32@0x64 linear -> dB",
+   "status": "fitted",
+   "pairs_same_file": 81,
+   "pairs_all": 258,
+   "exact_same_pct": null,
+   "exact_all_pct": null,
+   "rho_all": 0.93,
+   "fit_all": "BO3 = 0.993 * dB +99.7 (rms 6.2)",
+   "fit_same": "BO3 = 0.976 * dB +98.8 (rms 11.0)",
+   "mean_offset_same": 101.2,
+   "evidence": "linear amplitude -> dB + 100: rho 0.93, rms 6 over 258 pairs"
+  },
+  "Looping": {
+   "field": "u8@0x5c bits 6-7 (loop mode 0/1/2)",
+   "status": "measured",
+   "pairs_same_file": 106,
+   "pairs_all": 283,
+   "exact_same_pct": 100,
+   "exact_all_pct": 100,
+   "evidence": "bits 6-7 of u8@0x5c (0 one-shot, 1 / 2 looping): 283/283 BO3 pairs agree; equals the file record looping byte on 41,996 of 42,031 variants (Nuketown, mp_common, core_common)"
+  },
+  "PanType": {
+   "field": "u8@0x54 bit 1",
+   "status": "measured",
+   "pairs_same_file": 106,
+   "pairs_all": 283,
+   "exact_same_pct": 96,
+   "exact_all_pct": 98,
+   "evidence": "bit 1 of u8@0x54 set = 3d: 96-98% agree"
+  },
+  "Bus": {
+   "field": "u8@0xcc code",
+   "status": "guessed",
+   "pairs_all": 283,
+   "purity_all_pct": 84,
+   "majority_value": "bus_fx",
+   "majority_pct": 80,
+   "table": {
+    "0x0c": "bus_fx",
+    "0x0d": "bus_fx",
+    "0x09": "bus_music",
+    "0x0e": "bus_voice"
+   },
+   "table_counts": {
+    "0x0c": {
+     "bus_fx": 167,
+     "bus_hdrfx": 32,
+     "bus_voice": 1,
+     "bus_music": 1
+    },
+    "0x0d": {
+     "bus_fx": 58,
+     "bus_voice": 8,
+     "bus_hdrfx": 4
+    },
+    "0x09": {
+     "bus_music": 1
+    },
+    "0x0e": {
+     "bus_voice": 11
+    }
+   },
+   "evidence": "u8@0xcc looks like a bus code (0x0c / 0x0d / 0x09 / 0x0e) but adds only 4 points over BUS_FX for everything"
+  },
+  "VolumeGroup": {
+   "field": "u8@0xcd code",
+   "status": "measured",
+   "pairs_all": 283,
+   "purity_all_pct": 80,
+   "majority_value": "grp_foley",
+   "majority_pct": 44,
+   "table": {
+    "0x1c": "grp_set_piece",
+    "0x16": "grp_set_piece",
+    "0x09": "grp_hdrfx",
+    "0x12": "grp_player_foley",
+    "0x1a": "grp_weapon_3p",
+    "0x19": "grp_weapon",
+    "0x1d": "grp_wpn_lfe",
+    "0x11": "grp_physics",
+    "0x0b": "grp_impacts",
+    "0x05": "grp_ambience",
+    "0x10": "grp_music",
+    "0x15": "grp_foley",
+    "0x0c": "grp_lfe",
+    "0x07": "grp_foley",
+    "0x18": "grp_voice",
+    "0x06": "grp_explosion",
+    "0x02": "grp_menu"
+   },
+   "table_counts": {
+    "0x1c": {
+     "grp_set_piece": 1
+    },
+    "0x16": {
+     "grp_set_piece": 25,
+     "grp_ambience": 4,
+     "grp_hdrfx": 1,
+     "grp_music": 1,
+     "grp_menu": 20
+    },
+    "0x09": {
+     "grp_hdrfx": 14,
+     "grp_voice": 11
+    },
+    "0x12": {
+     "grp_player_foley": 8
+    },
+    "0x1a": {
+     "grp_weapon_3p": 13,
+     "grp_hdrfx": 3
+    },
+    "0x19": {
+     "grp_weapon": 10,
+     "grp_weapon_3p": 1
+    },
+    "0x1d": {
+     "grp_wpn_lfe": 5
+    },
+    "0x11": {
+     "grp_physics": 8
+    },
+    "0x0b": {
+     "grp_impacts": 1
+    },
+    "0x05": {
+     "grp_ambience": 1
+    },
+    "0x10": {
+     "grp_music": 1
+    },
+    "0x15": {
+     "grp_foley": 3,
+     "grp_voice": 1
+    },
+    "0x0c": {
+     "grp_lfe": 2
+    },
+    "0x07": {
+     "grp_foley": 120,
+     "grp_explosion": 4,
+     "grp_weapon": 2,
+     "grp_set_piece": 3,
+     "grp_voice": 2
+    },
+    "0x18": {
+     "grp_foley": 2,
+     "grp_voice": 6,
+     "grp_set_piece": 1
+    },
+    "0x06": {
+     "grp_explosion": 3
+    },
+    "0x02": {
+     "grp_menu": 5,
+     "grp_ambience": 1
+    }
+   },
+   "evidence": "u8@0xcd is a group code (purity 80% vs 44% majority); table learned from pairs, codes with few pairs are weak",
+   "rule_20261212": "Cold War's own group by index (volume_groups.names); grp_gpad (no BO3 group) -> grp_menu"
+  },
+  "DuckGroup": {
+   "field": "u8@0xcd code",
+   "status": "fitted",
+   "pairs_all": 283,
+   "purity_all_pct": 76,
+   "majority_value": "snp_foley",
+   "majority_pct": 47,
+   "table": {
+    "0x1c": "snp_scripted_moment",
+    "0x16": "snp_scripted_moment",
+    "0x09": "snp_x3",
+    "0x12": "snp_foley",
+    "0x1a": "snp_wpn_3p",
+    "0x19": "snp_wpn_1p_shot",
+    "0x1d": "snp_wpn_3p",
+    "0x11": "snp_destructible",
+    "0x0b": "snp_impacts",
+    "0x05": "snp_ambience",
+    "0x10": "snp_music",
+    "0x15": "snp_foley",
+    "0x0c": "snp_scripted_moment",
+    "0x07": "snp_foley",
+    "0x18": "snp_x3",
+    "0x06": "snp_grenade",
+    "0x02": "snp_never_duck"
+   },
+   "table_counts": {
+    "0x1c": {
+     "snp_scripted_moment": 1
+    },
+    "0x16": {
+     "snp_scripted_moment": 25,
+     "snp_ambience": 4,
+     "snp_hdrfx": 1,
+     "snp_music": 1,
+     "snp_never_duck": 20
+    },
+    "0x09": {
+     "snp_wpn_3p": 5,
+     "snp_wpn_1p": 7,
+     "snp_alerts_gameplay": 1,
+     "snp_evt_2d": 1,
+     "snp_x3": 11
+    },
+    "0x12": {
+     "snp_foley": 8
+    },
+    "0x1a": {
+     "snp_wpn_3p": 13,
+     "snp_hdrfx": 3
+    },
+    "0x19": {
+     "snp_wpn_1p_act": 3,
+     "snp_wpn_1p_shot": 6,
+     "snp_wpn_1p_ads": 1,
+     "snp_wpn_3p": 1
+    },
+    "0x1d": {
+     "snp_wpn_3p": 2,
+     "snp_wpn_1p_act": 2,
+     "snp_wpn_1p_shot": 1
+    },
+    "0x11": {
+     "snp_destructible": 8
+    },
+    "0x0b": {
+     "snp_impacts": 1
+    },
+    "0x05": {
+     "snp_ambience": 1
+    },
+    "0x10": {
+     "snp_music": 1
+    },
+    "0x15": {
+     "snp_foley": 3,
+     "snp_x3": 1
+    },
+    "0x0c": {
+     "snp_scripted_moment": 1,
+     "snp_grenade": 1
+    },
+    "0x07": {
+     "snp_foley": 120,
+     "snp_grenade": 4,
+     "snp_wpn_3p": 2,
+     "snp_scripted_moment": 2,
+     "snp_explosion": 1,
+     "snp_x3": 2
+    },
+    "0x18": {
+     "snp_foley": 2,
+     "snp_x3": 7
+    },
+    "0x06": {
+     "snp_grenade": 3
+    },
+    "0x02": {
+     "snp_never_duck": 5,
+     "snp_ambience": 1
+    }
+   },
+   "evidence": "same code u8@0xcd (purity 76% vs 47%); learned table"
+  },
+  "LimitType": {
+   "field": "u8@0xcb code",
+   "status": "guessed",
+   "pairs_all": 283,
+   "purity_all_pct": 86,
+   "majority_value": "priority",
+   "majority_pct": 83,
+   "table": {
+    "0x0a": "priority",
+    "0x08": "priority",
+    "0x24": "priority",
+    "0x20": "oldest",
+    "0x16": "oldest",
+    "0x0c": "priority",
+    "0x21": "priority",
+    "0x23": "priority",
+    "0x22": "priority",
+    "0x09": "priority",
+    "0x19": "priority",
+    "0x00": "oldest",
+    "0x02": "priority",
+    "0x0f": "oldest",
+    "0x0d": "priority",
+    "0x04": "priority",
+    "0x13": "priority",
+    "0x0e": "priority"
+   },
+   "table_counts": {
+    "0x0a": {
+     "priority": 27,
+     "oldest": 25,
+     "reject": 2
+    },
+    "0x08": {
+     "priority": 2
+    },
+    "0x24": {
+     "oldest": 4,
+     "priority": 20
+    },
+    "0x20": {
+     "oldest": 4,
+     "priority": 2
+    },
+    "0x16": {
+     "oldest": 2
+    },
+    "0x0c": {
+     "oldest": 1,
+     "priority": 126
+    },
+    "0x21": {
+     "priority": 6
+    },
+    "0x23": {
+     "priority": 5
+    },
+    "0x22": {
+     "priority": 1
+    },
+    "0x09": {
+     "priority": 8
+    },
+    "0x19": {
+     "priority": 1
+    },
+    "0x00": {
+     "priority": 2,
+     "oldest": 5
+    },
+    "0x02": {
+     "priority": 1
+    },
+    "0x0f": {
+     "oldest": 1
+    },
+    "0x0d": {
+     "priority": 11,
+     "oldest": 2
+    },
+    "0x04": {
+     "priority": 20
+    },
+    "0x13": {
+     "priority": 1
+    },
+    "0x0e": {
+     "priority": 3,
+     "oldest": 1
+    }
+   },
+   "evidence": "no field found (u8@0xcb table adds 3 points over the majority); use priority"
+  },
+  "EntityLimitType": {
+   "field": "u8@0xcb code",
+   "status": "guessed",
+   "pairs_all": 283,
+   "purity_all_pct": 90,
+   "majority_value": "oldest",
+   "majority_pct": 81,
+   "table": {
+    "0x0a": "oldest",
+    "0x08": "oldest",
+    "0x24": "oldest",
+    "0x20": "oldest",
+    "0x16": "oldest",
+    "0x0c": "oldest",
+    "0x21": "oldest",
+    "0x23": "oldest",
+    "0x22": "oldest",
+    "0x09": "reject",
+    "0x19": "oldest",
+    "0x00": "",
+    "0x02": "oldest",
+    "0x0f": "oldest",
+    "0x0d": "oldest",
+    "0x04": "reject",
+    "0x13": "oldest",
+    "0x0e": "oldest"
+   },
+   "table_counts": {
+    "0x0a": {
+     "oldest": 33,
+     "reject": 1,
+     "": 20
+    },
+    "0x08": {
+     "oldest": 2
+    },
+    "0x24": {
+     "oldest": 24
+    },
+    "0x20": {
+     "oldest": 6
+    },
+    "0x16": {
+     "oldest": 2
+    },
+    "0x0c": {
+     "oldest": 127
+    },
+    "0x21": {
+     "oldest": 6
+    },
+    "0x23": {
+     "oldest": 5
+    },
+    "0x22": {
+     "oldest": 1
+    },
+    "0x09": {
+     "reject": 8
+    },
+    "0x19": {
+     "oldest": 1
+    },
+    "0x00": {
+     "reject": 1,
+     "": 5,
+     "oldest": 1
+    },
+    "0x02": {
+     "oldest": 1
+    },
+    "0x0f": {
+     "oldest": 1
+    },
+    "0x0d": {
+     "oldest": 11,
+     "reject": 2
+    },
+    "0x04": {
+     "oldest": 4,
+     "reject": 16
+    },
+    "0x13": {
+     "oldest": 1
+    },
+    "0x0e": {
+     "oldest": 4
+    }
+   },
+   "evidence": "u8@0xcb table 90% vs 81% majority: weak; use oldest"
+  },
+  "Storage": {
+   "field": "sound_asset stream key != 0 -> streamed",
+   "status": "measured",
+   "exact_all_pct": 99,
+   "pairs_all": 277,
+   "exact_same_pct": 99,
+   "pairs_same": 106,
+   "evidence": "the file record: stream key != 0 = streamed: 99% agree"
+  },
+  "Duck": {
+   "field": "u64@0x08 = FNV-1a 64 of the lower-case duck name (compared on 60 bits); written only when Black Ops 3 has share/raw/sound/ducks/<name>.duk",
+   "status": "measured",
+   "pairs_all": 283,
+   "exact_all_pct": 98,
+   "exact_all": "277 of 283",
+   "pairs_with_cw_duck": 4,
+   "written_equals_bo3": "2 of 2 (every Duck the rule writes on the pairs is Treyarch's)",
+   "banks_8_maps": "42,695 variants (Satellite, Tundra, Nuketown, Moscow, Drive-In, Raid, Paintball, Gas Station + mp_common / core_common): 3,806 start a duck; 3,562 a duck BO3 has (written), 244 not (left empty, said in the log and report/sounds.json \"ducks\")",
+   "evidence": "research notes sound_decode (2026-12-12): 3,594 of 3,805 Satellite duck uses named by Cold War's own name db (prj_impact x2959, exp_medium, prj_impact_plr, exp_grenade, prj_whizby, cmn_duck_override ...); the BO3 duck names hashed match the same uses plus mpl_hellstorm (not in the name db). Misses on the pairs: 5 where Treyarch added a duck Cold War does not have (default, exp_grenade), 1 where Cold War's duck is no BO3 duck (wpn_flame_thrower_hit_loop, duck #4ef710c9534e6a2b; Treyarch's row has wpn_cmn_shot_3p). Cold War-only ducks: cmn_duck_override (BO3 spells its own cmn_override_duck: not mapped, said), wpn_pineapple_loop_mute, zmb_mus_gameover, cmn_death_by_oneshot"
+  },
+  "PriorityThresholdMin": {
+   "field": "u8@0xc0 / 255, rounded to 2 decimals",
+   "status": "measured",
+   "pairs_all": 283,
+   "exact_all_pct": 76,
+   "exact_all": "215 of 283",
+   "rounding": "2 decimals 215, half-up 2 decimals 215, nearest 0.05 215, 1 decimal 53: 2 decimals",
+   "evidence": "Cold War keeps the value x 255 cut down (0.15 = 38, 0.25 = 63, 0.35 = 89, 0.5 = 127): 2 decimals give it back. The 68 misses are other values (closest 0.099 away): Cold War retunes (0 vs 0.25 x34, 0.15 vs 0.25 x16). A min above the max (snd_convert: \"PriorityThresholdMin > PriorityThresholdMax\", bo3_limits S6) is written as the max and said: 0 of 42,695 variants of 8 maps have one"
+  },
+  "PriorityThresholdMax": {
+   "field": "u8@0xc1 / 255, rounded to 2 decimals",
+   "status": "measured",
+   "pairs_all": 283,
+   "exact_all_pct": 87,
+   "exact_all": "245 of 283",
+   "rounding": "2 decimals 245, half-up 2 decimals 245, nearest 0.05 245, 1 decimal 242: 2 decimals",
+   "evidence": "u8 / 255 (0.7 = 178, 0.75 = 191, 1 = 255). The 38 misses are other values (closest 0.2 away): Cold War retunes (1 vs 0.8 x16, 0.7 vs 1 x12)"
+  },
+  "FluxType": {
+   "field": "bits 15-18 of u32@0x54 (bit 7 of u8@0x55 + the low 3 bits of u8@0x56) = Cold War's flux number",
+   "status": "measured",
+   "pairs_all": 283,
+   "exact_all_pct": 100,
+   "exact_all": "283 of 283 (280 none, 2 left_player, 1 right_player)",
+   "bo3_order": "snd_convert.exe (BO3 install sound\\) enum AliasFluxType, read from its .NET metadata: LEFT_PLAYER, CENTER_PLAYER, RIGHT_PLAYER, RANDOM_PLAYER, LEFT_SHOT, CENTER_SHOT, RIGHT_SHOT, RANDOM_DIRECTION (none = 0): Cold War's numbers 1-8 in the same order",
+   "table": {
+    "0": "",
+    "1": "left_player",
+    "2": "center_player",
+    "3": "right_player",
+    "4": "random_player",
+    "5": "left_shot",
+    "6": "center_shot",
+    "7": "right_shot",
+    "8": "random_direction"
+   },
+   "table_how": {
+    "0": "pairs (280 of 280: BO3's own rows leave FluxType empty for none)",
+    "1": "pairs (evt_nuked, zmb_box_poof_land_flux_l) + snd_convert order",
+    "2": "snd_convert order; never used in 8 maps' banks",
+    "3": "pairs (zmb_box_poof_land_flux_r) + snd_convert order",
+    "4": "snd_convert order; exp_veh_chopper_flux_r only (6 variants)",
+    "5": "snd_convert order; names *_echo_flux_npc_l / _plr_l (99 variants), as BO3's own *_flux_l weapon rows (left_shot)",
+    "6": "snd_convert order; prj_whizby, prj_whizby_sniper, prj_bolt_whizby, prj_crack_*, arrow whistle (66 variants; center_shot = straight out from the shooter)",
+    "7": "snd_convert order; names *_echo_flux_npc_r / _plr_r (99 variants), as BO3's own *_flux_r weapon rows (right_shot)",
+    "8": "snd_convert order; amb_hawk, amb_coyote, amb_bug_clutter_particle, wind gusts, amb_fly_single (314 variants)"
+   },
+   "evidence": "the first decode (bit 7 of u8@0x55) is the low bit of this number: right on the pairs (only 1 and 3 there) but it missed 4, 6 and 8 (zm_sat amb_gust_sand_dunes 8000 ms and amb_hawk 7000 ms are 8 = random_direction, not off). Over 42,695 variants of 8 maps every variant with a FluxTime has a number > 0; numbers 9-15 never occur (if one does, it is written as none and said). The docs' list (Sound_Mod_Docs) puts right_player before center_player; snd_convert's own enum and the pairs (3 = right_player) do not: the enum order is used"
+  },
+  "FluxTime": {
+   "field": "u16@0x90 (ms)",
+   "status": "measured",
+   "pairs_all": 283,
+   "exact_all_pct": 99,
+   "exact_all": "281 of 283 (BO3 empty = 0)",
+   "rho_all": 1.0,
+   "evidence": "u16 ms: rank correlation 1.00; the 2 misses are Cold War retunes (zmb_box_poof_land_flux_l / _r: Cold War 12000, BO3 3000 / 4000)"
+  }
+ },
+ "alias_record_float": "equals 2 x the largest DistMaxWet field of the alias (cull distance in BO3 units); see calibration_map.txt",
+ "volume_offset": {
+  "rule": "BO3 VolMin = dB(f32@0x6c) + offset[group code u8@0xcd]; BO3 VolMax = dB(f32@0x70) + the same offset; codes with < 5 pairs use the global median",
+  "global_median": 99.00000007747458,
+  "global_stdev": 14.7,
+  "pairs": 283,
+  "per_group_code": {
+   "0x02": {
+    "pairs": 6,
+    "median": 98.00000081451836,
+    "stdev": 6.5
+   },
+   "0x05": {
+    "pairs": 1,
+    "median": 104.00000027141292,
+    "stdev": 0.0
+   },
+   "0x06": {
+    "pairs": 3,
+    "median": 105.99999998897849,
+    "stdev": 26.5
+   },
+   "0x07": {
+    "pairs": 131,
+    "median": 101.99999951800302,
+    "stdev": 4.5
+   },
+   "0x09": {
+    "pairs": 25,
+    "median": 100.00000005838476,
+    "stdev": 7.3
+   },
+   "0x0b": {
+    "pairs": 1,
+    "median": 106.00000012653426,
+    "stdev": 0.0
+   },
+   "0x0c": {
+    "pairs": 2,
+    "median": 96.50000015583586,
+    "stdev": 1.5
+   },
+   "0x10": {
+    "pairs": 1,
+    "median": 93.00000024930105,
+    "stdev": 0.0
+   },
+   "0x11": {
+    "pairs": 8,
+    "median": 98.00000005838476,
+    "stdev": 2.2
+   },
+   "0x12": {
+    "pairs": 8,
+    "median": 100.0000005399382,
+    "stdev": 2.0
+   },
+   "0x15": {
+    "pairs": 4,
+    "median": 91.49999978449593,
+    "stdev": 3.0
+   },
+   "0x16": {
+    "pairs": 51,
+    "median": 81.00000049067579,
+    "stdev": 11.4
+   },
+   "0x18": {
+    "pairs": 9,
+    "median": 104.99999987057016,
+    "stdev": 5.8
+   },
+   "0x19": {
+    "pairs": 11,
+    "median": 86.00000024930105,
+    "stdev": 33.4
+   },
+   "0x1a": {
+    "pairs": 16,
+    "median": 84.99999993853433,
+    "stdev": 22.3
+   },
+   "0x1c": {
+    "pairs": 1,
+    "median": 77.0,
+    "stdev": 0.0
+   },
+   "0x1d": {
+    "pairs": 5,
+    "median": 95.0,
+    "stdev": 7.1
+   }
+  }
+ },
+ "alias_record_float_check": "283 of 283 aliases: float == 2 x max(u16@0x9c)",
+ "volume_groups": {
+  "source": "Cold War snddriverglobals (the one asset of the install: zone core_bootstrap), decoded 2026-12-12 offline (research notes sound_decode): 30 records of 48 bytes at +0xc8 (name hash, parent hash, parent index, category, 5 per-mode linear gains); names from Cold War's name db, alphabetical",
+  "index_field": "u8@0xcd of the alias settings block = the index into names (0x07 grp_foley, 0x09 grp_hdrfx, 0x12 grp_player_foley, 0x16 grp_set_piece, 0x19 grp_weapon, 0x1a grp_weapon_3p, 0x1d grp_wpn_lfe, 0x11 grp_physics: every majority of the old fitted table)",
+  "names": [
+   "grp_air",
+   "grp_alerts",
+   "grp_ambience",
+   "grp_announcer",
+   "grp_bink",
+   "grp_destructible",
+   "grp_explosion",
+   "grp_foley",
+   "grp_gpad",
+   "grp_hdrfx",
+   "grp_igc",
+   "grp_impacts",
+   "grp_lfe",
+   "grp_master",
+   "grp_menu",
+   "grp_mp_game",
+   "grp_music",
+   "grp_physics",
+   "grp_player_foley",
+   "grp_player_impacts",
+   "grp_reference",
+   "grp_scripted_moment",
+   "grp_set_piece",
+   "grp_vehicle",
+   "grp_voice",
+   "grp_weapon",
+   "grp_weapon_3p",
+   "grp_weapon_decay_3p",
+   "grp_whizby",
+   "grp_wpn_lfe"
+  ],
+  "not_in_bo3": {
+   "grp_gpad": "grp_menu"
+  },
+  "volume_rule": "BO3 VolMin / VolMax = dB(f32@0x6c / f32@0x70) + 100, no per-group offset. On the 283 pairs: median -1 dB, 57% within 3 dB; where both games keep the sound in the same named group 1:1 (grp_foley 131 pairs median +2, 89% within 3 dB; grp_player_foley 0, 88%; grp_hdrfx 0; grp_physics -2). Keeping Cold War's final loudness through the two group tables is worse (median -9 to -19): the alias volume carries over as it is and each game sets its group levels. The old per-code offsets came from sounds BO3 moved to another group (grp_menu) and weapon retunes.",
+  "cw_levels": {
+   "grp_air": {
+    "parent": "grp_master",
+    "level": [
+     80.0,
+     88.0,
+     85.0,
+     85.0,
+     85.0
+    ]
+   },
+   "grp_alerts": {
+    "parent": "grp_master",
+    "level": [
+     85.0,
+     85.0,
+     85.0,
+     85.0,
+     85.0
+    ]
+   },
+   "grp_ambience": {
+    "parent": "grp_master",
+    "level": [
+     89.0,
+     92.0,
+     89.0,
+     89.0,
+     89.0
+    ]
+   },
+   "grp_announcer": {
+    "parent": "grp_master",
+    "level": [
+     75.0,
+     78.0,
+     78.0,
+     78.0,
+     78.0
+    ]
+   },
+   "grp_bink": {
+    "parent": "grp_master",
+    "level": [
+     100.0,
+     100.0,
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "grp_destructible": {
+    "parent": "grp_master",
+    "level": [
+     93.0,
+     93.0,
+     93.0,
+     93.0,
+     93.0
+    ]
+   },
+   "grp_explosion": {
+    "parent": "grp_master",
+    "level": [
+     95.0,
+     95.0,
+     95.0,
+     95.0,
+     95.0
+    ]
+   },
+   "grp_foley": {
+    "parent": "grp_master",
+    "level": [
+     95.0,
+     100.0,
+     92.0,
+     98.0,
+     98.0
+    ]
+   },
+   "grp_gpad": {
+    "parent": "grp_master",
+    "level": [
+     100.0,
+     100.0,
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "grp_hdrfx": {
+    "parent": "grp_master",
+    "level": [
+     93.0,
+     93.0,
+     93.0,
+     93.0,
+     93.0
+    ]
+   },
+   "grp_igc": {
+    "parent": "grp_master",
+    "level": [
+     100.0,
+     82.0,
+     82.0,
+     82.0,
+     82.0
+    ]
+   },
+   "grp_impacts": {
+    "parent": "grp_master",
+    "level": [
+     93.0,
+     95.0,
+     95.0,
+     95.0,
+     95.0
+    ]
+   },
+   "grp_lfe": {
+    "parent": "grp_reference",
+    "level": [
+     97.0,
+     97.0,
+     94.0,
+     94.0,
+     97.0
+    ]
+   },
+   "grp_master": {
+    "parent": null,
+    "level": [
+     100.0,
+     100.0,
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "grp_menu": {
+    "parent": "grp_master",
+    "level": [
+     85.0,
+     85.0,
+     85.0,
+     85.0,
+     85.0
+    ]
+   },
+   "grp_mp_game": {
+    "parent": "grp_master",
+    "level": [
+     79.0,
+     82.0,
+     82.0,
+     82.0,
+     82.0
+    ]
+   },
+   "grp_music": {
+    "parent": "grp_master",
+    "level": [
+     100.0,
+     89.0,
+     89.0,
+     89.0,
+     92.0
+    ]
+   },
+   "grp_physics": {
+    "parent": "grp_master",
+    "level": [
+     82.0,
+     95.0,
+     95.0,
+     95.0,
+     95.0
+    ]
+   },
+   "grp_player_foley": {
+    "parent": "grp_master",
+    "level": [
+     94.0,
+     89.0,
+     89.0,
+     89.0,
+     89.0
+    ]
+   },
+   "grp_player_impacts": {
+    "parent": "grp_master",
+    "level": [
+     95.0,
+     95.0,
+     95.0,
+     95.0,
+     95.0
+    ]
+   },
+   "grp_reference": {
+    "parent": null,
+    "level": [
+     100.0,
+     100.0,
+     100.0,
+     100.0,
+     100.0
+    ]
+   },
+   "grp_scripted_moment": {
+    "parent": "grp_master",
+    "level": [
+     100.0,
+     82.0,
+     82.0,
+     82.0,
+     82.0
+    ]
+   },
+   "grp_set_piece": {
+    "parent": "grp_master",
+    "level": [
+     100.0,
+     95.0,
+     95.0,
+     95.0,
+     95.0
+    ]
+   },
+   "grp_vehicle": {
+    "parent": "grp_master",
+    "level": [
+     90.0,
+     90.0,
+     90.0,
+     90.0,
+     90.0
+    ]
+   },
+   "grp_voice": {
+    "parent": "grp_master",
+    "level": [
+     96.0,
+     90.0,
+     90.0,
+     90.0,
+     94.0
+    ]
+   },
+   "grp_weapon": {
+    "parent": "grp_master",
+    "level": [
+     85.0,
+     85.0,
+     85.0,
+     85.0,
+     85.0
+    ]
+   },
+   "grp_weapon_3p": {
+    "parent": "grp_master",
+    "level": [
+     83.0,
+     85.0,
+     85.0,
+     85.0,
+     82.0
+    ]
+   },
+   "grp_weapon_decay_3p": {
+    "parent": "grp_master",
+    "level": [
+     85.0,
+     83.0,
+     83.0,
+     83.0,
+     82.0
+    ]
+   },
+   "grp_whizby": {
+    "parent": "grp_master",
+    "level": [
+     88.0,
+     90.0,
+     92.0,
+     92.0,
+     92.0
+    ]
+   },
+   "grp_wpn_lfe": {
+    "parent": "grp_reference",
+    "level": [
+     87.0,
+     90.0,
+     87.0,
+     87.0,
+     90.0
+    ]
+   }
+  },
+  "cw_level_columns": "sp, mp, zm, (4), (5): dB + 100 of the linear gain; column 0 = campaign (grp_igc / grp_scripted_moment / grp_music 100 only there), 1 = mp, 2 = zm INFERRED (same order as BO3)",
+  "bo3_levels": {
+   "grp_air": {
+    "parent": "grp_master",
+    "level": [
+     73.0,
+     77.0,
+     75.0,
+     75.0
+    ]
+   },
+   "grp_alerts": {
+    "parent": "grp_master",
+    "level": [
+     92.0,
+     94.0,
+     94.0,
+     91.0
+    ]
+   },
+   "grp_ambience": {
+    "parent": "grp_master",
+    "level": [
+     81.0,
+     80.0,
+     78.0,
+     80.0
+    ]
+   },
+   "grp_announcer": {
+    "parent": "grp_master",
+    "level": [
+     88.0,
+     90.0,
+     90.0,
+     87.0
+    ]
+   },
+   "grp_bink": {
+    "parent": "grp_master",
+    "level": [
+     100.0,
+     100.0,
+     100.0,
+     97.0
+    ]
+   },
+   "grp_destructible": {
+    "parent": "grp_master",
+    "level": [
+     95.0,
+     97.0,
+     97.0,
+     94.0
+    ]
+   },
+   "grp_explosion": {
+    "parent": "grp_master",
+    "level": [
+     93.0,
+     96.0,
+     96.0,
+     93.0
+    ]
+   },
+   "grp_foley": {
+    "parent": "grp_master",
+    "level": [
+     86.0,
+     83.0,
+     86.0,
+     83.0
+    ]
+   },
+   "grp_hdrfx": {
+    "parent": "grp_master",
+    "level": [
+     93.0,
+     95.0,
+     95.0,
+     92.0
+    ]
+   },
+   "grp_igc": {
+    "parent": "grp_master",
+    "level": [
+     92.0,
+     94.0,
+     94.0,
+     91.0
+    ]
+   },
+   "grp_impacts": {
+    "parent": "grp_master",
+    "level": [
+     100.0,
+     100.0,
+     100.0,
+     97.0
+    ]
+   },
+   "grp_lfe": {
+    "parent": "grp_reference",
+    "level": [
+     90.0,
+     89.0,
+     92.0,
+     89.0
+    ]
+   },
+   "grp_master": {
+    "parent": null,
+    "level": [
+     95.0,
+     95.0,
+     95.0,
+     92.0
+    ]
+   },
+   "grp_menu": {
+    "parent": "grp_master",
+    "level": [
+     94.0,
+     94.0,
+     94.0,
+     91.0
+    ]
+   },
+   "grp_mp_game": {
+    "parent": "grp_master",
+    "level": [
+     94.0,
+     94.0,
+     94.0,
+     91.0
+    ]
+   },
+   "grp_music": {
+    "parent": "grp_master",
+    "level": [
+     97.0,
+     97.0,
+     97.0,
+     94.0
+    ]
+   },
+   "grp_physics": {
+    "parent": "grp_master",
+    "level": [
+     92.0,
+     94.0,
+     94.0,
+     91.0
+    ]
+   },
+   "grp_player_foley": {
+    "parent": "grp_master",
+    "level": [
+     90.0,
+     83.0,
+     90.0,
+     90.0
+    ]
+   },
+   "grp_player_impacts": {
+    "parent": "grp_master",
+    "level": [
+     89.0,
+     82.0,
+     88.0,
+     85.0
+    ]
+   },
+   "grp_reference": {
+    "parent": null,
+    "level": [
+     100.0,
+     100.0,
+     100.0,
+     97.0
+    ]
+   },
+   "grp_scripted_moment": {
+    "parent": "grp_master",
+    "level": [
+     94.0,
+     94.0,
+     94.0,
+     91.0
+    ]
+   },
+   "grp_set_piece": {
+    "parent": "grp_master",
+    "level": [
+     95.0,
+     94.0,
+     96.0,
+     93.0
+    ]
+   },
+   "grp_vehicle": {
+    "parent": "grp_master",
+    "level": [
+     92.0,
+     94.0,
+     94.0,
+     91.0
+    ]
+   },
+   "grp_voice": {
+    "parent": "grp_master",
+    "level": [
+     98.0,
+     96.0,
+     98.0,
+     98.0
+    ]
+   },
+   "grp_weapon": {
+    "parent": "grp_master",
+    "level": [
+     93.0,
+     92.0,
+     92.0,
+     90.0
+    ]
+   },
+   "grp_weapon_3p": {
+    "parent": "grp_master",
+    "level": [
+     93.0,
+     93.0,
+     90.0,
+     90.0
+    ]
+   },
+   "grp_weapon_decay_3p": {
+    "parent": "grp_master",
+    "level": [
+     93.0,
+     93.0,
+     90.0,
+     90.0
+    ]
+   },
+   "grp_whizby": {
+    "parent": "grp_master",
+    "level": [
+     92.0,
+     95.0,
+     90.0,
+     87.0
+    ]
+   },
+   "grp_wpn_lfe": {
+    "parent": "grp_reference",
+    "level": [
+     80.0,
+     80.0,
+     78.0,
+     75.0
+    ]
+   }
+  },
+  "bo3_level_columns": "sp, mp, zm, cz: Black Ops 3 share/raw/sound/globals/volume_group.csv Attenuation* (stock, the same on every install)",
+  "anchor": "grp_ambience",
+  "balance_rule": "Each game sets its own group levels (zm: ambience CW 89 / BO3 78, destructible 93 / 97, air 85 / 75). Writing Cold War's group with dB + 100 alone would put a fire loop (grp_destructible) 19 dB over the ambience in BO3 where Cold War has 4. So: volume = dB + 100 + (CW level of the group chain - CW level of the anchor chain) - (BO3 level of the group chain - BO3 level of the anchor chain), mode column by the map (zm_ = zm, else mp). Anchor grp_ambience: an ambience sound keeps dB + 100 exactly (the proven rule) and every other group keeps Cold War's balance to it."
+ }
+}

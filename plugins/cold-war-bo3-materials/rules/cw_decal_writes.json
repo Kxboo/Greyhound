@@ -1,0 +1,8079 @@
+{
+"sources": [
+"state_techset_mp_sm_vault.json",
+"state_techset_core_common.json",
+"state_techset_zm_platinum.json",
+"state_techset_mp_moscow.json"
+],
+"techsets": {
+"10daf123b15a2ca": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"1147c9c29feb948": {
+"blend": [
+"off",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"-",
+"RG",
+"B"
+],
+"outputs": [
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "normal_ao",
+"zone": "mp_sm_vault"
+},
+"11b8bc3e3186a44": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"12303c4ad03dcb9": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "core_common"
+},
+"12333a7eec92a58": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"144ead1cee98748": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"14522b2f1a9f1b4": {
+"blend": [
+"ONE/SRC_COLOR",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"RGB",
+"RGB",
+"-"
+],
+"outputs": [
+"T0",
+"T1"
+],
+"passes": [
+3
+],
+"variant": "multiply_normal_gloss",
+"zone": "mp_moscow"
+},
+"14fc8a3cac84369": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_gloss",
+"zone": "mp_sm_vault"
+},
+"1512c2f8a60346f": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"1547d15369e2477": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"1550baf583fda60": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"155e3e29202d7e2": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"15be2fa2e212799": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "mp_sm_vault"
+},
+"1790b99861e838d": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"17f2ca59aee8544": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"185b08cbf0dd9af": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+13
+],
+"variant": "colour",
+"zone": "core_common"
+},
+"187b74807e905eb": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "zm_platinum"
+},
+"18b5cc54feb9ada": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"1967f31ef916d6b": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"1bc4d5189c5fa67": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "zm_platinum"
+},
+"1bcdfa3db2101e5": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "mp_sm_vault"
+},
+"1bda24afd943086": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"1c1234c712ffb42": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "mp_moscow"
+},
+"1ca796be9b520ec": {
+"blend": [
+"ONE/SRC_COLOR",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"RGB",
+"RGB",
+"-"
+],
+"outputs": [
+"T0",
+"T1"
+],
+"passes": [
+3
+],
+"variant": "multiply_normal_gloss",
+"zone": "mp_moscow"
+},
+"1d217e838173511": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"1dcacc99bdb97bb": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"1e590c764e076f5": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"201273267ac732": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"204a120cefdc1bc": {
+"blend": [
+"off",
+"off",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"-",
+"-",
+"B"
+],
+"outputs": [
+"T2"
+],
+"passes": [
+3
+],
+"variant": "ao",
+"zone": "core_common"
+},
+"2115ab24189089c": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"22fc0cc5b6f9cd": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "zm_platinum"
+},
+"232f27da4737c88": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"23366fb31a15f29": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "mp_moscow"
+},
+"234e10536e03b81": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"RGB",
+"RG",
+"-"
+],
+"outputs": [
+"T0",
+"T1"
+],
+"passes": [
+13
+],
+"variant": "colour_normal",
+"zone": "zm_platinum"
+},
+"244812aded58d55": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"2521d84db070dcf": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "zm_platinum"
+},
+"25349de414141ed": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"2542cfcf22d402": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"25f86d2fa6e005e": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"263d0c005cac25a": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"264af6cef9c5c4b": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "mp_moscow"
+},
+"2846677c55fcffa": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"2874026d4a89157": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"28b04ba6f7e27df": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"28f38470ff430b9": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"29d65f4f88734f2": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"29eb034b6d77fa5": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"2a153634e9a1e43": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"2a840cebf4d077a": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"2a9957c44412530": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "core_common"
+},
+"2b113905ebbc6f": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"2bb28fe2d98fb6f": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"2c5caecade204bd": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"RGB",
+"RG",
+"-"
+],
+"outputs": [
+"T0",
+"T1"
+],
+"passes": [
+13
+],
+"variant": "colour_normal",
+"zone": "mp_sm_vault"
+},
+"2cae73bc61b7e5f": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"2d5e24a9e3e81b": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+13
+],
+"variant": "colour",
+"zone": "mp_moscow"
+},
+"2dd689c90cc4007": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"2ddb7353ead2553": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"2ec5e759c75a70a": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"2ed28a3288e931b": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"2ee214c71b69dcb": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"2efe118a0823c2f": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "mp_moscow"
+},
+"2f2ee8730587409": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "core_common"
+},
+"2f52e471aca1523": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"307c978b8b0d8cf": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"342d96db9dd3c3": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "mp_sm_vault"
+},
+"347fd97ccbf3a2": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"348c7780a917b3": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+3
+],
+"variant": "colour",
+"zone": "mp_moscow"
+},
+"34aecd723eaaac8": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"356e7e38cca64e8": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"35c4b95c58c2b57": {
+"blend": [
+"off",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"-",
+"RG",
+"-"
+],
+"outputs": [
+"T1"
+],
+"passes": [
+3
+],
+"variant": "normal",
+"zone": "zm_platinum"
+},
+"38d856b0edcd623": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"3a2ef1483387292": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"3a7cb1edeb6bade": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"3ad543386177ca9": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"RGB",
+"RG",
+"-"
+],
+"outputs": [
+"T0",
+"T1"
+],
+"passes": [
+13
+],
+"variant": "colour_normal",
+"zone": "mp_moscow"
+},
+"3b45fd096fb41e3": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"3cce72e96b5ba28": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"3ce16e3e4a77780": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"3e6f65d330f07e6": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"3fd90c403fe5be5": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"403899ab16df7f6": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"408a3edec67d6c9": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"41c9406625d969": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+13
+],
+"variant": "colour",
+"zone": "core_common"
+},
+"4290406d112e6c": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"430f0c23e5d7511": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"43a315310f6e7aa": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+13
+],
+"variant": "colour",
+"zone": "core_common"
+},
+"45173fb7d43f837": {
+"blend": [
+"off",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"-",
+"RG",
+"-"
+],
+"outputs": [
+"T1"
+],
+"passes": [
+3
+],
+"variant": "normal",
+"zone": "zm_platinum"
+},
+"457844bfe3d22a2": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"45e97d5d6bdb244": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "zm_platinum"
+},
+"469dc5788c88b34": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"46e4dde8b0d9d3e": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"471cab67bce965e": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"473ab81887f0f50": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "core_common"
+},
+"47ef7e7fb11d24e": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"4827063d0c32bd8": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+13
+],
+"variant": "colour",
+"zone": "zm_platinum"
+},
+"48f1b97d373bf53": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"490a2ed90ad152e": {
+"blend": [
+"off",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"-",
+"RG",
+"-"
+],
+"outputs": [
+"T1"
+],
+"passes": [
+3
+],
+"variant": "normal",
+"zone": "zm_platinum"
+},
+"4975b99d3e2a725": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"4a0a4f80fcf163f": {
+"blend": [
+"ONE/SRC_COLOR",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"RGB",
+"RGB",
+"-"
+],
+"outputs": [
+"T0",
+"T1"
+],
+"passes": [
+3
+],
+"variant": "multiply_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"4bff4b77c4726b6": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"4c93cd0fae1e5d0": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+13
+],
+"variant": "colour",
+"zone": "core_common"
+},
+"4ca273d898bb711": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"4d6f254301a0f5a": {
+"blend": [
+"ONE/SRC_COLOR",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"RGB",
+"RGB",
+"-"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "multiply_normal_gloss",
+"zone": "zm_platinum"
+},
+"4d744ae82028ea3": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"4e98dbcb4332fd0": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"4ebc8dd8f75f45e": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "mp_sm_vault"
+},
+"4f2e3551bd649c7": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"4f3c25bef01af92": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"4f7bdd2ae08e965": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"4f99d99cadfe0c5": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"RGB",
+"RG",
+"-"
+],
+"outputs": [
+"T0",
+"T1"
+],
+"passes": [
+13
+],
+"variant": "colour_normal",
+"zone": "mp_moscow"
+},
+"4fb94ebd716e784": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"RGB",
+"RG",
+"-"
+],
+"outputs": [
+"T0",
+"T1"
+],
+"passes": [
+13
+],
+"variant": "colour_normal",
+"zone": "core_common"
+},
+"5028ae1180d3520": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+3
+],
+"variant": "colour",
+"zone": "zm_platinum"
+},
+"51b5279c55e8b5b": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"535ec2b1fc453ec": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "mp_moscow"
+},
+"537a5b8454fee34": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"5503315bb53271b": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"5563905a08cd9aa": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"55e63e96cdd5d74": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "mp_sm_vault"
+},
+"5737566e684efcf": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"57a969d294a69f9": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "mp_sm_vault"
+},
+"57b35612085f385": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+13
+],
+"variant": "colour",
+"zone": "zm_platinum"
+},
+"57c7e423a58e0b1": {
+"blend": [
+"off",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"-",
+"RG",
+"B"
+],
+"outputs": [
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "normal_ao",
+"zone": "mp_sm_vault"
+},
+"580f211dd1507f4": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"588c09857f205da": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"59c55721fd24a41": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"59e215e3df226fd": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"5aaf3a599918ec5": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"5b1ca685109a42": {
+"blend": [
+"ONE/SRC_COLOR",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"RGB",
+"RGB",
+"-"
+],
+"outputs": [
+"T0",
+"T1"
+],
+"passes": [
+3
+],
+"variant": "multiply_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"5b513f36d9b9c6f": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"5b7ffa774840be4": {
+"blend": [
+"off",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"-",
+"RG",
+"-"
+],
+"outputs": [
+"T1"
+],
+"passes": [
+3
+],
+"variant": "normal",
+"zone": "zm_platinum"
+},
+"5d1abb8f88779d5": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"5e73146b8e24a43": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"RGB",
+"RG",
+"-"
+],
+"outputs": [
+"T0",
+"T1"
+],
+"passes": [
+13
+],
+"variant": "colour_normal",
+"zone": "core_common"
+},
+"5eac5b161df7205": {
+"blend": [
+"ONE/SRC_COLOR",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+13
+],
+"variant": "other:RGB/-/- (RT0 multiply)",
+"zone": "mp_moscow"
+},
+"5f2c62e32fb2423": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"5f9fde254f59a8": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"600d57093f99c5a": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"624623ff0f39893": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+13
+],
+"variant": "colour",
+"zone": "mp_sm_vault"
+},
+"6461918506ded3e": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"RGB",
+"RG",
+"-"
+],
+"outputs": [
+"T0",
+"T1"
+],
+"passes": [
+13
+],
+"variant": "colour_normal",
+"zone": "core_common"
+},
+"648a12005d41472": {
+"blend": [
+"off",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"-",
+"RG",
+"-"
+],
+"outputs": [
+"T1"
+],
+"passes": [
+3
+],
+"variant": "normal",
+"zone": "core_common"
+},
+"65239f261895d8c": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"67104a77bd177d4": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"678992f397030e5": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"68806c3dfe075d3": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"68be30f59d0c7c7": {
+"blend": [
+"off",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"-",
+"RG",
+"-"
+],
+"outputs": [
+"T1"
+],
+"passes": [
+3
+],
+"variant": "normal",
+"zone": "mp_sm_vault"
+},
+"68cef7092c74136": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"68f01a16dedda48": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "mp_sm_vault"
+},
+"6b65930b6b24e9b": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"6bf51b3116e5e27": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"RGB",
+"RG",
+"-"
+],
+"outputs": [
+"T0",
+"T1"
+],
+"passes": [
+13
+],
+"variant": "colour_normal",
+"zone": "mp_moscow"
+},
+"6e11af65074ee98": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"6e33d55329c7d96": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "core_common"
+},
+"6e6ec47fb2516b4": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"6f52b9ea1b8d1c6": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"6fade5af2ed55b": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"70203f693a7cdaf": {
+"blend": [
+"off",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"-",
+"RG",
+"B"
+],
+"outputs": [
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "normal_ao",
+"zone": "zm_platinum"
+},
+"70e5866a8cd1d7b": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"718f724077112b": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"71efcf7c3d12c91": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"7232bc972d4f5eb": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+3
+],
+"variant": "colour",
+"zone": "mp_moscow"
+},
+"733b57e62bdfec": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"74d1db611da1e52": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"75c893b65dc003a": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"75d143e3bcadf3b": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"7703a5b4609d535": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"77ec465d95791cf": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"78c0b8e0dd8e130": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"79ccbcbcbe77f3": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+13
+],
+"variant": "colour",
+"zone": "mp_sm_vault"
+},
+"7a297f87ea21e8d": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "zm_platinum"
+},
+"7b0956989336da9": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"7b55cc9b6094e61": {
+"blend": [
+"off",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"-",
+"RG",
+"B"
+],
+"outputs": [
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "normal_ao",
+"zone": "mp_moscow"
+},
+"7b63887c8b69978": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"7bd6343290c2a18": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"7d35b0ce1ad5383": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "mp_moscow"
+},
+"7e1d5f5cf88a0d6": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"7e8c80f049724b": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"7ecee86c37e481d": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "zm_platinum"
+},
+"7fb3dd47d3f56b2": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"810063f747b4e95": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+13
+],
+"variant": "colour",
+"zone": "core_common"
+},
+"815900efd50715e": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"8202858d93c6c61": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"834c24f7b67785d": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"849b087d8c2794a": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "core_common"
+},
+"86429e96d3bf07a": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"8777bf72673f09f": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"87816e82306e664": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"88cf453a1e7afa5": {
+"blend": [
+"off",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"-",
+"RG",
+"-"
+],
+"outputs": [
+"T1"
+],
+"passes": [
+3
+],
+"variant": "normal",
+"zone": "core_common"
+},
+"89028905ef53514": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"8969115c121d42c": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "mp_sm_vault"
+},
+"8a56982811d250c": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"8aaffb7ef4fd523": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+13
+],
+"variant": "colour",
+"zone": "mp_sm_vault"
+},
+"8bbece8317dcdba": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"8d4a65ac237bd7d": {
+"blend": [
+"off",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"-",
+"RG",
+"B"
+],
+"outputs": [
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "normal_ao",
+"zone": "core_common"
+},
+"8d4bb921be239ce": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"8d63b16b0a7a0b7": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+13
+],
+"variant": "colour",
+"zone": "zm_platinum"
+},
+"8d85e60534a5a37": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"8d976c0895b8007": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"8e58376ad37f305": {
+"blend": [
+"off",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"-",
+"RG",
+"-"
+],
+"outputs": [
+"T1"
+],
+"passes": [
+3
+],
+"variant": "normal",
+"zone": "mp_sm_vault"
+},
+"8e711c4b83847d7": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"8eb263e90458525": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"8f01e0e3e50bc63": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"8f5a58e59112264": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"8f5d2e32f9ea01": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"8fede26a24e96ee": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"907c32f172cc4d7": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "mp_moscow"
+},
+"908ab07bf8a225c": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"92c5a63c4979c41": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"93aa5f9667cfb9": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"9469cadc9a67d20": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"95531ed50ffceb0": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"959ffa19fd0761e": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"95aded94bf4cf91": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"96a977f2cb24c4": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"9708aef2848b693": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"98223f2d6eaeb21": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"9923776cea2ee45": {
+"blend": [
+"off",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"-",
+"RG",
+"-"
+],
+"outputs": [
+"T1"
+],
+"passes": [
+3
+],
+"variant": "normal",
+"zone": "core_common"
+},
+"9a2795026375547": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"9a2c374efe79887": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"9ae538111e51ba0": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "zm_platinum"
+},
+"9bf3ff2688d1e11": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+13
+],
+"variant": "colour",
+"zone": "mp_moscow"
+},
+"9c05a5bb702be2d": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"RGB",
+"RG",
+"-"
+],
+"outputs": [
+"T0",
+"T1"
+],
+"passes": [
+13
+],
+"variant": "colour_normal",
+"zone": "mp_sm_vault"
+},
+"9c3f5d2b1ad4138": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+13
+],
+"variant": "colour",
+"zone": "mp_moscow"
+},
+"9c8ded93f212d2e": {
+"blend": [
+"off",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"-",
+"RG",
+"B"
+],
+"outputs": [
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "normal_ao",
+"zone": "mp_moscow"
+},
+"9ca6d1f4d140c68": {
+"blend": [
+"ONE/SRC_COLOR",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"RGB",
+"RGB",
+"-"
+],
+"outputs": [
+"T0",
+"T1"
+],
+"passes": [
+3
+],
+"variant": "multiply_normal_gloss",
+"zone": "zm_platinum"
+},
+"9d650504b4d8a79": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"9de3ab8d5a6bbab": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"9e2075096322eb6": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"9ed7380d970602f": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"a1cc17149dc8fbe": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"a250eb9704019d7": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "core_common"
+},
+"a27ec0cb8ef4eb7": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"a304f3ef5ab93e2": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"a3fa5e855ef85b2": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"a40377e2d85fcb1": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"a438aa379da96b4": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+13
+],
+"variant": "colour",
+"zone": "mp_sm_vault"
+},
+"a4b920ab991ece8": {
+"blend": [
+"ONE/SRC_COLOR",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"RGB",
+"RGB",
+"-"
+],
+"outputs": [
+"T0",
+"T1"
+],
+"passes": [
+3
+],
+"variant": "multiply_normal_gloss",
+"zone": "zm_platinum"
+},
+"a5c86d2cd91c7a5": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"a669b8b7532ece0": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "zm_platinum"
+},
+"a6ecbb9c42026d4": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"a7fe45daf8b4e01": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"a81ffbdbeab8908": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"a8e0471dcea935a": {
+"blend": [
+"ONE/SRC_COLOR",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"RGB",
+"RGB",
+"-"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "multiply_normal_gloss",
+"zone": "zm_platinum"
+},
+"a952c6286e301e3": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"a9f434ab2db1af5": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+13
+],
+"variant": "colour",
+"zone": "mp_sm_vault"
+},
+"aab92df0b429efe": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"RGB",
+"RG",
+"-"
+],
+"outputs": [
+"T0",
+"T1"
+],
+"passes": [
+13
+],
+"variant": "colour_normal",
+"zone": "zm_platinum"
+},
+"ab70f9da784dc10": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"aba39a6b7f87070": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"ac563d2e5f7ab71": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"ac60e6ed93c2794": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"aca65dea876fc6d": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"acb3cdd9ecb7c15": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"ad755c93743095a": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"ada2353f758a783": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"add33e2e3d529ed": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"ae3d9ea5808400e": {
+"blend": [
+"ONE/SRC_COLOR",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"RGB",
+"RGB",
+"-"
+],
+"outputs": [
+"T0",
+"T1"
+],
+"passes": [
+3
+],
+"variant": "multiply_normal_gloss",
+"zone": "zm_platinum"
+},
+"af26eea7bac7f44": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"af81f710552e3db": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"b015b02c4405463": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+13
+],
+"variant": "colour",
+"zone": "mp_sm_vault"
+},
+"b0217c162a1b346": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "zm_platinum"
+},
+"b11de9c4e75d689": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"b1370c714cb949f": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "mp_sm_vault"
+},
+"b26cf15fbe05ff6": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"b2a56a414f865a": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"b490442983cb122": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"b672221d0fd5f91": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"b7402d16b514825": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"b75cc27fcd91411": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "core_common"
+},
+"b76d90d2913870": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"b89c402aa141d49": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"b8a54223db9f80d": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"b9978368fe65da9": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"ba55acc257ddbf3": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+3
+],
+"variant": "colour",
+"zone": "zm_platinum"
+},
+"ba7fa6c45e57628": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"bad1b7468d2f9b4": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"bb6692f85cf7e7a": {
+"blend": [
+"ONE/SRC_COLOR",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"RGB",
+"RGB",
+"-"
+],
+"outputs": [
+"T0",
+"T1"
+],
+"passes": [
+3
+],
+"variant": "multiply_normal_gloss",
+"zone": "core_common"
+},
+"bb892f71f1e4386": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"-"
+],
+"outputs": [
+"T0",
+"T1"
+],
+"passes": [
+3
+],
+"variant": "other:RGB/RGB/-",
+"zone": "core_common"
+},
+"bccd44084975e43": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"bd709ac271ecf2e": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "mp_moscow"
+},
+"bd78ccb663f997": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "mp_sm_vault"
+},
+"bdfd46bf15d5e73": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"be02db133a6a566": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "mp_moscow"
+},
+"be75c431816fca7": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"beeba16c2a9558a": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"c01efff33bbe432": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"c0322fc08a9ad0b": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+13
+],
+"variant": "colour",
+"zone": "mp_sm_vault"
+},
+"c0a2fba5600c3c2": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"c0c1795c67a028c": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"c12310bdb81e01c": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"c1d1b76ef138771": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "mp_moscow"
+},
+"c20e9df4c309b54": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"c2f2ec25780e098": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"c3a160c293f2f12": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"c3e881733cc0cf2": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "zm_platinum"
+},
+"c419a5ec3caadbc": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"c50cd50c2207367": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"c56453e312a37a0": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"c614754cfa4236d": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"c96b07911c73c46": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+13
+],
+"variant": "colour",
+"zone": "core_common"
+},
+"ca49d55b44f427": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"ca5bc3d91ce036c": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"cb48c119ece0881": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_gloss",
+"zone": "mp_moscow"
+},
+"cc65f798785580": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "mp_sm_vault"
+},
+"ce12adfa7a35666": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_gloss",
+"zone": "mp_moscow"
+},
+"ce3cd4ab7f87a97": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"cf024e9ff05d3ed": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"d171ca537e76bac": {
+"blend": [
+"ONE/SRC_COLOR",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"RGB",
+"RGB",
+"-"
+],
+"outputs": [
+"T0",
+"T1"
+],
+"passes": [
+3
+],
+"variant": "multiply_normal_gloss",
+"zone": "zm_platinum"
+},
+"d17a67ac6035035": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"RGB",
+"RG",
+"-"
+],
+"outputs": [
+"T0",
+"T1"
+],
+"passes": [
+13
+],
+"variant": "colour_normal",
+"zone": "mp_sm_vault"
+},
+"d1cbd0bd1df15cb": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+13
+],
+"variant": "colour",
+"zone": "mp_sm_vault"
+},
+"d2a2a6b47aa7007": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"d3ab5a4674d6af0": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"d3aeac662b9d5c2": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "mp_moscow"
+},
+"d543a843b98dd2a": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"d55914db812744d": {
+"blend": [
+"ONE/SRC_COLOR",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"RGB",
+"RGB",
+"-"
+],
+"outputs": [
+"T0",
+"T1"
+],
+"passes": [
+3
+],
+"variant": "multiply_normal_gloss",
+"zone": "zm_platinum"
+},
+"d56ee567774b6d5": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+13
+],
+"variant": "colour",
+"zone": "core_common"
+},
+"d5dee9864ea7d0": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"d61309cf5824310": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"RGB",
+"RG",
+"-"
+],
+"outputs": [
+"T0",
+"T1"
+],
+"passes": [
+3
+],
+"variant": "colour_normal",
+"zone": "zm_platinum"
+},
+"d616c6e15d32f7c": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+13
+],
+"variant": "colour",
+"zone": "core_common"
+},
+"d63feb94bf85f39": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"d661d32f2236b85": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "mp_sm_vault"
+},
+"d68638daa3505a1": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+13
+],
+"variant": "colour",
+"zone": "mp_moscow"
+},
+"d77290a6178908e": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"d819272c0b4bc13": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"d9641b4da09587f": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"d9dd47dc8947f8c": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"db7213253126a2d": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"db73e28795d31cd": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"dbc84296c05aa7e": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "zm_platinum"
+},
+"dd7a4fd1a943a14": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "mp_moscow"
+},
+"dd85a4f16f05806": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "mp_moscow"
+},
+"de4bb7425407f9f": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "zm_platinum"
+},
+"decb253670cc610": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"e06593be302a683": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "zm_platinum"
+},
+"e0ab1e830ad39d9": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "zm_platinum"
+},
+"e199864eb085512": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"e1d6bf90791eaf7": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"e26d355f1df1914": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"e3cc9486b726916": {
+"blend": [
+"off",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"-",
+"RG",
+"B"
+],
+"outputs": [
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "normal_ao",
+"zone": "mp_sm_vault"
+},
+"e49b5386ce15281": {
+"blend": [
+"ONE/SRC_COLOR",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"RGB",
+"RGB",
+"-"
+],
+"outputs": [
+"T0",
+"T1"
+],
+"passes": [
+3
+],
+"variant": "multiply_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"e597592a903c267": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"e5a686c61d86fc9": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"e5c96d228371e8f": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"e67fd50ead53ffa": {
+"blend": [
+"off",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"-",
+"RG",
+"-"
+],
+"outputs": [
+"T1"
+],
+"passes": [
+3
+],
+"variant": "normal",
+"zone": "zm_platinum"
+},
+"e7f93b79d5fee92": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"e8ba17765a77": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"e90eb14c5f14ca2": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "core_common"
+},
+"e93db8b99a794a1": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"RGB",
+"RG",
+"-"
+],
+"outputs": [
+"T0",
+"T1"
+],
+"passes": [
+13
+],
+"variant": "colour_normal",
+"zone": "core_common"
+},
+"e9589abda72e": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"e959fccded96a0a": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"eaf6071e33d7b29": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"eb23fc4a4110c95": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"ec5219e20118cac": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"ef96ba9d7b04046": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"efb775180935c7b": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"f205724715d1585": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_gloss",
+"zone": "zm_platinum"
+},
+"f28e9b7208a1602": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"f2b8845b36f5ff0": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+13
+],
+"variant": "colour",
+"zone": "mp_moscow"
+},
+"f2ef93e7f1dae0a": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"f32ce3bd2e9dc7d": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"f4728a411f2b337": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"f52074d46a325e6": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"f53326c6040d04": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "core_common"
+},
+"f60add041e3dbed": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"RGB",
+"RG",
+"-"
+],
+"outputs": [
+"T0",
+"T1"
+],
+"passes": [
+13
+],
+"variant": "colour_normal",
+"zone": "zm_platinum"
+},
+"f706c3898995e6b": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"f779e8066cf3793": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"f7d3317f91eeab2": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_gloss",
+"zone": "mp_moscow"
+},
+"f7d5e62bf2e9892": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+3
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"f7e69ab78d99a4a": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+},
+"f81eb11d84cde22": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"B",
+"RG"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_gloss",
+"zone": "core_common"
+},
+"fb8498e28cc6dcb": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "zm_platinum"
+},
+"fbd6582fc66b6c2": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"fc730ab591ae545": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_sm_vault"
+},
+"fc94bd3e49ecff9": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"off",
+"off"
+],
+"masks": [
+"RGB",
+"-",
+"-"
+],
+"outputs": [
+"T0"
+],
+"passes": [
+13
+],
+"variant": "colour",
+"zone": "zm_platinum"
+},
+"fd22dd2c8cd2303": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "mp_moscow"
+},
+"fd534ace70ab532": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"off"
+],
+"masks": [
+"RGB",
+"RG",
+"-"
+],
+"outputs": [
+"T0",
+"T1"
+],
+"passes": [
+13
+],
+"variant": "colour_normal",
+"zone": "zm_platinum"
+},
+"ff94daa70e5328e": {
+"blend": [
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA",
+"ONE/INV_SRC_ALPHA"
+],
+"masks": [
+"RGB",
+"RGB",
+"RGBA"
+],
+"outputs": [
+"T0",
+"T1",
+"T2"
+],
+"passes": [
+13
+],
+"variant": "colour_normal_gloss",
+"zone": "core_common"
+}
+},
+"what": "Cold War decal techset -> the G-buffer channels its G-buffer pass writes (RT0 albedo, RT1 normal RG + roughness B, RT2 F0 RG + AO B). Made by tools/build_rules.py --decal-writes from survey_state.py output; see build_rules.py for how to extend it to other zones."
+}

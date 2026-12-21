@@ -1,0 +1,7 @@
+{
+ "techset_map": "<folder of the techset_map review (only for build_rules.py and test_parity.py)>",
+ "cw_probe": "<the offline reader folder (only for build_material_db.py)>",
+ "bo3": "<the Black Ops III folder (only for ship_shader_lib.py)>",
+ "rulebook_cache": "<Map Kit cache folder of the map whose port was checked in game (only for build_fx_brightness.py)>",
+ "rulebook_fx_gdt": "<that port's fx material GDT (only for build_fx_brightness.py)>"
+}

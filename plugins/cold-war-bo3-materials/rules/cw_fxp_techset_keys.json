@@ -1,0 +1,1346 @@
+{
+"schema": "cw-fxp-techset-keys-v1",
+"note": "BO3 techsetdef parameter -> GDT keys, texture slot -> GDT key + semantic (tools/build_fxp_keys.py)",
+"types": {
+"cw_fxp_scroll_transparent": {
+"params": {
+"baseNormalHeight": [
+"normalHeightScale"
+],
+"translucentShadowOpacity": [
+"translucentShadowOpacity"
+],
+"hdrScale": [
+"scaleRGB"
+],
+"emissiveFalloffPower": [
+"emissiveFalloff"
+],
+"zoomRate": [
+"zoomRate"
+],
+"layerDepth": [
+"detailScaleHeight"
+],
+"rowCount": [
+"rowCount"
+],
+"columnCount": [
+"columnCount"
+],
+"imageTime": [
+"imageTime"
+],
+"flickerSpeed": [
+"flickerSpeed"
+],
+"flickerPower": [
+"flickerPower"
+],
+"uvMotionToggle1": [
+"uvMotionToggle1"
+],
+"zFeatherDistance": [
+"cg00_x"
+],
+"falloffBegin": [
+"cg00_y"
+],
+"falloffEnd": [
+"cg00_z"
+],
+"maskZoomRate": [
+"cg03_y"
+],
+"distortionAmount": [
+"cg03_z"
+],
+"distortionZoomRate": [
+"cg06_y"
+],
+"alphaCooling": [
+"cg06_z"
+],
+"coolingFactor": [
+"cg06_w"
+],
+"glossRange": [
+"glossRangeMin",
+"glossRangeMax"
+],
+"rotateUVs": [
+"uvScrollAngle",
+"uvRotationRate"
+],
+"scrollUVs": [
+"flagRipple1ScrollU",
+"flagRipple1ScrollV"
+],
+"scaleUVs": [
+"detailScaleX",
+"detailScaleY"
+],
+"offsetUVs": [
+"uScroll",
+"vScroll"
+],
+"zoomUVs": [
+"zoomMin",
+"zoomMax"
+],
+"flickerSeed": [
+"flickerSeedU",
+"flickerSeedV"
+],
+"flickerRange": [
+"flickerMin",
+"flickerMax"
+],
+"maskRotateUVs": [
+"cg00_w",
+"cg01_x"
+],
+"maskScrollUVs": [
+"cg01_y",
+"cg01_z"
+],
+"maskScaleUVs": [
+"cg01_w",
+"cg02_x"
+],
+"maskOffsetUVs": [
+"cg02_y",
+"cg02_z"
+],
+"maskZoomUVs": [
+"cg02_w",
+"cg03_x"
+],
+"distortionRotateUVs": [
+"cg03_w",
+"cg04_x"
+],
+"distortionScrollUVs": [
+"cg04_y",
+"cg04_z"
+],
+"distortionScaleUVs": [
+"cg04_w",
+"cg05_x"
+],
+"distortionOffsetUVs": [
+"cg05_y",
+"cg05_z"
+],
+"distortionZoomUVs": [
+"cg05_w",
+"cg06_x"
+],
+"noReceiveShadow": [
+"noReceiveDynamicShadow"
+],
+"relativeHDR": [
+"emissiveIncompetence"
+],
+"invertFalloff": [
+"invertFalloff"
+],
+"clampU": [
+"clampU"
+],
+"clampV": [
+"clampV"
+]
+},
+"textures": {
+"colorMap": "colorMap",
+"normalMap": "normalMap",
+"thermalHeatmap": "heatmap",
+"emissiveMap": "colorMap00",
+"flickerLookupMap": "flickerLookupMap",
+"tintMask": "colorMap01",
+"alphaMask": "colorMap02",
+"distortionMap": "colorMap03"
+},
+"texture_semantics": {
+"colorMap": "diffuseMap",
+"normalMap": "normalMap",
+"thermalHeatmap": "One Channel",
+"emissiveMap": "diffuseMap",
+"flickerLookupMap": "revealMap",
+"tintMask": "revealMap",
+"alphaMask": "revealMap",
+"distortionMap": "normalMap"
+},
+"category": "Specialty"
+},
+"cw_fxp_portal_transparent": {
+"params": {
+"baseNormalHeight": [
+"normalHeightScale"
+],
+"translucentShadowOpacity": [
+"translucentShadowOpacity"
+],
+"hdrScale": [
+"scaleRGB"
+],
+"emissiveFalloffPower": [
+"emissiveFalloff"
+],
+"zoomRate": [
+"zoomRate"
+],
+"layerDepth": [
+"detailScaleHeight"
+],
+"rowCount": [
+"rowCount"
+],
+"columnCount": [
+"columnCount"
+],
+"imageTime": [
+"imageTime"
+],
+"flickerSpeed": [
+"flickerSpeed"
+],
+"flickerPower": [
+"flickerPower"
+],
+"uvMotionToggle1": [
+"uvMotionToggle1"
+],
+"zFeatherDistance": [
+"cg00_x"
+],
+"falloffBegin": [
+"cg00_y"
+],
+"falloffEnd": [
+"cg00_z"
+],
+"maskZoomRate": [
+"cg03_y"
+],
+"distortionAmount": [
+"cg03_z"
+],
+"distortionZoomRate": [
+"cg06_y"
+],
+"alphaCooling": [
+"cg06_z"
+],
+"coolingFactor": [
+"cg06_w"
+],
+"emissiveZoomRate": [
+"cg09_z"
+],
+"emissiveLayerDepth": [
+"cg09_w"
+],
+"diffuseZoomRate": [
+"cg12_z"
+],
+"edgeLayerDepth": [
+"cg14_z"
+],
+"edgeHDRScale": [
+"cg14_w"
+],
+"emissiveFalloffScale": [
+"cg15_x"
+],
+"alphaMapMode": [
+"cg15_y"
+],
+"alphaScalar": [
+"cg15_z"
+],
+"glossRange": [
+"glossRangeMin",
+"glossRangeMax"
+],
+"rotateUVs": [
+"uvScrollAngle",
+"uvRotationRate"
+],
+"scrollUVs": [
+"flagRipple1ScrollU",
+"flagRipple1ScrollV"
+],
+"scaleUVs": [
+"detailScaleX",
+"detailScaleY"
+],
+"offsetUVs": [
+"uScroll",
+"vScroll"
+],
+"zoomUVs": [
+"zoomMin",
+"zoomMax"
+],
+"flickerSeed": [
+"flickerSeedU",
+"flickerSeedV"
+],
+"flickerRange": [
+"flickerMin",
+"flickerMax"
+],
+"maskRotateUVs": [
+"cg00_w",
+"cg01_x"
+],
+"maskScrollUVs": [
+"cg01_y",
+"cg01_z"
+],
+"maskScaleUVs": [
+"cg01_w",
+"cg02_x"
+],
+"maskOffsetUVs": [
+"cg02_y",
+"cg02_z"
+],
+"maskZoomUVs": [
+"cg02_w",
+"cg03_x"
+],
+"distortionRotateUVs": [
+"cg03_w",
+"cg04_x"
+],
+"distortionScrollUVs": [
+"cg04_y",
+"cg04_z"
+],
+"distortionScaleUVs": [
+"cg04_w",
+"cg05_x"
+],
+"distortionOffsetUVs": [
+"cg05_y",
+"cg05_z"
+],
+"distortionZoomUVs": [
+"cg05_w",
+"cg06_x"
+],
+"emissiveRotateUVs": [
+"cg07_x",
+"cg07_y"
+],
+"emissiveScrollUVs": [
+"cg07_z",
+"cg07_w"
+],
+"emissiveScaleUVs": [
+"cg08_x",
+"cg08_y"
+],
+"emissiveOffsetUVs": [
+"cg08_z",
+"cg08_w"
+],
+"emissiveZoomUVs": [
+"cg09_x",
+"cg09_y"
+],
+"diffuseRotateUVs": [
+"cg10_x",
+"cg10_y"
+],
+"diffuseScrollUVs": [
+"cg10_z",
+"cg10_w"
+],
+"diffuseScaleUVs": [
+"cg11_x",
+"cg11_y"
+],
+"diffuseOffsetUVs": [
+"cg11_z",
+"cg11_w"
+],
+"diffuseZoomUVs": [
+"cg12_x",
+"cg12_y"
+],
+"edgeScaleUVs": [
+"cg13_x",
+"cg13_y"
+],
+"edgeScrollUVs": [
+"cg13_z",
+"cg13_w"
+],
+"edgeOffsetUVs": [
+"cg14_x",
+"cg14_y"
+],
+"noReceiveShadow": [
+"noReceiveDynamicShadow"
+],
+"relativeHDR": [
+"emissiveIncompetence"
+],
+"invertFalloff": [
+"invertFalloff"
+],
+"clampU": [
+"clampU"
+],
+"clampV": [
+"clampV"
+],
+"edgeClampU": [
+"gCheckBox02"
+],
+"edgeClampV": [
+"gCheckBox03"
+]
+},
+"textures": {
+"colorMap": "colorMap",
+"normalMap": "normalMap",
+"thermalHeatmap": "heatmap",
+"emissiveMap": "colorMap00",
+"flickerLookupMap": "flickerLookupMap",
+"tintMask": "colorMap01",
+"alphaMask": "colorMap02",
+"distortionMap": "colorMap03",
+"edgeAlphaMask": "colorMap04",
+"edgeColorMap": "colorMap05",
+"edgeEmissiveMap": "colorMap06",
+"alphaMap": "colorMap07"
+},
+"texture_semantics": {
+"colorMap": "diffuseMap",
+"normalMap": "normalMap",
+"thermalHeatmap": "One Channel",
+"emissiveMap": "diffuseMap",
+"flickerLookupMap": "revealMap",
+"tintMask": "revealMap",
+"alphaMask": "revealMap",
+"distortionMap": "normalMap",
+"edgeAlphaMask": "revealMap",
+"edgeColorMap": "diffuseMap",
+"edgeEmissiveMap": "diffuseMap",
+"alphaMap": "revealMap"
+},
+"category": "Specialty"
+},
+"cw_fxp_portal_transparent_nocull": {
+"params": {
+"baseNormalHeight": [
+"normalHeightScale"
+],
+"translucentShadowOpacity": [
+"translucentShadowOpacity"
+],
+"hdrScale": [
+"scaleRGB"
+],
+"emissiveFalloffPower": [
+"emissiveFalloff"
+],
+"zoomRate": [
+"zoomRate"
+],
+"layerDepth": [
+"detailScaleHeight"
+],
+"rowCount": [
+"rowCount"
+],
+"columnCount": [
+"columnCount"
+],
+"imageTime": [
+"imageTime"
+],
+"flickerSpeed": [
+"flickerSpeed"
+],
+"flickerPower": [
+"flickerPower"
+],
+"uvMotionToggle1": [
+"uvMotionToggle1"
+],
+"zFeatherDistance": [
+"cg00_x"
+],
+"falloffBegin": [
+"cg00_y"
+],
+"falloffEnd": [
+"cg00_z"
+],
+"maskZoomRate": [
+"cg03_y"
+],
+"distortionAmount": [
+"cg03_z"
+],
+"distortionZoomRate": [
+"cg06_y"
+],
+"alphaCooling": [
+"cg06_z"
+],
+"coolingFactor": [
+"cg06_w"
+],
+"emissiveZoomRate": [
+"cg09_z"
+],
+"emissiveLayerDepth": [
+"cg09_w"
+],
+"diffuseZoomRate": [
+"cg12_z"
+],
+"edgeLayerDepth": [
+"cg14_z"
+],
+"edgeHDRScale": [
+"cg14_w"
+],
+"emissiveFalloffScale": [
+"cg15_x"
+],
+"alphaMapMode": [
+"cg15_y"
+],
+"alphaScalar": [
+"cg15_z"
+],
+"glossRange": [
+"glossRangeMin",
+"glossRangeMax"
+],
+"rotateUVs": [
+"uvScrollAngle",
+"uvRotationRate"
+],
+"scrollUVs": [
+"flagRipple1ScrollU",
+"flagRipple1ScrollV"
+],
+"scaleUVs": [
+"detailScaleX",
+"detailScaleY"
+],
+"offsetUVs": [
+"uScroll",
+"vScroll"
+],
+"zoomUVs": [
+"zoomMin",
+"zoomMax"
+],
+"flickerSeed": [
+"flickerSeedU",
+"flickerSeedV"
+],
+"flickerRange": [
+"flickerMin",
+"flickerMax"
+],
+"maskRotateUVs": [
+"cg00_w",
+"cg01_x"
+],
+"maskScrollUVs": [
+"cg01_y",
+"cg01_z"
+],
+"maskScaleUVs": [
+"cg01_w",
+"cg02_x"
+],
+"maskOffsetUVs": [
+"cg02_y",
+"cg02_z"
+],
+"maskZoomUVs": [
+"cg02_w",
+"cg03_x"
+],
+"distortionRotateUVs": [
+"cg03_w",
+"cg04_x"
+],
+"distortionScrollUVs": [
+"cg04_y",
+"cg04_z"
+],
+"distortionScaleUVs": [
+"cg04_w",
+"cg05_x"
+],
+"distortionOffsetUVs": [
+"cg05_y",
+"cg05_z"
+],
+"distortionZoomUVs": [
+"cg05_w",
+"cg06_x"
+],
+"emissiveRotateUVs": [
+"cg07_x",
+"cg07_y"
+],
+"emissiveScrollUVs": [
+"cg07_z",
+"cg07_w"
+],
+"emissiveScaleUVs": [
+"cg08_x",
+"cg08_y"
+],
+"emissiveOffsetUVs": [
+"cg08_z",
+"cg08_w"
+],
+"emissiveZoomUVs": [
+"cg09_x",
+"cg09_y"
+],
+"diffuseRotateUVs": [
+"cg10_x",
+"cg10_y"
+],
+"diffuseScrollUVs": [
+"cg10_z",
+"cg10_w"
+],
+"diffuseScaleUVs": [
+"cg11_x",
+"cg11_y"
+],
+"diffuseOffsetUVs": [
+"cg11_z",
+"cg11_w"
+],
+"diffuseZoomUVs": [
+"cg12_x",
+"cg12_y"
+],
+"edgeScaleUVs": [
+"cg13_x",
+"cg13_y"
+],
+"edgeScrollUVs": [
+"cg13_z",
+"cg13_w"
+],
+"edgeOffsetUVs": [
+"cg14_x",
+"cg14_y"
+],
+"noReceiveShadow": [
+"noReceiveDynamicShadow"
+],
+"relativeHDR": [
+"emissiveIncompetence"
+],
+"invertFalloff": [
+"invertFalloff"
+],
+"clampU": [
+"clampU"
+],
+"clampV": [
+"clampV"
+],
+"edgeClampU": [
+"gCheckBox02"
+],
+"edgeClampV": [
+"gCheckBox03"
+]
+},
+"textures": {
+"colorMap": "colorMap",
+"normalMap": "normalMap",
+"thermalHeatmap": "heatmap",
+"emissiveMap": "colorMap00",
+"flickerLookupMap": "flickerLookupMap",
+"tintMask": "colorMap01",
+"alphaMask": "colorMap02",
+"distortionMap": "colorMap03",
+"edgeAlphaMask": "colorMap04",
+"edgeColorMap": "colorMap05",
+"edgeEmissiveMap": "colorMap06",
+"alphaMap": "colorMap07"
+},
+"texture_semantics": {
+"colorMap": "diffuseMap",
+"normalMap": "normalMap",
+"thermalHeatmap": "One Channel",
+"emissiveMap": "diffuseMap",
+"flickerLookupMap": "revealMap",
+"tintMask": "revealMap",
+"alphaMask": "revealMap",
+"distortionMap": "normalMap",
+"edgeAlphaMask": "revealMap",
+"edgeColorMap": "diffuseMap",
+"edgeEmissiveMap": "diffuseMap",
+"alphaMap": "revealMap"
+},
+"category": "Specialty"
+},
+"lit_emissive_scroll_3layer": {
+"params": {
+"baseNormalHeight": [
+"normalHeightScale"
+],
+"hdrScale": [
+"scaleRGB"
+],
+"emissiveFalloffPower": [
+"emissiveFalloff"
+],
+"zoomRate": [
+"zoomRate"
+],
+"layerDepth": [
+"detailScaleHeight"
+],
+"rowCount": [
+"rowCount"
+],
+"columnCount": [
+"columnCount"
+],
+"imageTime": [
+"imageTime"
+],
+"flickerSpeed": [
+"flickerSpeed"
+],
+"flickerPower": [
+"flickerPower"
+],
+"uvMotionToggle1": [
+"uvMotionToggle1"
+],
+"uvMotionToggle2": [
+"uvMotionToggle2"
+],
+"uvMotionToggle3": [
+"uvMotionToggle3"
+],
+"layer2Depth": [
+"cg00_x"
+],
+"zoomRate2": [
+"cg06_z"
+],
+"rowCount2": [
+"cg04_z"
+],
+"columnCount2": [
+"cg04_w"
+],
+"imageTime2": [
+"cg05_x"
+],
+"flickerSpeed2": [
+"cg08_x"
+],
+"flickerPower2": [
+"cg08_w"
+],
+"layer3Depth": [
+"cg02_y"
+],
+"zoomRate3": [
+"cg07_y"
+],
+"rowCount3": [
+"cg05_y"
+],
+"columnCount3": [
+"cg05_z"
+],
+"imageTime3": [
+"cg05_w"
+],
+"flickerSpeed3": [
+"cg09_z"
+],
+"flickerPower3": [
+"cg10_y"
+],
+"glossRange": [
+"glossRangeMin",
+"glossRangeMax"
+],
+"rotateUVs": [
+"uvScrollAngle",
+"uvRotationRate"
+],
+"scrollUVs": [
+"flagRipple1ScrollU",
+"flagRipple1ScrollV"
+],
+"scaleUVs": [
+"detailScaleX",
+"detailScaleY"
+],
+"offsetUVs": [
+"uScroll",
+"vScroll"
+],
+"zoomUVs": [
+"zoomMin",
+"zoomMax"
+],
+"flickerSeed": [
+"flickerSeedU",
+"flickerSeedV"
+],
+"flickerRange": [
+"flickerMin",
+"flickerMax"
+],
+"scrollUVs2": [
+"cg00_y",
+"cg00_z"
+],
+"rotateUVs2": [
+"cg00_w",
+"cg01_x"
+],
+"scaleUVs2": [
+"cg01_y",
+"cg01_z"
+],
+"offsetUVs2": [
+"cg01_w",
+"cg02_x"
+],
+"zoomUVs2": [
+"cg06_x",
+"cg06_y"
+],
+"flickerSeed2": [
+"cg07_z",
+"cg07_w"
+],
+"flickerRange2": [
+"cg08_y",
+"cg08_z"
+],
+"scrollUVs3": [
+"cg02_z",
+"cg02_w"
+],
+"rotateUVs3": [
+"cg03_x",
+"cg03_y"
+],
+"scaleUVs3": [
+"cg03_z",
+"cg03_w"
+],
+"offsetUVs3": [
+"cg04_x",
+"cg04_y"
+],
+"zoomUVs3": [
+"cg06_w",
+"cg07_x"
+],
+"flickerSeed3": [
+"cg09_x",
+"cg09_y"
+],
+"flickerRange3": [
+"cg09_w",
+"cg10_x"
+],
+"noReceiveShadow": [
+"noReceiveDynamicShadow"
+],
+"relativeHDR": [
+"emissiveIncompetence"
+],
+"invertFalloff": [
+"invertFalloff"
+],
+"clampU": [
+"clampU"
+],
+"clampV": [
+"clampV"
+],
+"clampU2": [
+"gCheckBox00"
+],
+"clampV2": [
+"gCheckBox01"
+],
+"clampU3": [
+"gCheckBox02"
+],
+"clampV3": [
+"gCheckBox03"
+]
+},
+"textures": {
+"colorMap": "colorMap",
+"normalMap": "normalMap",
+"thermalHeatmap": "heatmap",
+"emissiveMap": "colorMap00",
+"flickerLookupMap": "flickerLookupMap",
+"emissiveMap2": "colorMap01",
+"emissiveMap3": "colorMap02"
+},
+"texture_semantics": {
+"colorMap": "diffuseMap",
+"normalMap": "normalMap",
+"thermalHeatmap": "One Channel",
+"emissiveMap": "diffuseMap",
+"flickerLookupMap": "revealMap",
+"emissiveMap2": "diffuseMap",
+"emissiveMap3": "diffuseMap"
+},
+"category": "Geometry"
+},
+"lit_emissive_scroll_2layer": {
+"params": {
+"baseNormalHeight": [
+"normalHeightScale"
+],
+"hdrScale": [
+"scaleRGB"
+],
+"emissiveFalloffPower": [
+"emissiveFalloff"
+],
+"zoomRate": [
+"zoomRate"
+],
+"layerDepth": [
+"detailScaleHeight"
+],
+"rowCount": [
+"rowCount"
+],
+"columnCount": [
+"columnCount"
+],
+"imageTime": [
+"imageTime"
+],
+"flickerSpeed": [
+"flickerSpeed"
+],
+"flickerPower": [
+"flickerPower"
+],
+"uvMotionToggle1": [
+"uvMotionToggle1"
+],
+"uvMotionToggle2": [
+"uvMotionToggle2"
+],
+"layer2Depth": [
+"cg00_x"
+],
+"zoomRate2": [
+"cg06_z"
+],
+"rowCount2": [
+"cg04_z"
+],
+"columnCount2": [
+"cg04_w"
+],
+"imageTime2": [
+"cg05_x"
+],
+"flickerSpeed2": [
+"cg08_x"
+],
+"flickerPower2": [
+"cg08_w"
+],
+"glossRange": [
+"glossRangeMin",
+"glossRangeMax"
+],
+"rotateUVs": [
+"uvScrollAngle",
+"uvRotationRate"
+],
+"scrollUVs": [
+"flagRipple1ScrollU",
+"flagRipple1ScrollV"
+],
+"scaleUVs": [
+"detailScaleX",
+"detailScaleY"
+],
+"offsetUVs": [
+"uScroll",
+"vScroll"
+],
+"zoomUVs": [
+"zoomMin",
+"zoomMax"
+],
+"flickerSeed": [
+"flickerSeedU",
+"flickerSeedV"
+],
+"flickerRange": [
+"flickerMin",
+"flickerMax"
+],
+"scrollUVs2": [
+"cg00_y",
+"cg00_z"
+],
+"rotateUVs2": [
+"cg00_w",
+"cg01_x"
+],
+"scaleUVs2": [
+"cg01_y",
+"cg01_z"
+],
+"offsetUVs2": [
+"cg01_w",
+"cg02_x"
+],
+"zoomUVs2": [
+"cg06_x",
+"cg06_y"
+],
+"flickerSeed2": [
+"cg07_z",
+"cg07_w"
+],
+"flickerRange2": [
+"cg08_y",
+"cg08_z"
+],
+"noReceiveShadow": [
+"noReceiveDynamicShadow"
+],
+"relativeHDR": [
+"emissiveIncompetence"
+],
+"invertFalloff": [
+"invertFalloff"
+],
+"clampU": [
+"clampU"
+],
+"clampV": [
+"clampV"
+],
+"clampU2": [
+"gCheckBox00"
+],
+"clampV2": [
+"gCheckBox01"
+]
+},
+"textures": {
+"colorMap": "colorMap",
+"normalMap": "normalMap",
+"thermalHeatmap": "heatmap",
+"emissiveMap": "colorMap00",
+"flickerLookupMap": "flickerLookupMap",
+"emissiveMap2": "colorMap01"
+},
+"texture_semantics": {
+"colorMap": "diffuseMap",
+"normalMap": "normalMap",
+"thermalHeatmap": "One Channel",
+"emissiveMap": "diffuseMap",
+"flickerLookupMap": "revealMap",
+"emissiveMap2": "diffuseMap"
+},
+"category": "Geometry"
+},
+"lit_emissive_scroll": {
+"params": {
+"baseNormalHeight": [
+"normalHeightScale"
+],
+"hdrScale": [
+"scaleRGB"
+],
+"emissiveFalloffPower": [
+"emissiveFalloff"
+],
+"rowCount": [
+"rowCount"
+],
+"columnCount": [
+"columnCount"
+],
+"imageTime": [
+"imageTime"
+],
+"flickerSpeed": [
+"flickerSpeed"
+],
+"flickerPower": [
+"flickerPower"
+],
+"layerDepth": [
+"waterRoughness"
+],
+"zoomRate": [
+"zoomRate"
+],
+"uvMotionToggle1": [
+"uvMotionToggle1"
+],
+"glossRange": [
+"glossRangeMin",
+"glossRangeMax"
+],
+"flickerSeed": [
+"flickerSeedU",
+"flickerSeedV"
+],
+"flickerRange": [
+"flickerMin",
+"flickerMax"
+],
+"scrollUVs": [
+"gUVScroll02_Angle",
+"gUVScroll03_Angle"
+],
+"rotateUVs": [
+"uvScrollAngle",
+"uvRotationRate"
+],
+"scaleUVs": [
+"detailScaleX",
+"detailScaleY"
+],
+"offsetUVs": [
+"uScroll",
+"vScroll"
+],
+"zoomUVs": [
+"zoomMin",
+"zoomMax"
+],
+"noReceiveShadow": [
+"noReceiveDynamicShadow"
+],
+"relativeHDR": [
+"emissiveIncompetence"
+],
+"invertFalloff": [
+"invertFalloff"
+],
+"useAsCamo": [
+"useAsCamo"
+],
+"clampU": [
+"clampU"
+],
+"clampV": [
+"clampV"
+]
+},
+"textures": {
+"colorMap": "colorMap",
+"normalMap": "normalMap",
+"thermalHeatmap": "heatmap",
+"emissiveMap": "colorMap00",
+"flickerLookupMap": "flickerLookupMap"
+},
+"texture_semantics": {
+"colorMap": "diffuseMap",
+"normalMap": "normalMap",
+"thermalHeatmap": "One Channel",
+"emissiveMap": "diffuseMap",
+"flickerLookupMap": "revealMap"
+},
+"category": "Geometry"
+},
+"lit_emissive_scroll_2layer_transparent": {
+"params": {
+"baseNormalHeight": [
+"normalHeightScale"
+],
+"translucentShadowOpacity": [
+"translucentShadowOpacity"
+],
+"hdrScale": [
+"scaleRGB"
+],
+"emissiveFalloffPower": [
+"emissiveFalloff"
+],
+"zoomRate": [
+"zoomRate"
+],
+"layerDepth": [
+"detailScaleHeight"
+],
+"rowCount": [
+"rowCount"
+],
+"columnCount": [
+"columnCount"
+],
+"imageTime": [
+"imageTime"
+],
+"flickerSpeed": [
+"flickerSpeed"
+],
+"flickerPower": [
+"flickerPower"
+],
+"uvMotionToggle1": [
+"uvMotionToggle1"
+],
+"uvMotionToggle2": [
+"uvMotionToggle2"
+],
+"layer2Depth": [
+"cg00_x"
+],
+"zoomRate2": [
+"cg06_z"
+],
+"rowCount2": [
+"cg04_z"
+],
+"columnCount2": [
+"cg04_w"
+],
+"imageTime2": [
+"cg05_x"
+],
+"flickerSpeed2": [
+"cg08_x"
+],
+"flickerPower2": [
+"cg08_w"
+],
+"glossRange": [
+"glossRangeMin",
+"glossRangeMax"
+],
+"rotateUVs": [
+"uvScrollAngle",
+"uvRotationRate"
+],
+"scrollUVs": [
+"flagRipple1ScrollU",
+"flagRipple1ScrollV"
+],
+"scaleUVs": [
+"detailScaleX",
+"detailScaleY"
+],
+"offsetUVs": [
+"uScroll",
+"vScroll"
+],
+"zoomUVs": [
+"zoomMin",
+"zoomMax"
+],
+"flickerSeed": [
+"flickerSeedU",
+"flickerSeedV"
+],
+"flickerRange": [
+"flickerMin",
+"flickerMax"
+],
+"scrollUVs2": [
+"cg00_y",
+"cg00_z"
+],
+"rotateUVs2": [
+"cg00_w",
+"cg01_x"
+],
+"scaleUVs2": [
+"cg01_y",
+"cg01_z"
+],
+"offsetUVs2": [
+"cg01_w",
+"cg02_x"
+],
+"zoomUVs2": [
+"cg06_x",
+"cg06_y"
+],
+"flickerSeed2": [
+"cg07_z",
+"cg07_w"
+],
+"flickerRange2": [
+"cg08_y",
+"cg08_z"
+],
+"noReceiveShadow": [
+"noReceiveDynamicShadow"
+],
+"relativeHDR": [
+"emissiveIncompetence"
+],
+"invertFalloff": [
+"invertFalloff"
+],
+"clampU": [
+"clampU"
+],
+"clampV": [
+"clampV"
+],
+"clampU2": [
+"gCheckBox00"
+],
+"clampV2": [
+"gCheckBox01"
+]
+},
+"textures": {
+"colorMap": "colorMap",
+"normalMap": "normalMap",
+"thermalHeatmap": "heatmap",
+"emissiveMap": "colorMap00",
+"flickerLookupMap": "flickerLookupMap",
+"tintMask": "colorMap10",
+"emissiveMap2": "colorMap01"
+},
+"texture_semantics": {
+"colorMap": "diffuseMap",
+"normalMap": "normalMap",
+"thermalHeatmap": "One Channel",
+"emissiveMap": "diffuseMap",
+"flickerLookupMap": "revealMap",
+"tintMask": "revealMap",
+"emissiveMap2": "diffuseMap"
+},
+"category": "Geometry"
+}
+}
+}

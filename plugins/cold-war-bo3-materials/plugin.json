@@ -1,0 +1,138 @@
+{
+  "schema": "greyhound-plugin-v1",
+  "id": "cold-war-bo3-materials",
+  "name": "Cold War to BO3 materials",
+  "version": "0.4.0",
+  "api": 2,
+  "description": "Turns a Cold War export into a drag-and-drop Black Ops 3 package: GDT with stock material types, converted images, models with their LODs, a gallery prefab and an installer. Greyhound runs it after a Cold War export.",
+  "author": "cw_bo3",
+  "games": [
+    "black_ops_cw"
+  ],
+  "runtime": "python",
+  "entry": "cw_bo3.py",
+  "requires": [
+    "numpy",
+    "PIL",
+    "scipy",
+    "pydelatin"
+  ],
+  "needs": [
+    {
+      "id": "cold-war-mapkit",
+      "version": "0.1.0",
+      "for": "reading the running game (live, world, splines, terrain heights, prefab names) and the offline game-file steps (the Map Kit sets the offline side up)",
+      "required": false
+    }
+  ],
+  "provides": [
+    "bo3.package",
+    "terrain.tin"
+  ],
+  "commands": [
+    {
+      "name": "convert",
+      "description": "Exported folders -> BO3 set + drag-and-drop package (convert FOLDER [--out DIR] [--name SET] [--zip]).",
+      "args": [
+        "convert"
+      ],
+      "detached": false
+    },
+    {
+      "name": "auto",
+      "description": "Used by Greyhound after an export (auto BATCH.json).",
+      "args": [
+        "auto"
+      ],
+      "detached": false
+    },
+    {
+      "name": "package",
+      "description": "An existing BO3 set folder -> the drag-and-drop package (package SET_FOLDER [--zip]).",
+      "args": [
+        "package"
+      ],
+      "detached": false
+    },
+    {
+      "name": "live",
+      "description": "The running game -> BO3 set + drag-and-drop package in one go (live --names-file FILE | --glob G | --all [--set NAME] [--out DIR]).",
+      "args": [
+        "live"
+      ],
+      "detached": false
+    },
+    {
+      "name": "world",
+      "description": "The world surfaces of the loaded map (walls, floors, everything drawn that is not a model) -> BO3 models + materials + a prefab that puts them back together, as a drag-and-drop package (world [--set NAME] [--out DIR]; --from FOLDER --materials FOLDER for saved data).",
+      "args": [
+        "world"
+      ],
+      "detached": false
+    },
+    {
+      "name": "splines",
+      "description": "The spline models of the loaded map (cables, pipes, rails: one model bent along a path per placement), baked into their real shape and merged into pieces -> BO3 models + materials + a prefab, as a drag-and-drop package (splines [--cache MAP_KIT_CACHE] [--set NAME] [--out DIR]).",
+      "args": [
+        "splines"
+      ],
+      "detached": false
+    },
+    {
+      "name": "terrain",
+      "description": "The terrain of the loaded map by the TIN method (the only terrain method for now: triangles fitted to Cold War's collision heights, with the height error reported) -> a Radiant prefab of terrain patches + plain per-surface materials, as a drag-and-drop package (terrain [--set NAME] [--out DIR] [--budget N]).",
+      "args": [
+        "terrain"
+      ],
+      "detached": false
+    },
+    {
+      "name": "map",
+      "description": "Export map to Black Ops 3: the placed models, world surfaces, splines and terrain of the loaded map as ONE package whose installer asks for the Black Ops III folder and creates the zm_/mp_ map from the game's own template (map --name zm_NAME|mp_NAME --cache MAP_KIT_CACHE [--out DIR]).",
+      "args": [
+        "map"
+      ],
+      "detached": false
+    },
+    {
+      "name": "share",
+      "description": "This plugin with its rules, material database and custom material types as one zip for another user (share [--out DIR]).",
+      "args": [
+        "share"
+      ],
+      "detached": false
+    },
+    {
+      "name": "uninstall",
+      "description": "Take installed packages out of a Black Ops III folder again, losing nothing: PACKAGE_FOLDER ... [--bo3 FOLDER] [--apply]. A dry run without --apply.",
+      "args": [
+        "uninstall"
+      ],
+      "detached": false
+    },
+    {
+        "name": "handoff",
+        "description": "A clean copy of a map package to SEND to someone: everything the map needs, without this PC's install records, backups and work folders, then checked as a standalone hand-off (handoff PACKAGE_FOLDER [--out FOLDER] [--zip]).",
+        "args": [
+            "handoff"
+        ],
+        "detached": false
+    },
+    {
+        "name": "selfcontained",
+        "description": "Is a map package a standalone hand-off? Lists anything it uses that is not inside it (selfcontained PACKAGE_FOLDER [--bo3 FOLDER]).",
+        "args": [
+            "selfcontained"
+        ],
+        "detached": false
+    },
+    {
+      "name": "doctor",
+      "description": "What this plug-in needs and whether this PC has it (Check on the plug-in card: doctor.json).",
+      "args": [
+        "doctor"
+      ],
+      "detached": false
+    }
+  ]
+}

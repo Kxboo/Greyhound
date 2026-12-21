@@ -1,0 +1,134 @@
+{
+ "_what": "Cold War sea materials (BO3 water_shore family): the normal UV and scroll constants as the game keeps them in the material's constant block. Greyhound's material text reads the pixel shader's $Globals, where these four are left empty (0); the vertex pass's copy holds them. Read live from the running game (research/ocean_miami/ocean_live.py, constant block offsets 560..623, same order as $Globals normalUVLo / normalUVHi0 / normalUVHi1 / normalUVScrollSpeed). The values are the BO3 formulas' outputs: (1/tile, -1/tile, -cos(angle), sin(angle)) and the three scroll speeds, so the converter inverts them with BO3's own formulas.",
+ "_measured": "2026-12-02 mp_miami, live",
+ "_default": "mc/t9_usa_water_ocean_mp_miami",
+ "materials": {
+  "mc/t9_usa_water_ocean_mp_miami": {
+   "normalUVLo": [
+    0.00012207031,
+    -0.00012207031,
+    1.0,
+    0.0
+   ],
+   "normalUVHi0": [
+    0.00080645161,
+    -0.00080645161,
+    -0.64278764,
+    0.76604444
+   ],
+   "normalUVHi1": [
+    0.0045454545,
+    -0.0045454545,
+    0.70710678,
+    0.70710678
+   ],
+   "normalUVScrollSpeed": [
+    -0.01,
+    -0.05,
+    -0.1
+   ],
+   "waves": [
+    {
+     "angle": 90.0,
+     "wavelength": 5250.0,
+     "amplitude": 58.489,
+     "speed": 1.2,
+     "raw": [
+      0.0,
+      1.0,
+      681.58,
+      0.0011968
+     ]
+    },
+    {
+     "angle": 270.0,
+     "wavelength": 3250.0,
+     "amplitude": 5.1725,
+     "speed": 0.8,
+     "raw": [
+      0.0,
+      -1.0,
+      357.51,
+      0.0019333
+     ]
+    },
+    {
+     "angle": 270.0,
+     "wavelength": 500.0,
+     "amplitude": 0.95493,
+     "speed": 0.6,
+     "raw": [
+      0.0,
+      -1.0,
+      105.17,
+      0.012566
+     ]
+    }
+   ]
+  },
+  "mc/t9_usa_water_ocean_vista_mp_miami": {
+   "normalUVLo": [
+    8.3333333e-05,
+    -8.3333333e-05,
+    1.0,
+    0.0
+   ],
+   "normalUVHi0": [
+    0.00080645161,
+    -0.00080645161,
+    -0.64278764,
+    0.76604444
+   ],
+   "normalUVHi1": [
+    0.0045454545,
+    -0.0045454545,
+    0.70710678,
+    0.70710678
+   ],
+   "normalUVScrollSpeed": [
+    -0.01,
+    -0.05,
+    -0.1
+   ],
+   "waves": [
+    {
+     "angle": 90.0,
+     "wavelength": 5000.0,
+     "amplitude": 1.5915,
+     "speed": 0.8,
+     "raw": [
+      0.0,
+      1.0,
+      443.43,
+      0.0012566
+     ]
+    },
+    {
+     "angle": 270.0,
+     "wavelength": 500.0,
+     "amplitude": 0.0,
+     "speed": 0.5,
+     "raw": [
+      0.0,
+      -1.0,
+      87.641,
+      0.012566
+     ]
+    },
+    {
+     "angle": 270.0,
+     "wavelength": 500.0,
+     "amplitude": 0.0,
+     "speed": 0.5,
+     "raw": [
+      0.0,
+      -1.0,
+      87.641,
+      0.012566
+     ]
+    }
+   ]
+  }
+ },
+ "_waves": "Gerstner waves of the lit pass's vertex shader (pass 6 VS): wave_N_constants = (direction x, direction y, phase speed c, k = 2 pi / wavelength), wave_x_constants = the three heights; height is also scaled by the vertex colour R and a near-shore fade (wave_flatten_constants, shoreWaveControlMap.w) that BO3 water_shore does not have. BO3 speed = c * sqrt(k / 386.22) (its frequency is sqrt(386.22 * 2 pi / wavelength) * speed): 1.2 / 0.8 / 0.6 exactly. Heights are steepness / k (near: 0.07, 0.01, 0.012; vista 0.002, 0, 0). Vista constant block: wave_N at 1312 / 1328 / 1344, heights 1360 (its $Globals has no foam, so the waves sit earlier). The horizontal Gerstner move (xy += dir * height * cos) is NOT written: BO3 waveSteepness is not checked against its shader, so steepness stays 0 (vertical only)."
+}

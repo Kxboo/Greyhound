@@ -1,0 +1,2550 @@
+{
+"built_by": "tools/build_bo3_fx_brightness.py",
+"pictures": {
+"abilities_firebug": {
+"usual": 8,
+"values": {
+"8": 12
+}
+},
+"abilities_firebug_back": {
+"usual": 8,
+"values": {
+"8": 18
+}
+},
+"abilities_firefly": {
+"usual": 8,
+"values": {
+"8": 20
+}
+},
+"abilities_firefly_back": {
+"usual": 8,
+"values": {
+"8": 30
+}
+},
+"abilities_firefly_red": {
+"usual": 1024,
+"values": {
+"1024": 17
+}
+},
+"abilities_firefly_wht": {
+"usual": 1024,
+"values": {
+"1024": 21
+}
+},
+"beam_electric": {
+"usual": 8,
+"values": {
+"8": 9
+}
+},
+"bio_bird_bottom_anim": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"bio_butterfly_top_high_contrast": {
+"usual": 8,
+"values": {
+"8": 10
+}
+},
+"bio_fly_top": {
+"usual": 8,
+"values": {
+"1024": 1,
+"8": 8
+}
+},
+"chalk_ascend_darkness": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"chalk_help": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"character_suspect_back_1": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"character_suspect_side_1_inverse": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"clouds_01_infection_fallaway_light": {
+"usual": 8,
+"values": {
+"8": 5
+}
+},
+"clouds_01_infection_fallaway_scroll": {
+"usual": 8,
+"values": {
+"8": 5
+}
+},
+"clouds_2x2": {
+"usual": 8,
+"values": {
+"8": 7
+}
+},
+"de_rez_anim": {
+"usual": 8,
+"values": {
+"128": 12,
+"8": 204
+}
+},
+"debris_clump": {
+"usual": 8,
+"values": {
+"16": 2,
+"8": 159
+}
+},
+"debris_clumps": {
+"usual": 8,
+"values": {
+"256": 11,
+"8": 315
+}
+},
+"debris_clumps_nomip": {
+"usual": 8,
+"values": {
+"256": 38,
+"8": 78
+}
+},
+"debris_confetti_oo": {
+"usual": 8,
+"values": {
+"8": 6
+}
+},
+"debris_confetti_pcloud_oo": {
+"usual": 8,
+"values": {
+"8": 2
+}
+},
+"debris_embers": {
+"usual": 128,
+"values": {
+"1024": 134,
+"128": 146,
+"8": 60,
+"8192": 30
+}
+},
+"debris_embers_desat": {
+"usual": 8,
+"values": {
+"8": 9
+}
+},
+"debris_embers_oo": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"debris_embers_plcoud": {
+"usual": 8192,
+"values": {
+"8192": 3
+}
+},
+"debris_money_high": {
+"usual": 8,
+"values": {
+"8": 3
+}
+},
+"debris_spike_lg": {
+"usual": 8,
+"values": {
+"256": 2,
+"8": 3
+}
+},
+"debris_spike_md": {
+"usual": 256,
+"values": {
+"256": 2
+}
+},
+"debris_spike_sm": {
+"usual": 8,
+"values": {
+"8": 6
+}
+},
+"debris_trash_multiple": {
+"usual": 8,
+"values": {
+"8": 21
+}
+},
+"debris_trash_multiple_full_max_desat": {
+"usual": 8,
+"values": {
+"8": 14
+}
+},
+"debug_smk_trail": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"dni_mesh_115_scroll": {
+"usual": 8,
+"values": {
+"8": 4
+}
+},
+"dni_mesh_scroll": {
+"usual": 8,
+"values": {
+"8": 4
+}
+},
+"dni_mesh_scroll_alpha": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"dni_mesh_scroll_alpha_rot045": {
+"usual": 8,
+"values": {
+"8": 5
+}
+},
+"dni_mesh_scroll_alpha_rot045_slow": {
+"usual": 256,
+"values": {
+"256": 1
+}
+},
+"dni_mesh_wisp_01_reverse_scroll": {
+"usual": 8,
+"values": {
+"8": 256
+}
+},
+"dni_mesh_wisp_01_scroll": {
+"usual": 8,
+"values": {
+"8": 260
+}
+},
+"dni_mesh_wisp_02_reverse_scroll": {
+"usual": 8,
+"values": {
+"8": 217
+}
+},
+"dni_mesh_wisp_02_scroll": {
+"usual": 8,
+"values": {
+"8": 256
+}
+},
+"dust_burst_lg_anim": {
+"usual": 8,
+"values": {
+"8": 18
+}
+},
+"dust_burst_lg_anim_full_dark": {
+"usual": 8,
+"values": {
+"8": 107
+}
+},
+"dust_burst_md_anim": {
+"usual": 8,
+"values": {
+"1024": 4,
+"8": 21
+}
+},
+"dust_burst_md_anim_full_dark": {
+"usual": 8,
+"values": {
+"8": 105
+}
+},
+"dust_burst_md_anim_wcu_ethiopia": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"dust_clump": {
+"usual": 8,
+"values": {
+"8": 55
+}
+},
+"dust_fall_lg_anim": {
+"usual": 8,
+"values": {
+"256": 10,
+"8": 66
+}
+},
+"dust_fall_sm_anim": {
+"usual": 8,
+"values": {
+"8": 3
+}
+},
+"dust_gen": {
+"usual": 8,
+"values": {
+"8": 18
+}
+},
+"dust_heli_swirl_anim": {
+"usual": 8,
+"values": {
+"16": 2,
+"512": 4,
+"8": 396
+}
+},
+"dust_mote_01": {
+"usual": 8,
+"values": {
+"64": 30,
+"8": 138
+}
+},
+"dust_mote_03": {
+"usual": 8,
+"values": {
+"8": 7
+}
+},
+"dust_mote_1_pcloud": {
+"usual": 8,
+"values": {
+"8": 225
+}
+},
+"dust_mote_1_pcloud_oo": {
+"usual": 8,
+"values": {
+"8": 3
+}
+},
+"dust_mote_2_pcloud": {
+"usual": 8,
+"values": {
+"8": 113
+}
+},
+"dust_mote_2_pcloud_oo": {
+"usual": 8,
+"values": {
+"8": 2
+}
+},
+"dust_mote_3_pcloud": {
+"usual": 8,
+"values": {
+"8": 112
+}
+},
+"dust_mote_3_pcloud_oo": {
+"usual": 8,
+"values": {
+"8": 2
+}
+},
+"dust_spike_lg_anim": {
+"usual": 8,
+"values": {
+"8": 3
+}
+},
+"dust_spike_lg_anim_full_dark": {
+"usual": 8,
+"values": {
+"8": 51
+}
+},
+"dust_spike_md_anim": {
+"usual": 8,
+"values": {
+"512": 4,
+"8": 53
+}
+},
+"dust_spike_md_anim_full_dark": {
+"usual": 8,
+"values": {
+"8": 18
+}
+},
+"dust_spike_sm_anim": {
+"usual": 8,
+"values": {
+"8": 73
+}
+},
+"dust_spike_sm_anim_full_dark": {
+"usual": 8,
+"values": {
+"8": 17
+}
+},
+"dust_swirl_md_anim": {
+"usual": 8,
+"values": {
+"8": 273
+}
+},
+"dust_wind_md_anim": {
+"usual": 8,
+"values": {
+"8": 35
+}
+},
+"elec_arc_bolt": {
+"usual": 8,
+"values": {
+"12": 1,
+"512": 241,
+"8": 284
+}
+},
+"elec_arc_omni": {
+"usual": 8,
+"values": {
+"16": 2,
+"512": 91,
+"8": 203
+}
+},
+"elec_arc_rand_center": {
+"usual": 512,
+"values": {
+"512": 75,
+"8": 13
+}
+},
+"elec_arc_shock": {
+"usual": 512,
+"values": {
+"16": 2,
+"512": 408,
+"8": 240
+}
+},
+"elec_lightning_circle_energy_gp": {
+"usual": 6,
+"values": {
+"6": 13
+}
+},
+"elec_lightning_dark_matter_shock_gp": {
+"usual": 6,
+"values": {
+"6": 6
+}
+},
+"elec_lightning_grow_energy_gp": {
+"usual": 6,
+"values": {
+"6": 2
+}
+},
+"elec_lightning_ring_loop_gp": {
+"usual": 6,
+"values": {
+"6": 20
+}
+},
+"elec_trail": {
+"usual": 1024,
+"values": {
+"1024": 7,
+"8": 4
+}
+},
+"exp_alpha_anim": {
+"usual": 8,
+"values": {
+"128": 2,
+"64": 4,
+"8": 365
+}
+},
+"exp_alpha_anim_desat": {
+"usual": 8,
+"values": {
+"8": 2
+}
+},
+"exp_alpha_anim_wco_havok": {
+"usual": 8,
+"values": {
+"8": 3
+}
+},
+"exp_billow_md_anim": {
+"usual": 8,
+"values": {
+"8": 403
+}
+},
+"exp_billow_md_anim_desat": {
+"usual": 8,
+"values": {
+"8": 2
+}
+},
+"exp_fire": {
+"usual": 8,
+"values": {
+"8": 4
+}
+},
+"exp_fireball_anim": {
+"usual": 8,
+"values": {
+"8": 3
+}
+},
+"exp_underwater_bubble": {
+"usual": 8,
+"values": {
+"512": 2,
+"8": 22
+}
+},
+"fire_candle_sm_1_anim": {
+"usual": 8,
+"values": {
+"8": 74
+}
+},
+"fire_ceiling_crawl_1_anim": {
+"usual": 8,
+"values": {
+"8": 4
+}
+},
+"fire_flame_base_1_anim": {
+"usual": 8,
+"values": {
+"1024": 36,
+"128": 3,
+"2048": 26,
+"8": 1235
+}
+},
+"fire_flame_base_1_anim_desat": {
+"usual": 2048,
+"values": {
+"2048": 14
+}
+},
+"fire_flame_base_1_anim_doa": {
+"usual": 8,
+"values": {
+"8": 12
+}
+},
+"fire_flame_base_1_anim_fulle": {
+"usual": 8,
+"values": {
+"8": 3
+}
+},
+"fire_flame_base_2_anim": {
+"usual": 8,
+"values": {
+"1024": 54,
+"2048": 79,
+"8": 1267
+}
+},
+"fire_flame_base_2_anim_desat": {
+"usual": 2048,
+"values": {
+"2048": 10
+}
+},
+"fire_flame_base_2_anim_doa": {
+"usual": 8,
+"values": {
+"8": 11
+}
+},
+"fire_flame_base_2_anim_full_max_desat": {
+"usual": 8,
+"values": {
+"8": 28
+}
+},
+"fire_flame_base_2_anim_fulle": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"fire_flame_base_2_anim_wco_havok": {
+"usual": 8,
+"values": {
+"8": 3
+}
+},
+"fire_flame_base_2_anime": {
+"usual": 1024,
+"values": {
+"1024": 8
+}
+},
+"fire_flames_rolling_lg_1_anim": {
+"usual": 8,
+"values": {
+"8": 30
+}
+},
+"fire_flicker_anim_1": {
+"usual": 8,
+"values": {
+"8": 23
+}
+},
+"fire_flicker_anim_2": {
+"usual": 8,
+"values": {
+"8": 4
+}
+},
+"fire_flicker_anim_3": {
+"usual": 8,
+"values": {
+"8": 15
+}
+},
+"fire_flicker_anim_4": {
+"usual": 8,
+"values": {
+"8": 12
+}
+},
+"fire_flicker_anim_5": {
+"usual": 8,
+"values": {
+"8": 3
+}
+},
+"fire_flicker_base_1_anim": {
+"usual": 8,
+"values": {
+"8": 744
+}
+},
+"fire_flicker_base_1_anim_full_max_desat": {
+"usual": 8,
+"values": {
+"8": 19
+}
+},
+"fire_fuel_wide_md_1_anim": {
+"usual": 8,
+"values": {
+"8": 107
+}
+},
+"fire_fuel_wide_sm_1_anim": {
+"usual": 8,
+"values": {
+"8": 70
+}
+},
+"fire_inferno_burst_short_1_anim": {
+"usual": 8,
+"values": {
+"8": 134
+}
+},
+"fire_inferno_burst_short_1_anim_wco_havok": {
+"usual": 8,
+"values": {
+"8": 3
+}
+},
+"fire_inferno_burst_tall_1_anim": {
+"usual": 8,
+"values": {
+"8": 27
+}
+},
+"fire_inferno_tall_1_anim": {
+"usual": 8,
+"values": {
+"2048": 2,
+"8": 63
+}
+},
+"fire_inferno_tall_1_anim_full_max_desat": {
+"usual": 8,
+"values": {
+"8": 6
+}
+},
+"fire_inferno_tall_2_anim": {
+"usual": 8,
+"values": {
+"8": 63
+}
+},
+"fire_inferno_tall_thick_1_anim": {
+"usual": 8,
+"values": {
+"8": 16
+}
+},
+"fire_inferno_tall_thick_1_anim_full_max_desat": {
+"usual": 8,
+"values": {
+"8": 2
+}
+},
+"fire_inferno_tall_thin_1_anim": {
+"usual": 8,
+"values": {
+"8": 51
+}
+},
+"fire_lick_anim": {
+"usual": 8,
+"values": {
+"8": 4
+}
+},
+"fire_lick_anim_low_mem": {
+"usual": 8,
+"values": {
+"8": 78
+}
+},
+"fire_trail_sam": {
+"usual": 8,
+"values": {
+"8": 14
+}
+},
+"fire_trail_sam_gf": {
+"usual": 8,
+"values": {
+"8": 2
+}
+},
+"fire_wall_crawl_1_anim": {
+"usual": 8,
+"values": {
+"8": 27
+}
+},
+"flamethrower_fire_future": {
+"usual": 8,
+"values": {
+"8": 16
+}
+},
+"fog_slow_lg_anim": {
+"usual": 8,
+"values": {
+"1024": 187,
+"16": 1,
+"512": 36,
+"8": 1386
+}
+},
+"fog_slow_lg_anim_full_dark": {
+"usual": 8,
+"values": {
+"8": 16
+}
+},
+"fog_slow_lg_anim_gp_fulle_half": {
+"usual": 10,
+"values": {
+"10": 4
+}
+},
+"fog_slow_lg_anim_oo": {
+"usual": 8,
+"values": {
+"8": 11
+}
+},
+"fog_slow_md_anim": {
+"usual": 8,
+"values": {
+"512": 89,
+"8": 1052
+}
+},
+"fog_slow_md_anim_full_dark": {
+"usual": 8,
+"values": {
+"8": 4
+}
+},
+"fog_slow_sm_anim": {
+"usual": 8,
+"values": {
+"32": 166,
+"512": 71,
+"8": 948
+}
+},
+"fog_slow_sm_anim_full_dark": {
+"usual": 8,
+"values": {
+"8": 4
+}
+},
+"fog_slow_wide_lg_anim": {
+"usual": 8,
+"values": {
+"8": 237
+}
+},
+"fog_slow_wide_md_anim": {
+"usual": 8,
+"values": {
+"8": 243
+}
+},
+"fog_slow_wide_sm_anim": {
+"usual": 8,
+"values": {
+"8": 244
+}
+},
+"fol_flower_petal_single": {
+"usual": 8,
+"values": {
+"8": 22
+}
+},
+"fol_leaves_vine": {
+"usual": 8,
+"values": {
+"8": 6
+}
+},
+"fxt_debris_fire_ember_cloud_01": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"fxt_debris_gib_metal": {
+"usual": 8,
+"values": {
+"8": 2
+}
+},
+"fxt_exp_ember_omni": {
+"usual": 8,
+"values": {
+"8": 3
+}
+},
+"fxt_fx_emp_ring_wave": {
+"usual": 8,
+"values": {
+"8": 4
+}
+},
+"fxt_fx_emp_ring_wave_z120": {
+"usual": 8,
+"values": {
+"8": 3
+}
+},
+"fxt_light_flare_phosphorous": {
+"usual": 8,
+"values": {
+"8": 8
+}
+},
+"fxt_light_glow_square": {
+"usual": 8,
+"values": {
+"8": 6
+}
+},
+"fxt_smk_light": {
+"usual": 8,
+"values": {
+"8": 12
+}
+},
+"fxt_spark_1_pcloud": {
+"usual": 8,
+"values": {
+"8": 2
+}
+},
+"fxt_spark_2_pcloud": {
+"usual": 8,
+"values": {
+"8": 2
+}
+},
+"fxt_spark_single": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"gas_blur_core_thick": {
+"usual": 8,
+"values": {
+"48": 3,
+"8": 476
+}
+},
+"gas_blur_core_thick_arctic": {
+"usual": 8,
+"values": {
+"8": 3
+}
+},
+"gas_blur_core_thick_desat": {
+"usual": 8,
+"values": {
+"8": 13
+}
+},
+"gas_blur_core_thick_fulle": {
+"usual": 8,
+"values": {
+"8": 9
+}
+},
+"gas_blur_thin": {
+"usual": 8,
+"values": {
+"8": 174
+}
+},
+"gas_blur_thin_desat": {
+"usual": 8,
+"values": {
+"8": 15
+}
+},
+"gas_blur_thin_fulle": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"gas_blur_thin_gp_desat": {
+"usual": 16,
+"values": {
+"16": 1
+}
+},
+"gel_drops": {
+"usual": 8,
+"values": {
+"512": 60,
+"8": 333
+}
+},
+"gel_drops_fulle": {
+"usual": 8,
+"values": {
+"8": 38
+}
+},
+"gel_drops_pcloud": {
+"usual": 350,
+"values": {
+"350": 38,
+"8": 11
+}
+},
+"gel_splat": {
+"usual": 8,
+"values": {
+"256": 23,
+"8": 35
+}
+},
+"gel_splat_full": {
+"usual": 8,
+"values": {
+"8": 74
+}
+},
+"gel_splat_molten_01": {
+"usual": 8,
+"values": {
+"8": 11
+}
+},
+"gel_splat_molten_02": {
+"usual": 8,
+"values": {
+"8": 10
+}
+},
+"gel_splat_molten_04": {
+"usual": 8,
+"values": {
+"8": 7
+}
+},
+"gel_splat_radial": {
+"usual": 8,
+"values": {
+"256": 36,
+"8": 191
+}
+},
+"gel_splat_side": {
+"usual": 8,
+"values": {
+"8": 68
+}
+},
+"gel_splat_spread": {
+"usual": 8,
+"values": {
+"8": 141
+}
+},
+"gel_splat_spread_flat": {
+"usual": 8,
+"values": {
+"8": 8
+}
+},
+"gel_splat_string": {
+"usual": 8,
+"values": {
+"8": 44
+}
+},
+"gel_splat_thick": {
+"usual": 8,
+"values": {
+"8": 2
+}
+},
+"gel_splat_wide": {
+"usual": 256,
+"values": {
+"256": 136,
+"8": 120
+}
+},
+"gel_trail": {
+"usual": 8,
+"values": {
+"8": 2
+}
+},
+"gib_concrete_01": {
+"usual": 8,
+"values": {
+"256": 12,
+"8": 54
+}
+},
+"gib_concrete_01_lowe": {
+"usual": 8,
+"values": {
+"8": 5
+}
+},
+"gib_concrete_02": {
+"usual": 8,
+"values": {
+"256": 12,
+"8": 65
+}
+},
+"gib_concrete_02_lowe": {
+"usual": 8,
+"values": {
+"8": 11
+}
+},
+"gib_glass_01": {
+"usual": 8,
+"values": {
+"1024": 16,
+"8": 58
+}
+},
+"gib_glass_02": {
+"usual": 8,
+"values": {
+"1024": 16,
+"8": 80
+}
+},
+"gib_glass_pcloud_01": {
+"usual": 8,
+"values": {
+"8": 4
+}
+},
+"gib_glass_pcloud_02": {
+"usual": 8,
+"values": {
+"8": 3
+}
+},
+"gradient_hill_steep": {
+"usual": 8,
+"values": {
+"8": 20
+}
+},
+"gradient_hill_steep_magic_scroll": {
+"usual": 8,
+"values": {
+"8": 10
+}
+},
+"ieu_gfx8_light_core_soft": {
+"usual": 16,
+"values": {
+"16": 1
+}
+},
+"ieu_gfx8_liquid_spurt": {
+"usual": 3,
+"values": {
+"3": 1
+}
+},
+"ieu_gfx9_elec_lightning_circle_energy_gp": {
+"usual": 6,
+"values": {
+"6": 1
+}
+},
+"ieu_gfx9_elec_lightning_dark_matter_shock_gp": {
+"usual": 6,
+"values": {
+"6": 1
+}
+},
+"ieu_gfx9_elec_ring_gray_gp": {
+"usual": 16,
+"values": {
+"16": 9
+}
+},
+"ieu_gfx9_liquid_fall": {
+"usual": 16,
+"values": {
+"16": 1
+}
+},
+"ieu_gfx9_liquid_spurt": {
+"usual": 16,
+"values": {
+"16": 1
+}
+},
+"ieu_gfx_debris_clump": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"keeper_symbols_zod": {
+"usual": 8,
+"values": {
+"8": 15
+}
+},
+"laser_dust": {
+"usual": 8,
+"values": {
+"8": 7
+}
+},
+"laser_dust_end": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"lf_artifact_10": {
+"usual": 8,
+"values": {
+"8": 3
+}
+},
+"light_blink_anim": {
+"usual": 8,
+"values": {
+"8": 11
+}
+},
+"light_bokeh_soft": {
+"usual": 8,
+"values": {
+"8": 13
+}
+},
+"light_bokeh_soft_flash_rot_scroll": {
+"usual": 8,
+"values": {
+"8": 12
+}
+},
+"light_bokeh_soft_flash_scroll": {
+"usual": 8,
+"values": {
+"8": 8
+}
+},
+"light_core_hot": {
+"usual": 1024,
+"values": {
+"1024": 279,
+"8": 151
+}
+},
+"light_core_hot_t2": {
+"usual": 128,
+"values": {
+"128": 41
+}
+},
+"light_core_soft": {
+"usual": 8,
+"values": {
+"16": 1,
+"8": 61
+}
+},
+"light_incandescent_hot": {
+"usual": 8,
+"values": {
+"128": 222,
+"16": 3,
+"2048": 112,
+"8": 1512
+}
+},
+"light_laser": {
+"usual": 2048,
+"values": {
+"2048": 2,
+"8": 1
+}
+},
+"light_laser_trophy": {
+"usual": 8,
+"values": {
+"8": 41
+}
+},
+"light_orb_hot": {
+"usual": 512,
+"values": {
+"128": 74,
+"512": 360,
+"8": 297
+}
+},
+"light_orb_hot_blue": {
+"usual": 8,
+"values": {
+"8": 2
+}
+},
+"light_phosphorous": {
+"usual": 8,
+"values": {
+"1024": 412,
+"16": 3,
+"8": 1708
+}
+},
+"light_phosphorous_blue": {
+"usual": 8,
+"values": {
+"8": 4
+}
+},
+"light_phosphorous_orange": {
+"usual": 8,
+"values": {
+"8": 18
+}
+},
+"light_ray_cone": {
+"usual": 8,
+"values": {
+"2048": 28,
+"8": 328
+}
+},
+"light_ray_cone_zf": {
+"usual": 8,
+"values": {
+"8": 2
+}
+},
+"light_ray_cubic": {
+"usual": 8,
+"values": {
+"8": 18
+}
+},
+"light_ray_eclipse": {
+"usual": 8,
+"values": {
+"8": 6
+}
+},
+"light_ray_solid_wide": {
+"usual": 8,
+"values": {
+"1024": 10,
+"8": 58
+}
+},
+"light_ray_spread_streaks": {
+"usual": 8,
+"values": {
+"512": 16,
+"8": 55
+}
+},
+"light_ray_superwide": {
+"usual": 8,
+"values": {
+"8": 51
+}
+},
+"light_ray_superwide_soft": {
+"usual": 8,
+"values": {
+"8": 29
+}
+},
+"light_ray_thin": {
+"usual": 8,
+"values": {
+"8": 44
+}
+},
+"light_ray_thin_soft": {
+"usual": 8,
+"values": {
+"12000": 3,
+"2048": 1,
+"8": 26
+}
+},
+"light_ray_thin_soft_fadein": {
+"usual": 8,
+"values": {
+"8": 9
+}
+},
+"light_ray_thin_soft_fadein_hicon": {
+"usual": 8,
+"values": {
+"8": 4
+}
+},
+"light_ray_thruster": {
+"usual": 8,
+"values": {
+"128": 61,
+"8": 108
+}
+},
+"light_ray_wide": {
+"usual": 8,
+"values": {
+"8": 56
+}
+},
+"light_ray_wide_soft": {
+"usual": 8,
+"values": {
+"1024": 22,
+"8": 232
+}
+},
+"light_ray_wide_straight": {
+"usual": 8,
+"values": {
+"8": 11
+}
+},
+"light_taillight": {
+"usual": 8,
+"values": {
+"1024": 5,
+"8": 131
+}
+},
+"lightning_beam": {
+"usual": 1000,
+"values": {
+"1000": 349,
+"8": 158,
+"8192": 123
+}
+},
+"lightning_beam_trail": {
+"usual": 1024,
+"values": {
+"1024": 8,
+"8": 1
+}
+},
+"lightning_beam_trail_scroll": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"lightning_bolt_ground": {
+"usual": 8,
+"values": {
+"1024": 77,
+"16": 2,
+"32": 89,
+"8": 278
+}
+},
+"lightning_bolt_ground_blur": {
+"usual": 32,
+"values": {
+"32": 24
+}
+},
+"lightning_bolt_ground_t2": {
+"usual": 2048,
+"values": {
+"2048": 14
+}
+},
+"lightning_bolt_trail": {
+"usual": 8,
+"values": {
+"256": 13,
+"8": 49
+}
+},
+"lightning_bolt_trail_scroll": {
+"usual": 256,
+"values": {
+"256": 1
+}
+},
+"lightning_bolt_trail_scroll_distort_staff": {
+"usual": 8,
+"values": {
+"8": 2
+}
+},
+"lightning_cloud": {
+"usual": 8,
+"values": {
+"8": 216
+}
+},
+"lightning_cloud_bolt": {
+"usual": 8,
+"values": {
+"512": 61,
+"8": 79
+}
+},
+"liquid_drop": {
+"usual": 16,
+"values": {
+"16": 1
+}
+},
+"liquid_impact_gp": {
+"usual": 6,
+"values": {
+"6": 1
+}
+},
+"liquid_trail_gp": {
+"usual": 6,
+"values": {
+"6": 5
+}
+},
+"muzl_side_core_01": {
+"usual": 8,
+"values": {
+"8": 3
+}
+},
+"muzzle_smk_omni_anim_gp": {
+"usual": 6,
+"values": {
+"6": 6
+}
+},
+"muzzleflash_sparks_omni_desat": {
+"usual": 16,
+"values": {
+"16": 3
+}
+},
+"nixnumbers": {
+"usual": 8,
+"values": {
+"8": 2
+}
+},
+"nuke_01_anim": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"nuke_cloud_hi_res": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"p7_emp_blast_newworld": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"projector_screen": {
+"usual": 8,
+"values": {
+"8": 16
+}
+},
+"rain_01_pcloud_oo": {
+"usual": 8,
+"values": {
+"8": 6
+}
+},
+"rain_02_pcloud_oo": {
+"usual": 8,
+"values": {
+"8": 6
+}
+},
+"rain_03_pcloud_oo": {
+"usual": 8,
+"values": {
+"8": 6
+}
+},
+"rainbow": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"ring_hvy": {
+"usual": 8,
+"values": {
+"8": 4
+}
+},
+"sam_trail_smk": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"sam_trail_smoke": {
+"usual": 8,
+"values": {
+"8": 3
+}
+},
+"shockwave_anim": {
+"usual": 8,
+"values": {
+"16": 7,
+"256": 3,
+"8": 200
+}
+},
+"shockwave_anim_exp": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"shockwave_elec_anim": {
+"usual": 2048,
+"values": {
+"16": 5,
+"2048": 437,
+"8": 72
+}
+},
+"shockwave_fire_anim": {
+"usual": 8,
+"values": {
+"2048": 27,
+"8": 35
+}
+},
+"sky_stars": {
+"usual": 8,
+"values": {
+"8": 3
+}
+},
+"smk_billow_sm_anim": {
+"usual": 8,
+"values": {
+"8": 9
+}
+},
+"smk_billow_thick_anim": {
+"usual": 8,
+"values": {
+"8": 34
+}
+},
+"smk_billow_whisp_anim": {
+"usual": 8,
+"values": {
+"8": 75
+}
+},
+"smk_billow_whisp_anim_fulle": {
+"usual": 8,
+"values": {
+"8": 22
+}
+},
+"smk_billow_whisp_anim_wco_ruins": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"smk_cigar_whisp": {
+"usual": 32,
+"values": {
+"32": 158
+}
+},
+"smk_explosion_01_anim_full_dark": {
+"usual": 8,
+"values": {
+"1024": 3,
+"8": 5
+}
+},
+"smk_explosion_02_anim": {
+"usual": 8,
+"values": {
+"8": 4
+}
+},
+"smk_explosion_02_anim_full_dark": {
+"usual": 8,
+"values": {
+"8": 4
+}
+},
+"smk_md_thick_lobe_anim_gp": {
+"usual": 6,
+"values": {
+"6": 3
+}
+},
+"smk_puff_01_gp": {
+"usual": 10,
+"values": {
+"10": 2
+}
+},
+"smk_puff_volume_varied": {
+"usual": 8,
+"values": {
+"256": 81,
+"8": 145
+}
+},
+"smk_rolling_dense_lg_anim": {
+"usual": 8,
+"values": {
+"8": 8
+}
+},
+"smk_rolling_dense_lg_anim_full_dark": {
+"usual": 8,
+"values": {
+"8": 27
+}
+},
+"smk_streamer_tile_gp": {
+"usual": 6,
+"values": {
+"6": 2
+}
+},
+"smk_streamer_wisp_tile_gp": {
+"usual": 6,
+"values": {
+"6": 2
+}
+},
+"smk_tendril_1": {
+"usual": 8,
+"values": {
+"8": 48
+}
+},
+"smk_tendril_2": {
+"usual": 8,
+"values": {
+"8": 104
+}
+},
+"smk_tendril_burst_01": {
+"usual": 16,
+"values": {
+"16": 2
+}
+},
+"smk_tendrils_varied": {
+"usual": 16,
+"values": {
+"16": 1
+}
+},
+"smk_tracer_chaser_trail": {
+"usual": 8,
+"values": {
+"8": 16
+}
+},
+"smk_trail_billow_no_grf": {
+"usual": 8,
+"values": {
+"8": 2
+}
+},
+"smk_trail_wispy": {
+"usual": 8,
+"values": {
+"2048": 6,
+"8": 18
+}
+},
+"smk_whisp_anim": {
+"usual": 8,
+"values": {
+"8": 582
+}
+},
+"smk_whisp_anim_02": {
+"usual": 8,
+"values": {
+"8": 136
+}
+},
+"smk_wisp_string": {
+"usual": 8,
+"values": {
+"8": 565
+}
+},
+"smk_wisp_string_trail": {
+"usual": 6,
+"values": {
+"6": 2
+}
+},
+"smk_wisp_string_trail_gp": {
+"usual": 6,
+"values": {
+"6": 4
+}
+},
+"snow_flake_flurry_01": {
+"usual": 8,
+"values": {
+"8": 6
+}
+},
+"snow_flake_flurry_01_oo": {
+"usual": 8,
+"values": {
+"8": 2
+}
+},
+"snow_flake_flurry_01_pcloud": {
+"usual": 8,
+"values": {
+"8": 66
+}
+},
+"snow_flake_flurry_01_pcloud_oo": {
+"usual": 8,
+"values": {
+"8": 23
+}
+},
+"snow_flake_flurry_02": {
+"usual": 8,
+"values": {
+"8": 6
+}
+},
+"snow_flake_flurry_02_oo": {
+"usual": 8,
+"values": {
+"8": 2
+}
+},
+"snow_flake_flurry_02_pcloud": {
+"usual": 8,
+"values": {
+"8": 63
+}
+},
+"snow_flake_flurry_02_pcloud_oo": {
+"usual": 8,
+"values": {
+"8": 17
+}
+},
+"snow_flake_flurry_03": {
+"usual": 8,
+"values": {
+"8": 6
+}
+},
+"snow_flake_flurry_03_pcloud": {
+"usual": 8,
+"values": {
+"8": 55
+}
+},
+"snow_flake_flurry_03_pcloud_oo": {
+"usual": 8,
+"values": {
+"8": 19
+}
+},
+"snow_flakes": {
+"usual": 8,
+"values": {
+"8": 2
+}
+},
+"snow_hail": {
+"usual": 8,
+"values": {
+"8": 16
+}
+},
+"spark_01_pcloud": {
+"usual": 8,
+"values": {
+"8": 158
+}
+},
+"spark_01_pcloud_oo": {
+"usual": 8,
+"values": {
+"8": 3
+}
+},
+"spark_1_pcloud_blue": {
+"usual": 8,
+"values": {
+"8": 4
+}
+},
+"spark_1_pcloud_orange": {
+"usual": 8,
+"values": {
+"8": 80
+}
+},
+"spark_blink_anim": {
+"usual": 8,
+"values": {
+"12000": 511,
+"16": 7,
+"8": 1902
+}
+},
+"spark_blink_anim_blue": {
+"usual": 8,
+"values": {
+"8": 28
+}
+},
+"spark_blink_anim_orange": {
+"usual": 8,
+"values": {
+"8": 92
+}
+},
+"spark_blink_anim_pcloud": {
+"usual": 8,
+"values": {
+"8": 60
+}
+},
+"spark_grind_anim": {
+"usual": 8,
+"values": {
+"12000": 11,
+"8": 917
+}
+},
+"spark_grind_anim_blue": {
+"usual": 8,
+"values": {
+"8": 15
+}
+},
+"spark_grind_anim_orange": {
+"usual": 8,
+"values": {
+"8": 11
+}
+},
+"spark_grind_light_anim": {
+"usual": 8,
+"values": {
+"8": 39
+}
+},
+"spark_omni": {
+"usual": 8,
+"values": {
+"8": 615
+}
+},
+"spark_omni_desat": {
+"usual": 8,
+"values": {
+"8": 47
+}
+},
+"spark_rndhit": {
+"usual": 8,
+"values": {
+"8": 348
+}
+},
+"spark_rndhit_blue": {
+"usual": 8,
+"values": {
+"8": 13
+}
+},
+"spark_rndhit_core": {
+"usual": 8,
+"values": {
+"8": 464
+}
+},
+"spark_rndhit_orange": {
+"usual": 8,
+"values": {
+"8": 5
+}
+},
+"spark_single": {
+"usual": 8,
+"values": {
+"12000": 109,
+"8": 1098
+}
+},
+"spark_single_blue": {
+"usual": 8,
+"values": {
+"8": 4
+}
+},
+"spark_single_orange": {
+"usual": 8,
+"values": {
+"8": 68
+}
+},
+"spark_single_pcloud": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"spark_single_pcloud_bright": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"static_tv_anim": {
+"usual": 8,
+"values": {
+"8": 4
+}
+},
+"steam_anim": {
+"usual": 8,
+"values": {
+"8": 21
+}
+},
+"teleport_shapes": {
+"usual": 8,
+"values": {
+"8": 3
+}
+},
+"tracer_aa": {
+"usual": 8,
+"values": {
+"8": 30
+}
+},
+"tracer_aa_dim": {
+"usual": 8,
+"values": {
+"8": 2
+}
+},
+"trail_discgun": {
+"usual": 8,
+"values": {
+"8": 3
+}
+},
+"trail_laser": {
+"usual": 8,
+"values": {
+"8": 69
+}
+},
+"trail_laser_end": {
+"usual": 8,
+"values": {
+"8": 4
+}
+},
+"trail_sparkles_scroll": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"trail_sparkles_scroll_fast": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"trail_sparkles_scroll_lg": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"trail_sparkles_scroll_sm": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"ui_arrow": {
+"usual": 8,
+"values": {
+"8": 131
+}
+},
+"ui_footstep": {
+"usual": 8,
+"values": {
+"8": 7
+}
+},
+"ui_heli_reticule": {
+"usual": 8,
+"values": {
+"8": 26
+}
+},
+"ui_particulates": {
+"usual": 8,
+"values": {
+"8": 6
+}
+},
+"ui_particulates_full_max_desat": {
+"usual": 2048,
+"values": {
+"2048": 20,
+"8": 5
+}
+},
+"ui_tracker": {
+"usual": 8,
+"values": {
+"8": 22
+}
+},
+"ui_tracker_zmb": {
+"usual": 8,
+"values": {
+"8": 8
+}
+},
+"ui_trail_particulates": {
+"usual": 8,
+"values": {
+"8": 8
+}
+},
+"ui_trail_particulates_desat": {
+"usual": 8,
+"values": {
+"8": 2
+}
+},
+"ui_trail_particulates_desat_grf70": {
+"usual": 8,
+"values": {
+"8": 5
+}
+},
+"ui_zmb_bgb_revive": {
+"usual": 8,
+"values": {
+"8": 7
+}
+},
+"ui_zmb_bgb_zmoney": {
+"usual": 8,
+"values": {
+"8": 7
+}
+},
+"water_bubble": {
+"usual": 8,
+"values": {
+"8": 23
+}
+},
+"water_bubble_group": {
+"usual": 8,
+"values": {
+"8": 4
+}
+},
+"water_bubble_int1_anim": {
+"usual": 128,
+"values": {
+"128": 135,
+"8": 26
+}
+},
+"water_bubble_md_anim": {
+"usual": 16,
+"values": {
+"16": 2
+}
+},
+"water_bubble_pcloud": {
+"usual": 8,
+"values": {
+"8": 8
+}
+},
+"water_bubble_round": {
+"usual": 8,
+"values": {
+"8": 17
+}
+},
+"water_bubble_single_alt_anim": {
+"usual": 8,
+"values": {
+"8": 3
+}
+},
+"water_bubble_single_anim": {
+"usual": 8,
+"values": {
+"8": 45
+}
+},
+"water_bubbledeath_group1": {
+"usual": 8,
+"values": {
+"8": 3
+}
+},
+"water_bubbledeath_group1_anim": {
+"usual": 8,
+"values": {
+"8": 31
+}
+},
+"water_drip": {
+"usual": 8,
+"values": {
+"8": 156
+}
+},
+"water_drip_1_pcloud": {
+"usual": 8,
+"values": {
+"8": 6
+}
+},
+"water_drip_2_pcloud": {
+"usual": 8,
+"values": {
+"8": 6
+}
+},
+"water_drip_crucible": {
+"usual": 8,
+"values": {
+"8": 4
+}
+},
+"water_droplet": {
+"usual": 8,
+"values": {
+"8": 30
+}
+},
+"water_fall_beads_anim": {
+"usual": 8,
+"values": {
+"8": 17
+}
+},
+"water_fall_crumble_anim": {
+"usual": 8,
+"values": {
+"8": 7
+}
+},
+"water_fall_spill_anim": {
+"usual": 8,
+"values": {
+"8": 100
+}
+},
+"water_fall_w_anim": {
+"usual": 8,
+"values": {
+"8": 78
+}
+},
+"water_rain_1_pcloud": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"water_rain_1_pcloud_oo": {
+"usual": 8,
+"values": {
+"8": 21
+}
+},
+"water_rain_2_pcloud_oo": {
+"usual": 8,
+"values": {
+"8": 22
+}
+},
+"water_rain_3_pcloud": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"water_rain_3_pcloud_oo": {
+"usual": 8,
+"values": {
+"8": 4
+}
+},
+"water_rain_4_pcloud_oo": {
+"usual": 8,
+"values": {
+"8": 17
+}
+},
+"water_ring": {
+"usual": 8,
+"values": {
+"8": 38
+}
+},
+"water_ripple_anim": {
+"usual": 8,
+"values": {
+"8": 26
+}
+},
+"water_splash": {
+"usual": 8,
+"values": {
+"64": 7,
+"8": 479
+}
+},
+"water_splash1_gp": {
+"usual": 6,
+"values": {
+"6": 2
+}
+},
+"water_splash_cone_anim": {
+"usual": 8,
+"values": {
+"256": 5,
+"8": 9
+}
+},
+"water_splash_cone_spread_anim": {
+"usual": 256,
+"values": {
+"256": 3,
+"8": 2
+}
+},
+"water_splash_core_triangle_anim": {
+"usual": 8,
+"values": {
+"8": 2
+}
+},
+"water_splash_crucible": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"water_splash_gush_anim": {
+"usual": 256,
+"values": {
+"256": 22
+}
+},
+"water_splash_low_anim": {
+"usual": 8,
+"values": {
+"8": 80
+}
+},
+"water_splash_puddle_anim": {
+"usual": 256,
+"values": {
+"16": 4,
+"256": 25
+}
+},
+"water_splash_radial_anim": {
+"usual": 256,
+"values": {
+"16": 2,
+"256": 22,
+"8": 4
+}
+},
+"water_splash_side_bits": {
+"usual": 8,
+"values": {
+"8": 38
+}
+},
+"water_splash_side_spray": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"water_splash_spread_anim": {
+"usual": 8,
+"values": {
+"8": 25
+}
+},
+"water_splash_stringy_anim": {
+"usual": 8,
+"values": {
+"8": 11
+}
+},
+"water_splash_swirl_anim": {
+"usual": 8,
+"values": {
+"256": 22,
+"8": 71
+}
+},
+"water_splash_tall_center_anim": {
+"usual": 8,
+"values": {
+"256": 5,
+"8": 15
+}
+},
+"water_splash_trident_anim": {
+"usual": 8,
+"values": {
+"8": 6
+}
+},
+"water_splash_wall_md_anim": {
+"usual": 8,
+"values": {
+"8": 12
+}
+},
+"water_splash_wall_sm_anim": {
+"usual": 8,
+"values": {
+"8": 15
+}
+},
+"water_splash_wco_redwood": {
+"usual": 8,
+"values": {
+"8": 2
+}
+},
+"water_splash_wide_anim": {
+"usual": 8,
+"values": {
+"8": 22
+}
+},
+"web_patch": {
+"usual": 8,
+"values": {
+"8": 13
+}
+},
+"web_strands_03": {
+"usual": 8,
+"values": {
+"8": 11
+}
+},
+"wisp_tile_alpha_1_scroll": {
+"usual": 8,
+"values": {
+"8": 8
+}
+},
+"wisp_tile_alpha_2_scroll": {
+"usual": 8,
+"values": {
+"8": 8
+}
+},
+"wisp_tile_anomaly_core_out_scroll": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"wisp_tile_anomaly_out_scroll": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"wisp_tile_apothicon_fury_spawn_b_scroll": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"wisp_tile_apothicon_fury_spawn_c_scroll": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"wisp_tile_apothicon_fury_spawn_scroll": {
+"usual": 8,
+"values": {
+"8": 2
+}
+},
+"wisp_tile_chaosround_scroll": {
+"usual": 8,
+"values": {
+"8": 2
+}
+},
+"wisp_tile_corrupteng_out_scroll": {
+"usual": 8,
+"values": {
+"8": 1
+}
+},
+"wisp_tile_md_scroll": {
+"usual": 8,
+"values": {
+"8": 3
+}
+}
+},
+"source": "Treyarch effects in 9863 stock .efx files of share/raw/fx (material names gfx_<picture>_em_i<scaleRGB>; no _i = 8)"
+}

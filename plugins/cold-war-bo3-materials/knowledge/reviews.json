@@ -1,0 +1,37 @@
+{
+ "schema": "cw-bo3-reviews-v1",
+ "about": "What was seen with the models in Radiant, what caused it and which rule came of it. Written by hand after each review; the rules themselves are in cwbo3/convert.py.",
+ "maps": {
+  "wz_zoo": {
+   "date": "2026-11-25",
+   "where": "gallery prefabs in a working map, Radiant",
+   "verdict": "overall looking good after three review rounds; the gloss-layer rule (last row) was made afterwards and has not been looked at in Radiant yet",
+   "findings": [
+    {"seen": "a vending machine screen tiled 8 x 8", "models": ["p9_rm_stm_vending_coffee"],
+     "cause": "the scrolling emissive types take their UV scale from detailScaleX/Y, whose BO3 default is 8", "rule": "identity values are written when Cold War has no such constant (IDENTITY)"},
+    {"seen": "foliage cut-outs wrong on tinted leaves, branches not cut out",
+     "models": ["p8_wz_foliage_poppy_01_cw", "p9_foliage_fern_sword_wild_01_med_02_cw", "p8_wz_foliage_desert_paintbrush_med", "p9_foliage_tree_alder_grey_lrg_01", "p9_foliage_tree_oak_white_field_lrg_02", "p9_foliage_tree_birch_paper_lrg_02", "p9_foliage_plant_starwort_cheap_cluster_01", "p9_foliage_tree_birch_paper_med_01", "p9_ger_kgb_foliage_tree_birch_paper_med_01_vista", "p9_foliage_tree_oak_white_med_01", "p8_wz_foliage_desert_paintbrush_sml"],
+     "cause": "the tint bake replaced the step that puts the cut-out into the colour alpha; a separate alphaMap on a plain alpha-test type was dropped",
+     "rule": "the tint is applied to the colour and the alpha still comes from the alpha picture; alpha_cutout bakes alphaMap.r into the colour alpha"},
+    {"seen": "paintings and a bottle looked untextured, glowing with a camo type",
+     "models": ["p9_rus_painting_modern_frame_3x2_08", "p9_rus_painting_modern_frame_3x2_09", "p9_rus_painting_modern_frame_3x2_11", "p9_rus_painting_modern_frame_2x3_04", "p9_rus_painting_modern_frame_2x3_06", "p9_ams_liquor_bottle_07"],
+     "cause": "Cold War's emissive surface class is a draw group; these materials have no emissive data", "rule": "without an emissive map or constant the class is read as opaque, or backlit when it has the backlit inputs (family_for)"},
+    {"seen": "olive normal-map patches where a colour should be", "models": ["xmodel_661429ae0768c36", "xmodel_d3a5cabcc3854fc", "xmodel_89ebc1ba29ba59"],
+     "cause": "puddle decals bind the ripple normal in their colour and tint-mask slots", "rule": "planned as BO3's puddle kind, lit_decal_normal_gloss_reveal"},
+    {"seen": "layer blends too strong", "models": [],
+     "cause": "mixLevelsControls (levels on the mix mask) was ignored", "rule": "baked into the mask: m' = c + saturate(saturate(m - a) / max(b - a, 1e-4)) * (d - c)"},
+    {"seen": "blend layers drawn as solid quads", "models": [],
+     "cause": "an opaque material with a reveal map was planned as plain lit", "rule": "family opaque_reveal; custom type cw_lit_detail_alphatest_reveal(_plus) when it also has a detail map"},
+    {"seen": "rubble glowing", "models": [],
+     "cause": "a type with exactly the material's slots won although it is an unlit emissive one", "rule": "for solid classes an emissive, transparent or glass type is refused and the nearest lit type is used"},
+    {"seen": "one layer of a blend too glossy", "models": ["p9_slu_pallet_wood_01_brown_fx", "p9_rus_file_cabinet_wood_01_closed_lt"],
+     "cause": "the second and third layer's roughness map was baked with the first layer's range; a built-in gloss picture was treated as mirror-smooth",
+     "rule": "gloss_layers: each layer uses its own roughness range; a built-in picture sets that layer's gloss range to the one value it means",
+     "seen_in_radiant_after_the_fix": false}
+   ],
+   "not_explained": ["p8_street_lamp_post_01 (something looked off, no cause found)"],
+   "could_not_be_reproduced": ["p9_rus_signage_street_sqr_bus_lane_01: no mesh on this PC", "one model whose material is in no zone read", "fxt9_sr_survival_cloud: picture format DXGI 61 is not decoded",
+                               "23 models have one texture missing", "mtl_p8_zm_zod_deck_vent_set_decal_line: the offline reader sees one of its four textures"]
+  }
+ }
+}

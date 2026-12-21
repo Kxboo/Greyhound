@@ -1,0 +1,11 @@
+{
+ "about": "How each Cold War micro-material techset mixes its own picture (baseColor) with the tiling picture (colorMap). Read from the techset's compiled pixel shader in zone techset_<zone>.ff (offline: cw_offline_probe techset_patched + dxc -dumpbin). b = baseColor, m = colorMap, both linear. multiply: b x lerp(1, m, blendStrength). soft_light: lerp(b, S, w) with S = (1 - 2b) m^2 + 2 b m when squared = micro, (1 - 2m) b^2 + 2 m b when squared = base; w = blendStrength (weight constant) or (1 - |n.xy|) x blendStrength (weight flatness, n = base normal + detail normal, z = 1 - 0.6 |xy|^2, normalised). A techset not listed keeps multiply and is flagged.",
+ "techsets": {
+  "6dc84c77c6ac7484": {"blend": "multiply", "weight": "constant", "decoded": "2026-11-26, Nuketown capture (techset_map cw/disasm)"},
+  "89bf6ec164c44c6": {"blend": "soft_light", "squared": "micro", "weight": "flatness", "decoded": "2026-12-12, techset_mp_satellite 89bf_ps0 (p9_ang_rock_cliff_west_07)"},
+  "d1330417660242e": {"blend": "soft_light", "squared": "base", "weight": "flatness", "decoded": "2026-12-12, techset_mp_satellite d133_ps0 (rock_cliff lrg/med _grime)"},
+  "ac3049080eefa9c": {"blend": "soft_light", "squared": "base", "weight": "flatness", "decoded": "2026-12-12, techset_mp_satellite ac30_ps0"},
+  "f269d9ba2265575": {"blend": "soft_light", "squared": "base", "weight": "constant", "decoded": "2026-12-12, techset_mp_satellite f269_ps0 (rock_cliff _blend decals; colorMap.a x vertex colour is the decal opacity, not colour)"}
+ },
+ "research": "author's notes: research/rock_cliff_west_07_20261212"
+}

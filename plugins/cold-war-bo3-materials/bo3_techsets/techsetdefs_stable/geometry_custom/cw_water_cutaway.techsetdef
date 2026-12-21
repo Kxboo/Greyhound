@@ -1,0 +1,50 @@
+// cw_water_cutaway: Cold War's water cutaway (mc/water_cutaway: the inside of a boat's hull). It writes depth and no colour, so the sea, drawn after
+// it, is hidden inside the hull and nothing of the surface itself is seen. A copy of BO3's own Code/depth_only (state "nocolor + depth") that a
+// GDT material may use: depth_only is an engine-only type, and BO3's stock material named water_cutaway uses Treyarch's internal "custom" type,
+// which the mod tools do not have (Radiant: "Failed to register techset 'custom' for material 'water_cutaway'", mp_miami 2026-12-02).
+// Both shaders are the linker's own stock sources.
+#include "state"
+#include "renderFlags"
+
+Globals()
+{
+	category = "Geometry Custom"
+	// as BO3's own water_shore: opaque, casts no shadow, drawn in the depth prepass (a string "emissive opaque" makes the class require the
+	// shadow-map techniques: Radiant "Render class requires build shadowmap depth technique", mp_miami 2026-12-02)
+	renderFlags = RenderFlags()
+	{
+		isOpaque = true
+		castsShadows = false
+		requiresPrepass = true
+		isOccluder = false
+		needOpaqueResolve = false
+		needOpaqueDepthResolve = false
+	}
+	availablePrefixes = "mc/ mcs/ wc/"
+}
+
+Texture( "colorMap" )
+{
+	ref = true
+	image = Image( "$white" )
+}
+
+Sampler( "colorSampler" )
+{
+}
+
+Technique( "depth prepass" )
+{
+	state = "depthPrepass"
+	source = "techsetdef_prepass.hlsl"
+	vs = VertexShader() { }
+	ps = PixelShader() { }
+}
+
+Technique( "unlit", "lit" )
+{
+	state = "nocolor + depth"
+	source = "techsetdef_unlit_simple.hlsl"
+	vs = VertexShader() { }
+	ps = PixelShader() { }
+}

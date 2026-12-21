@@ -1,0 +1,155 @@
+// cw_skirt_@TERRAIN@: Cold War's model skirt blend - the base of a model fades into the terrain it stands on (decoded 2026-12-08 from
+// Cold War's own shaders, research\skirt_shaders_20261208). Made by cwbo3/skirts.py for the map whose terrain material is cw_terrain_@TERRAIN@:
+// the model's own surface (colour x tint, normal + detail normal, gloss, occlusion) and the terrain's 17 textures, at the same fields as that
+// terrain material (colorMap00 .. colorMap15) plus its distortion picture in causticMap; the breakup mask in alphaRevealMap.
+#include "lit_base_mid"
+#include "detail_normal_base"
+Globals()
+{
+    category = "Geometry Custom"
+    renderFlags = "lit deferred opaque"
+    availablePrefixes = "mc/ mcs/ wc/"
+    displayName = "CW Skirt @TERRAIN@"
+}
+Sampler( "cwAtlasSampler" )
+{
+    tile = "no tile"
+    filter = "mip more expensive (2x trilinear)"
+}
+Sampler( "cwWrapSampler" )
+{
+    tile = "tile both"
+    filter = "linear (mip linear)"
+}
+// the breakup mask (Cold War's skirtBreakUpMask); declared here, not by reveal_base, so no constant goes unread
+Sampler( "revealSampler" )
+{
+    tile = "tile both"
+    filter = "linear (mip linear)"
+}
+Texture( "revealMap" )
+{
+    image = Image( <alphaRevealMap, $white_reveal> )
+    semantic = "revealMap"
+}
+Texture( "cwColour0" )
+{
+    image = Image( <colorMap00> )
+    semantic = "diffuseMap"
+}
+Texture( "cwColour1" )
+{
+    image = Image( <colorMap01> )
+    semantic = "diffuseMap"
+}
+Texture( "cwNormal0" )
+{
+    image = Image( <colorMap02> )
+    semantic = "2d"
+}
+Texture( "cwNormal1" )
+{
+    image = Image( <colorMap03> )
+    semantic = "2d"
+}
+Texture( "cwScalar0" )
+{
+    image = Image( <colorMap04> )
+    semantic = "One Channel"
+}
+Texture( "cwScalar1" )
+{
+    image = Image( <colorMap05> )
+    semantic = "One Channel"
+}
+Texture( "cwScalar2" )
+{
+    image = Image( <colorMap06> )
+    semantic = "One Channel"
+}
+Texture( "cwScalar3" )
+{
+    image = Image( <colorMap07> )
+    semantic = "One Channel"
+}
+Texture( "cwScalar4" )
+{
+    image = Image( <colorMap08> )
+    semantic = "One Channel"
+}
+Texture( "cwControl0" )
+{
+    image = Image( <colorMap09> )
+    semantic = "2d"
+}
+Texture( "cwControl1" )
+{
+    image = Image( <colorMap10> )
+    semantic = "2d"
+}
+Texture( "cwControl2" )
+{
+    image = Image( <colorMap11> )
+    semantic = "2d"
+}
+Texture( "cwControl3" )
+{
+    image = Image( <colorMap12> )
+    semantic = "2d"
+}
+Texture( "cwControl4" )
+{
+    image = Image( <colorMap13> )
+    semantic = "2d"
+}
+Texture( "cwControl5" )
+{
+    image = Image( <colorMap14> )
+    semantic = "2d"
+}
+Texture( "cwControl6" )
+{
+    image = Image( <colorMap15> )
+    semantic = "2d"
+}
+Texture( "cwDistortion" )
+{
+    image = Image( <causticMap> )
+    semantic = "2d"
+}
+float2( "cwTerrainOrigin" ) { x = <cg00_x> y = <cg00_y> tweak = Tweak() { category = "CW Skirt" title = "Terrain prefab origin in this map (BO3 = CW + origin)" sortindex = "0" } }
+float2( "skirtBlendRange" ) { x = <cg01_x> y = <cg01_y> tweak = Tweak() { category = "CW Skirt" title = "Blend range (start above ground, length)" sortindex = "1" } }
+float2( "skirtBlendShape" ) { x = <cg02_x> y = <cg02_y> tweak = Tweak() { category = "CW Skirt" title = "Blend edge, ramp" sortindex = "2" } }
+float2( "skirtTile" ) { x = <cg03_x> y = <cg03_y> tweak = Tweak() { category = "CW Skirt" title = "Breakup mask tiling" sortindex = "3" } }
+float4( "skirtMorph" ) { x = <cg04_x> y = <cg04_y> z = <cg04_z> w = <cg04_w> tweak = Tweak() { category = "CW Skirt" title = "Bend: range (start, length), offset, up" sortindex = "4" } }
+Technique( "build shadowmap depth" ) : "build shadowmap depth base" {}
+#if TETRAHEDRON_OMNI_SHADOWS=="1"
+Technique( "build shadowmap depth planes" ) : "build shadowmap depth planes base" {}
+#endif
+Technique( "build shadowmap depth layered" ) : "build shadowmap depth layered base" {}
+Technique( "unlit" )
+{
+    state = "replace + depth"
+    defines = "USE_COLOR_TINT"
+    source = "techsetdef_unlit_simple.hlsl"
+    vs = "vs_generic"
+    ps = "ps_generic"
+}
+Technique( "gbuffer" )
+{
+    state = "gbuffer opaque"
+    source = "cw_skirt_@TERRAIN@.hlsl"
+    vs = "vs_generic"
+    ps = "ps_generic"
+}
+Technique( "gbuffer motion vector" ) : "gbuffer"
+{
+    defines += "GENERATE_MOTION_VECTOR"
+}
+Technique( "debug color texel" )
+{
+    state = "replace + depth"
+    source = "ToolsGfx/debug_texeldensity.hlsl"
+    vs = "vs_generic"
+    ps = PixelShader() : "ps_generic" { defines = "DEBUG_COLOR_TEXELS" }
+}

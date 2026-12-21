@@ -1,0 +1,402 @@
+{
+ "mtl_p9_vnm_rice_paddy_berm_grass_01": {
+  "name": "mtl_p9_vnm_rice_paddy_berm_grass_01",
+  "techset": "76e84db7c93f21b",
+  "images": {
+   "alphaMap": "i_p9_vnm_rice_paddy_berm_grass_01_a",
+   "thicknessMap": "i_p9_vnm_rice_paddy_berm_grass_01_t",
+   "thermalHeatmap": "$gray_32_one_channel",
+   "normalMap": "i_p9_vnm_rice_paddy_berm_grass_01_n",
+   "colorMap": "i_p9_vnm_rice_paddy_berm_grass_01_c"
+  },
+  "settings": {
+   "baseNormalHeight": {
+    "value": [
+     1.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "alphaScalar": {
+    "value": [
+     1.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "perceptualRoughnessRange": {
+    "value": [
+     0.210122,
+     0.903602
+    ],
+    "origin": "greyhound_txt"
+   },
+   "forceIsolateHack": {
+    "value": [
+     1.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "const_13bebb91": {
+    "value": [
+     0.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "backlightScatterColor": {
+    "value": [
+     0.174798,
+     0.361307,
+     0.06328
+    ],
+    "origin": "greyhound_txt"
+   },
+   "vertexColorScale": {
+    "value": [
+     2.0,
+     2.0,
+     1.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "colorTint": {
+    "value": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "origin": "techset"
+   }
+  },
+  "source": "greyhound",
+  "reader_flags": [],
+  "roughness_constant": null,
+  "surface_class": "alphatest",
+  "database": {
+   "name": null,
+   "from_techset": {
+    "materials": 2,
+    "surface_class": "alphatest",
+    "tint": [
+     "colorTint"
+    ]
+   }
+  },
+  "family": "opaque_alphatest",
+  "tint_mode": "multiply",
+  "tint_strength_source": "colorMap.w"
+ },
+ "mtl_p9_foliage_grass_wheat_01_leaves_alpha": {
+  "name": "mtl_p9_foliage_grass_wheat_01_leaves_alpha",
+  "techset": "47d7628cb65724a",
+  "images": {
+   "aoMap": "$white_ao",
+   "alphaMap": "i_mtl_p9_foliage_grass_wheat_01_leaves_a",
+   "thicknessMap": "i_mtl_p9_foliage_grass_wheat_01_leaves_t",
+   "thermalHeatmap": "$gray_32_one_channel",
+   "normalMap": "i_mtl_p9_foliage_grass_wheat_01_leaves_n",
+   "colorMap": "i_mtl_p9_foliage_grass_wheat_01_leaves_c",
+   "glossMap": "i_mtl_p9_foliage_grass_wheat_01_leaves_g"
+  },
+  "settings": {
+   "baseNormalHeight": {
+    "value": [
+     1.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "perceptualRoughnessRange": {
+    "value": [
+     0.148633,
+     0.903602
+    ],
+    "origin": "greyhound_txt"
+   },
+   "alphaScalar": {
+    "value": [
+     1.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "vertexColorScale": {
+    "value": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "grassMaxTrample": {
+    "value": [
+     1.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "forceIsolateHack": {
+    "value": [
+     1.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "const_13bebb91": {
+    "value": [
+     0.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "const_9219c2e1": {
+    "value": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "const_0304ed87": {
+    "value": [
+     0.00075,
+     0.00075
+    ],
+    "origin": "greyhound_txt"
+   },
+   "grassTerrainTintHeightOffsetAndRange": {
+    "value": [
+     8.0,
+     0.0416667
+    ],
+    "origin": "greyhound_txt"
+   },
+   "backlightScatterColor": {
+    "value": [
+     0.982251,
+     0.862711,
+     0.660635
+    ],
+    "origin": "greyhound_txt"
+   },
+   "const_a383466e": {
+    "value": [
+     0.514918,
+     0.41035,
+     0.213724
+    ],
+    "origin": "greyhound_txt"
+   },
+   "colorTint": {
+    "value": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "origin": "techset"
+   }
+  },
+  "source": "greyhound",
+  "reader_flags": [],
+  "roughness_constant": null,
+  "surface_class": "alphatest",
+  "database": {
+   "name": null,
+   "from_techset": {
+    "materials": 1,
+    "surface_class": "alphatest",
+    "tint": [
+     "colorTint"
+    ]
+   }
+  },
+  "family": "opaque_alphatest",
+  "tint_mode": "multiply",
+  "tint_strength_source": "colorMap.w"
+ },
+ "mtl_p9_usa_trash_debris_plastic_02": {
+  "name": "mtl_p9_usa_trash_debris_plastic_02",
+  "techset": "dbc7f1018bec624",
+  "images": {
+   "baseColorMap": "i_trash_bag_alpha_c",
+   "mixMap": "$black_reveal",
+   "aoMap": "$white_ao",
+   "alphaMap": "$white_reveal",
+   "thermalHeatmap": "$gray_32_one_channel",
+   "specularMapDetail2": "$specular",
+   "unk_semantic_0x5031EE8E": "i_t9_micro_metal_bare_dirty_01_g",
+   "detailMap1": "$identitynormalmap",
+   "detailMap2": "$identitynormalmap",
+   "normalMap": "i_trash_bag_alpha_n",
+   "colorMapDetail2": "$white_diffuse",
+   "colorMap": "$white_diffuse",
+   "glossMap": "$white_gloss",
+   "specColorMap": "i_metal_bare_03_s"
+  },
+  "settings": {
+   "cardTintOnlyTranslucent": {
+    "value": [
+     0.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "baseNormalHeight": {
+    "value": [
+     1.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "specColorTint": {
+    "value": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "perceptualRoughnessRange": {
+    "value": [
+     0.0624998,
+     0.903602
+    ],
+    "origin": "greyhound_txt"
+   },
+   "useColorSpec": {
+    "value": [
+     1.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "detailScaleHeight1": {
+    "value": [
+     1.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "detailScaleHeight2": {
+    "value": [
+     1.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "detailScale1": {
+    "value": [
+     8.0,
+     8.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "detailScale2": {
+    "value": [
+     8.0,
+     8.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "mixScale": {
+    "value": [
+     1.0,
+     1.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "normalHeightMask2": {
+    "value": [
+     0.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "rotateUVs1": {
+    "value": [
+     0.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "useUVOffsets1": {
+    "value": [
+     0.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "useUVOffsets2": {
+    "value": [
+     0.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "rotateUVs2": {
+    "value": [
+     0.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "colorTint1": {
+    "value": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "normalHeightMask1": {
+    "value": [
+     0.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "specColorTint1": {
+    "value": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "perceptualRoughnessRange2": {
+    "value": [
+     0.105109,
+     0.903602
+    ],
+    "origin": "greyhound_txt"
+   },
+   "alphaScalar2": {
+    "value": [
+     1.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "baseAlphaScalar": {
+    "value": [
+     1.0
+    ],
+    "origin": "greyhound_txt"
+   },
+   "alphaScalar": {
+    "value": [
+     0.95
+    ],
+    "origin": "greyhound_txt"
+   },
+   "colorTint": {
+    "value": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "origin": "techset"
+   }
+  },
+  "source": "greyhound",
+  "reader_flags": [],
+  "roughness_constant": null,
+  "surface_class": "blend",
+  "database": {
+   "name": null,
+   "from_techset": {
+    "materials": 4,
+    "surface_class": "blend",
+    "tint": [
+     "colorTint"
+    ]
+   }
+  },
+  "family": "mix_detail_blend?",
+  "tint_mode": "multiply",
+  "tint_strength_source": "colorMap.w",
+  "alpha_test": null
+ }
+}

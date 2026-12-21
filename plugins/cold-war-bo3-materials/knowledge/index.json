@@ -1,0 +1,7501 @@
+{
+ "made": "2026-11-25",
+ "maps": {
+  "mp_sm_berlin_tunnel": {
+   "bo3_types": {
+    "emissive_add": 4,
+    "glass": 26,
+    "glass_nocolor": 3,
+    "lit": 72,
+    "lit_advanced": 95,
+    "lit_advanced_fullspec": 17,
+    "lit_alphatest": 12,
+    "lit_alphatest_advanced": 12,
+    "lit_alphatest_advanced_fullspec": 2,
+    "lit_alphatest_plus": 18,
+    "lit_backlit": 2,
+    "lit_backlit_plus": 1,
+    "lit_decal": 113,
+    "lit_decal_advanced": 17,
+    "lit_decal_diffuse": 49,
+    "lit_decal_diffuse_reveal": 18,
+    "lit_decal_diffuse_spec_gloss": 6,
+    "lit_decal_diffuse_spec_gloss_advanced": 1,
+    "lit_decal_diffuse_spec_gloss_reveal": 6,
+    "lit_decal_micro_tile_mix_advanced": 1,
+    "lit_decal_micro_tile_mix_plus": 3,
+    "lit_decal_micro_tile_mix_reveal_plus": 3,
+    "lit_decal_normal": 53,
+    "lit_decal_normal_ao": 15,
+    "lit_decal_normal_gloss_reveal": 6,
+    "lit_decal_plus": 31,
+    "lit_decal_reveal": 36,
+    "lit_decal_reveal_advanced": 9,
+    "lit_decal_reveal_plus": 13,
+    "lit_detail": 4,
+    "lit_detail_advanced": 2,
+    "lit_detail_advanced_fullspec": 1,
+    "lit_detail_alphatest": 1,
+    "lit_detail_alphatest_plus": 1,
+    "lit_detail_decal": 2,
+    "lit_detail_decal_plus": 2,
+    "lit_detail_decal_reveal": 2,
+    "lit_detail_decal_reveal_plus": 3,
+    "lit_detail_plus": 24,
+    "lit_emissive": 3,
+    "lit_emissive_scroll": 1,
+    "lit_emissive_scroll_advanced_fullspec": 1,
+    "lit_emissive_scroll_advanced_fullspec_camo": 2,
+    "lit_micro_tile_blend": 19,
+    "lit_micro_tile_blend_advanced": 64,
+    "lit_micro_tile_blend_plus": 106,
+    "lit_micro_tile_mix_alphatest": 1,
+    "lit_micro_tile_mix_globaltint_plus": 2,
+    "lit_micro_tile_mix_reveal_advanced": 1,
+    "lit_micro_tile_triple_mix_advanced": 1,
+    "lit_micro_tiled_advanced": 9,
+    "lit_plus": 129,
+    "lit_transparent": 7,
+    "lit_transparent_advanced": 1,
+    "lit_transparent_advanced_fullspec": 1,
+    "lit_transparent_reveal": 2
+   },
+   "images": 2252,
+   "images_failed": [],
+   "images_taken_from_other_sets_of_the_install": 0,
+   "live_materials": 0,
+   "lod_files": 3387,
+   "made": "2026-11-25",
+   "materials": 1036,
+   "models": 511,
+   "models_with_a_missing_texture": [
+    "cp_disco_record_milk_crate",
+    "p7_debris_trash_corner_clump_02",
+    "p8_mphd_light_floodlight_sml",
+    "p8_nt4_old_wall_caged_light_on",
+    "p8_spray_paint_can_camo_clean_nolabel",
+    "p9_fxanim_gp_camera_security_02_mod",
+    "p9_sm_ber_railway_support_01_square_base",
+    "p9_sm_ber_railway_support_01_supp_half",
+    "p9_sm_ber_train_bench_01",
+    "p9_sr_handheld_drill_01",
+    "p9_stk_door_station_lt_01",
+    "p9_stk_door_station_rt_01",
+    "p9_stk_frame_poster",
+    "p9_stk_frame_poster_01_vert_01",
+    "p9_stk_frame_poster_01_vert_02",
+    "p9_stk_frame_poster_train_med",
+    "p9_stk_frame_poster_train_med_01",
+    "p9_stk_frame_poster_train_med_02",
+    "p9_stk_frame_poster_train_med_03",
+    "p9_stk_frame_poster_train_med_04",
+    "p9_stk_frame_poster_train_med_05",
+    "p9_stk_frame_poster_train_sml",
+    "p9_stk_frame_poster_train_sml_01",
+    "p9_stk_frame_poster_train_sml_02",
+    "p9_stk_gas_pipes_02_painted",
+    "p9_stk_gate_metal_04_frame_double_full",
+    "p9_stk_ladder_ring_foundry",
+    "p9_stk_railway_column_dmg_01",
+    "p9_stk_telephone",
+    "p9_stk_train_exterior_conductor_endcap_01",
+    "p9_stk_train_exterior_conductor_shell_01",
+    "p9_stk_train_exterior_passenger_car_01",
+    "p9_stk_train_exterior_passenger_endcap_01",
+    "p9_stk_trashcan_station_01_full",
+    "p9_stk_window_basement",
+    "p9_usa_address_number_4_glossy",
+    "p9_usa_address_number_5_glossy",
+    "p9_usa_fuse_box_electric_01",
+    "p9_usa_fuse_box_electric_02",
+    "p9_usa_fuse_box_electric_03",
+    "splm/stk_train_pole_88",
+    "stk_train_divider_01",
+    "stk_train_divider_02",
+    "stk_train_pole_60",
+    "stk_train_pole_bracket_02",
+    "stk_train_pole_divider_clamp_01",
+    "stk_train_pole_divider_x_junction_01",
+    "uk_siding_metal_corrugated_01_40_corner"
+   ],
+   "not_usable": {
+    "no mesh on this PC": 2
+   },
+   "plugin": "0.3.0",
+   "source": "offline export of the map",
+   "status": {
+    "approx": 193,
+    "exact": 843
+   }
+  },
+  "wz_zoo": {
+   "bo3_types": {
+    "cw_lit_detail_alphatest_reveal_plus": 5,
+    "emissive_add": 3,
+    "glass": 43,
+    "glass_nocolor": 21,
+    "lit": 225,
+    "lit_advanced": 214,
+    "lit_advanced_fullspec": 24,
+    "lit_alphatest": 56,
+    "lit_alphatest_advanced": 33,
+    "lit_alphatest_advanced_fullspec": 1,
+    "lit_alphatest_plus": 32,
+    "lit_alphatest_reveal": 2,
+    "lit_backlit": 12,
+    "lit_backlit_advanced": 2,
+    "lit_backlit_plus": 9,
+    "lit_decal": 605,
+    "lit_decal_advanced": 81,
+    "lit_decal_ao": 1,
+    "lit_decal_diffuse": 221,
+    "lit_decal_diffuse_reveal": 46,
+    "lit_decal_diffuse_spec_gloss": 18,
+    "lit_decal_diffuse_spec_gloss_advanced": 8,
+    "lit_decal_diffuse_spec_gloss_reveal": 49,
+    "lit_decal_micro_tile_mix_advanced": 2,
+    "lit_decal_micro_tile_mix_reveal": 1,
+    "lit_decal_micro_tile_mix_reveal_plus": 5,
+    "lit_decal_normal": 191,
+    "lit_decal_normal_ao": 52,
+    "lit_decal_normal_gloss_reveal": 25,
+    "lit_decal_plus": 172,
+    "lit_decal_reveal": 187,
+    "lit_decal_reveal_advanced": 14,
+    "lit_decal_reveal_plus": 29,
+    "lit_detail": 98,
+    "lit_detail_advanced": 36,
+    "lit_detail_advanced_fullspec": 6,
+    "lit_detail_alphatest": 19,
+    "lit_detail_alphatest_advanced": 8,
+    "lit_detail_alphatest_plus": 13,
+    "lit_detail_backlit": 1,
+    "lit_detail_backlit_plus": 2,
+    "lit_detail_decal": 23,
+    "lit_detail_decal_plus": 18,
+    "lit_detail_decal_reveal": 34,
+    "lit_detail_decal_reveal_plus": 4,
+    "lit_detail_plus": 193,
+    "lit_emissive": 8,
+    "lit_emissive_plus": 4,
+    "lit_emissive_script_advanced_fullspec": 1,
+    "lit_emissive_scroll": 3,
+    "lit_emissive_scroll_advanced_fullspec_camo": 6,
+    "lit_emissive_scroll_plus": 1,
+    "lit_micro_tile_blend": 197,
+    "lit_micro_tile_blend_advanced": 218,
+    "lit_micro_tile_blend_plus": 631,
+    "lit_micro_tile_mix_alphatest": 5,
+    "lit_micro_tile_mix_globaltint_plus": 11,
+    "lit_micro_tile_mix_reveal_advanced": 2,
+    "lit_micro_tile_triple_mix": 1,
+    "lit_micro_tile_triple_mix_advanced": 42,
+    "lit_micro_tiled_advanced": 34,
+    "lit_plus": 476,
+    "lit_transparent": 14,
+    "lit_transparent_advanced_fullspec": 1,
+    "lit_transparent_reveal": 2,
+    "lit_transparent_reveal_script_advanced": 1,
+    "vegetation": 140,
+    "vegetation_plus": 30
+   },
+   "images": 8519,
+   "images_failed": [
+    "fxt9_sr_survival_cloud: OSError: fxt9_sr_survival_cloud: decode failed: Unimplemented DXGI format 61"
+   ],
+   "images_taken_from_other_sets_of_the_install": 1040,
+   "live_materials": 1110,
+   "lod_files": 10097,
+   "made": "2026-11-25",
+   "materials": 4672,
+   "models": 1987,
+   "models_with_a_missing_texture": [
+    "$default_xmodel",
+    "p8_jpn_roadbarricade_support",
+    "p9_light_hanging_metal_begin_light_on",
+    "p9_nam_fr_col_wood_panel_window_louvre_right",
+    "p9_rm_mou_handrail_stair_64",
+    "p9_rm_mou_handrail_stair_end_8",
+    "p9_rm_mou_handrail_stair_end_8_04",
+    "p9_rm_mou_handrail_stair_end_l",
+    "p9_rm_mou_handrail_stair_end_t",
+    "p9_rm_mou_handrail_stair_end_t_02",
+    "p9_rm_zoo_aquarium_fish_tank",
+    "p9_rm_zoo_lamp_floor_surgical",
+    "p9_rus_radio_01",
+    "p9_stk_food_container_jar_03",
+    "p9_usa_dining_patio_table_med_01",
+    "splm/p9_rm_mou_handrail_stair_64",
+    "splm/p9_rm_mou_handrail_stair_end_8",
+    "veh_t9_civ_us_forklift",
+    "xmodel_236f0d388039b01",
+    "xmodel_489633495104e14",
+    "xmodel_666caa356e1d5fb",
+    "xmodel_740ec5194f86d1b",
+    "xmodel_a8e5cce94304c6a"
+   ],
+   "not_usable": {
+    "a material is in no zone read": 1,
+    "no mesh on this PC": 1
+   },
+   "plugin": "0.3.0",
+   "source": "offline export of the map",
+   "status": {
+    "approx": 1044,
+    "exact": 3628
+   }
+  }
+ },
+ "reviewed_in_radiant": {
+  "wz_zoo": "2026-11-25"
+ },
+ "schema": "cw-bo3-knowledge-index-v1",
+ "techsets": {
+  "1170686ecd85ec3": {
+   "bo3_types": {
+    "lit_emissive": 1
+   },
+   "cls": {
+    "emissive": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "12303c4ad03dcb9": {
+   "bo3_types": {
+    "lit_decal_diffuse_spec_gloss": 30
+   },
+   "cls": {
+    "decal": 24
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 30,
+   "status": {
+    "exact": 30
+   }
+  },
+  "12333a7eec92a58": {
+   "bo3_types": {
+    "lit_decal_plus": 182
+   },
+   "cls": {
+    "decal": 173
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 182,
+   "status": {
+    "exact": 182
+   }
+  },
+  "12347b6ad5aca36": {
+   "bo3_types": {
+    "lit": 9
+   },
+   "cls": {
+    "opaque": 9
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 9,
+   "status": {
+    "approx": 9
+   }
+  },
+  "12c4eeeaba45ce6": {
+   "bo3_types": {
+    "lit_micro_tile_blend": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "12cd23ace836e9f": {
+   "bo3_types": {
+    "lit_detail_decal_reveal": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "138539e9c791e32": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 5
+   },
+   "cls": {
+    "opaque": 4
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 5,
+   "status": {
+    "approx": 5
+   }
+  },
+  "1409a34008ade5f": {
+   "bo3_types": {
+    "lit_transparent_advanced": 1
+   },
+   "cls": {
+    "blend": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "exact": 1
+   }
+  },
+  "14da38132840a18": {
+   "bo3_types": {
+    "lit_emissive_scroll_advanced_fullspec": 1
+   },
+   "cls": {
+    "emissive": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "1547d15369e2477": {
+   "bo3_types": {
+    "lit_detail_decal": 28
+   },
+   "cls": {
+    "decal": 25
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 28,
+   "status": {
+    "exact": 28
+   }
+  },
+  "15b24b1ac03ef07": {
+   "bo3_types": {
+    "lit_decal_reveal_plus": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "15be2fa2e212799": {
+   "bo3_types": {
+    "lit_decal_plus": 8
+   },
+   "cls": {
+    "decal": 7
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 8,
+   "status": {
+    "approx": 8
+   }
+  },
+  "161e7b82b555427": {
+   "bo3_types": {
+    "lit_plus": 3
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "16bd670a4608aec": {
+   "bo3_types": {
+    "lit_micro_tile_blend": 8
+   },
+   "cls": {
+    "opaque": 7
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 8,
+   "status": {
+    "approx": 8
+   }
+  },
+  "17aadff481d65d7": {
+   "bo3_types": {
+    "lit_advanced": 2
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "17bdf991c32c779": {
+   "bo3_types": {
+    "lit_plus": 2
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "17e7cd88896b037": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "17f2ca59aee8544": {
+   "bo3_types": {
+    "lit_decal": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "18667b013cd008a": {
+   "bo3_types": {
+    "lit": 226
+   },
+   "cls": {
+    "opaque": 212
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 226,
+   "status": {
+    "approx": 2,
+    "exact": 224
+   }
+  },
+  "18e4db822ef1ef5": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 48
+   },
+   "cls": {
+    "opaque": 43
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 48,
+   "status": {
+    "exact": 48
+   }
+  },
+  "193674ec433ae34": {
+   "bo3_types": {
+    "vegetation": 3
+   },
+   "cls": {
+    "alphatest": 3
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "1a65d5cab873404": {
+   "bo3_types": {
+    "lit_emissive_scroll_advanced_fullspec_camo": 1
+   },
+   "cls": {
+    "blend": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "1a9edfbe06c28f6": {
+   "bo3_types": {
+    "lit_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "1b173a802e4a209": {
+   "bo3_types": {
+    "glass_nocolor": 2
+   },
+   "cls": {
+    "blend": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "1bcdfa3db2101e5": {
+   "bo3_types": {
+    "lit_transparent_advanced_fullspec": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "1c0517ca33c37e7": {
+   "bo3_types": {
+    "lit_micro_tile_blend": 3
+   },
+   "cls": {
+    "opaque": 3
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "1c13b95c65338bf": {
+   "bo3_types": {
+    "lit_advanced": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "1c85bd034207e40": {
+   "bo3_types": {
+    "lit_decal_reveal": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "1cb07bb276dd40c": {
+   "bo3_types": {
+    "lit_plus": 3
+   },
+   "cls": {
+    "opaque": 3
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "1d6e37b787605fc": {
+   "bo3_types": {
+    "lit_detail_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "1d74d33ed4065f2": {
+   "bo3_types": {
+    "lit_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "1e0d2136db682b1": {
+   "bo3_types": {
+    "lit_micro_tile_blend_advanced": 4
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "1e590c764e076f5": {
+   "bo3_types": {
+    "lit_detail_decal_reveal_plus": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "1e95e273468603d": {
+   "bo3_types": {
+    "lit": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "204a120cefdc1bc": {
+   "bo3_types": {
+    "lit_plus": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "20e1867b68f5db2": {
+   "bo3_types": {
+    "lit_decal_reveal_plus": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "20e7dcb31cdf575": {
+   "bo3_types": {
+    "lit_detail_decal_plus": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "2198d236afa59ee": {
+   "bo3_types": {
+    "glass": 1
+   },
+   "cls": {
+    "blend": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "22076179ecfa323": {
+   "bo3_types": {
+    "lit_advanced": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "22fb6ef35804db8": {
+   "bo3_types": {
+    "lit_micro_tile_triple_mix_advanced": 8
+   },
+   "cls": {
+    "opaque": 8
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 8,
+   "status": {
+    "approx": 8
+   }
+  },
+  "22fc0cc5b6f9cd": {
+   "bo3_types": {
+    "lit_decal_reveal_plus": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "232d84bd055bef6": {
+   "bo3_types": {
+    "lit_micro_tile_mix_globaltint_plus": 2
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 2,
+   "status": {
+    "exact": 2
+   }
+  },
+  "232f27da4737c88": {
+   "bo3_types": {
+    "lit_decal_advanced": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "247dfa58891dc6e": {
+   "bo3_types": {
+    "lit_decal_plus": 2
+   },
+   "cls": {
+    "decal": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "25ed082e27a1693": {
+   "bo3_types": {
+    "lit_advanced": 5
+   },
+   "cls": {
+    "opaque": 4
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 5,
+   "status": {
+    "approx": 5
+   }
+  },
+  "263aefd08ee9387": {
+   "bo3_types": {
+    "vegetation": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "2672da895642572": {
+   "bo3_types": {
+    "lit_transparent": 5
+   },
+   "cls": {
+    "blend": 5
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 5,
+   "status": {
+    "approx": 5
+   }
+  },
+  "270b3c5c95b8a45": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 2
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "28ad3520e17bd6e": {
+   "bo3_types": {
+    "lit_detail_decal_reveal_plus": 2
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "299058bc5d35c97": {
+   "bo3_types": {
+    "lit": 1
+   },
+   "cls": {
+    "emissive": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "29b7a2d88be90ce": {
+   "bo3_types": {
+    "lit_alphatest": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "2a840cebf4d077a": {
+   "bo3_types": {
+    "lit_detail_decal_reveal": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "2b07556d13dacf0": {
+   "bo3_types": {
+    "lit_micro_tile_blend_advanced": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "2b382bceba9deb4": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 2,
+    "lit_micro_tile_mix_alphatest": 2
+   },
+   "cls": {
+    "alphatest": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "2b648069f6173e1": {
+   "bo3_types": {
+    "lit_advanced_fullspec": 2
+   },
+   "cls": {
+    "blend": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "2bb28fe2d98fb6f": {
+   "bo3_types": {
+    "lit_decal_advanced": 106
+   },
+   "cls": {
+    "decal": 95
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 106,
+   "status": {
+    "exact": 106
+   }
+  },
+  "2beee05b17ae917": {
+   "bo3_types": {
+    "lit_advanced": 4
+   },
+   "cls": {
+    "opaque": 4
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "2c2013a0d37ae4b": {
+   "bo3_types": {
+    "vegetation_plus": 2
+   },
+   "cls": {
+    "alphatest": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "2c45d1820b607d9": {
+   "bo3_types": {
+    "lit_plus": 3
+   },
+   "cls": {
+    "opaque": 3
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "2c5caecade204bd": {
+   "bo3_types": {
+    "lit_decal_reveal": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "2cdb6bc00953291": {
+   "bo3_types": {
+    "lit_plus": 2
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "2ddb7353ead2553": {
+   "bo3_types": {
+    "lit_decal_micro_tile_mix_reveal_plus": 2
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "2e9885bee612cac": {
+   "bo3_types": {
+    "lit_detail_decal_reveal": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "2ebb224d1214099": {
+   "bo3_types": {
+    "vegetation_plus": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "2ee214c71b69dcb": {
+   "bo3_types": {
+    "lit_decal_reveal_plus": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "2f2ee8730587409": {
+   "bo3_types": {
+    "lit_decal_diffuse_spec_gloss_reveal": 52
+   },
+   "cls": {
+    "decal": 47
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 52,
+   "status": {
+    "approx": 1,
+    "exact": 51
+   }
+  },
+  "2fdcfa41f804ebd": {
+   "bo3_types": {
+    "lit_micro_tile_mix_globaltint_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "30665309b289a35": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 2
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "30f26b0511e758f": {
+   "bo3_types": {
+    "glass": 1
+   },
+   "cls": {
+    "blend": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "310a38c0a2ad773": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 2
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "312b69205bf645c": {
+   "bo3_types": {
+    "lit_micro_tile_mix_alphatest": 2
+   },
+   "cls": {
+    "alphatest": 2
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "313c37082809be5": {
+   "bo3_types": {
+    "vegetation_plus": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "31de36e543c0ce4": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 2
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "32693770e8640b5": {
+   "bo3_types": {
+    "vegetation_plus": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "3387b0e7222cf37": {
+   "bo3_types": {
+    "lit_advanced": 2
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "33bff4cd7c2a771": {
+   "bo3_types": {
+    "lit_advanced_fullspec": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "33dbaf8a0da887f": {
+   "bo3_types": {
+    "cw_lit_detail_alphatest_reveal_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "33e1ad7f83ad91c": {
+   "bo3_types": {
+    "lit_decal_reveal_plus": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "33e4d17e413f7bf": {
+   "bo3_types": {
+    "lit_plus": 3
+   },
+   "cls": {
+    "opaque": 3
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "342d96db9dd3c3": {
+   "bo3_types": {
+    "lit_decal_reveal_advanced": 3
+   },
+   "cls": {
+    "decal": 2
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "3448443e335fdc7": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "346488b42b3d9a5": {
+   "bo3_types": {
+    "vegetation_plus": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "347fd97ccbf3a2": {
+   "bo3_types": {
+    "lit_decal_plus": 3
+   },
+   "cls": {
+    "decal": 3
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "356e7e38cca64e8": {
+   "bo3_types": {
+    "lit_decal_reveal": 3
+   },
+   "cls": {
+    "decal": 3
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "35ac16e57f4e89b": {
+   "bo3_types": {
+    "lit_micro_tile_blend_advanced": 2
+   },
+   "cls": {
+    "alphatest": 2
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "3638e2419a5e48": {
+   "bo3_types": {
+    "lit_backlit_advanced": 2
+   },
+   "cls": {
+    "alphatest": 1,
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "377516b79a1ac27": {
+   "bo3_types": {
+    "lit_detail_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "388edb2455eef6c": {
+   "bo3_types": {
+    "lit_advanced": 4
+   },
+   "cls": {
+    "opaque": 3
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "38f5578691afcf9": {
+   "bo3_types": {
+    "lit_plus": 4
+   },
+   "cls": {
+    "opaque": 4
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "3a0f595c7e72392": {
+   "bo3_types": {
+    "lit_alphatest": 22
+   },
+   "cls": {
+    "alphatest": 22
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 22,
+   "status": {
+    "exact": 22
+   }
+  },
+  "3a51c0d07976add": {
+   "bo3_types": {
+    "lit_detail_alphatest_advanced": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "3a9064bdb90ab6d": {
+   "bo3_types": {
+    "lit_advanced_fullspec": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "3b45e1aee44a669": {
+   "bo3_types": {
+    "lit": 3
+   },
+   "cls": {
+    "opaque": 3
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "3b74ba460122b75": {
+   "bo3_types": {
+    "vegetation_plus": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "exact": 1
+   }
+  },
+  "3b7f952405a4d43": {
+   "bo3_types": {
+    "lit_detail": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "3c44ecafd114d51": {
+   "bo3_types": {
+    "lit_plus": 10
+   },
+   "cls": {
+    "opaque": 9
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 10,
+   "status": {
+    "approx": 10
+   }
+  },
+  "3e6278169ca65d9": {
+   "bo3_types": {
+    "lit_alphatest_plus": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "3f2bf053448d861": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 7
+   },
+   "cls": {
+    "opaque": 7
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 7,
+   "status": {
+    "approx": 7
+   }
+  },
+  "40c5f40402b3ab7": {
+   "bo3_types": {
+    "lit_advanced": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "41440dabb403da7": {
+   "bo3_types": {
+    "lit_micro_tile_blend_advanced": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "42c10c506316ee3": {
+   "bo3_types": {
+    "lit_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "430b6fd3154258f": {
+   "bo3_types": {
+    "vegetation": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "432afd2b03c3c8e": {
+   "bo3_types": {
+    "lit_detail": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "4381317e42edb53": {
+   "bo3_types": {
+    "lit_micro_tile_blend_advanced": 68
+   },
+   "cls": {
+    "opaque": 57
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 68,
+   "status": {
+    "approx": 1,
+    "exact": 67
+   }
+  },
+  "44f866d4c5dc15a": {
+   "bo3_types": {
+    "lit_alphatest_advanced": 1
+   },
+   "cls": {
+    "blend": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "4569331df287c5b": {
+   "bo3_types": {
+    "lit_plus": 7
+   },
+   "cls": {
+    "opaque": 7
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 7,
+   "status": {
+    "approx": 7
+   }
+  },
+  "457844bfe3d22a2": {
+   "bo3_types": {
+    "lit_detail_decal_plus": 18
+   },
+   "cls": {
+    "decal": 18
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 18,
+   "status": {
+    "exact": 18
+   }
+  },
+  "4593859c031604f": {
+   "bo3_types": {
+    "lit_decal_micro_tile_mix_reveal_plus": 3
+   },
+   "cls": {
+    "decal": 3
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "461aa08d9139db9": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 2
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "468d38e9175002b": {
+   "bo3_types": {
+    "lit_decal_reveal": 2
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "469a0ef3c8293c6": {
+   "bo3_types": {
+    "lit_alphatest_advanced": 1
+   },
+   "cls": {
+    "blend": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "469dc5788c88b34": {
+   "bo3_types": {
+    "lit_decal_plus": 3
+   },
+   "cls": {
+    "decal": 3
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "46a2e9bf5ee3f64": {
+   "bo3_types": {
+    "lit_advanced": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "46a6cd8acefbf97": {
+   "bo3_types": {
+    "lit_detail_advanced_fullspec": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "46c132140ea32ae": {
+   "bo3_types": {
+    "lit_decal": 3
+   },
+   "cls": {
+    "decal": 3
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "4755146805924bf": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 40
+   },
+   "cls": {
+    "opaque": 36
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 40,
+   "status": {
+    "exact": 40
+   }
+  },
+  "48008acaa145f37": {
+   "bo3_types": {
+    "vegetation": 2
+   },
+   "cls": {
+    "alphatest": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "480a8f98a19ed90": {
+   "bo3_types": {
+    "glass": 5
+   },
+   "cls": {
+    "blend": 5
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 5,
+   "status": {
+    "approx": 5
+   }
+  },
+  "48e3fc89aaff8c": {
+   "bo3_types": {
+    "lit_alphatest_plus": 2
+   },
+   "cls": {
+    "alphatest": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "4975b99d3e2a725": {
+   "bo3_types": {
+    "lit_advanced_fullspec": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "499a8759a19c6f8": {
+   "bo3_types": {
+    "lit_emissive": 9
+   },
+   "cls": {
+    "emissive": 9
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 9,
+   "status": {
+    "approx": 9
+   }
+  },
+  "4a28d2df542c271": {
+   "bo3_types": {
+    "lit_micro_tile_blend_advanced": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "4a86ae524afef5e": {
+   "bo3_types": {
+    "lit_detail": 6,
+    "lit_detail_backlit": 1
+   },
+   "cls": {
+    "opaque": 7
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 7,
+   "status": {
+    "approx": 7
+   }
+  },
+  "4a95f9e1ccf6d6b": {
+   "bo3_types": {
+    "lit_alphatest": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "4b47b215a03d1a0": {
+   "bo3_types": {
+    "lit_detail_alphatest_plus": 2
+   },
+   "cls": {
+    "blend": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "4b863e5de740eb8": {
+   "bo3_types": {
+    "lit_micro_tile_triple_mix_advanced": 4
+   },
+   "cls": {
+    "opaque": 4
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "4c43665e5567296": {
+   "bo3_types": {
+    "emissive_add": 2
+   },
+   "cls": {
+    "sky": 1,
+    "unknown_1d_1d": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "4c9a373a959e2b3": {
+   "bo3_types": {
+    "glass_nocolor": 1
+   },
+   "cls": {
+    "blend": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "4e2c4302153647a": {
+   "bo3_types": {
+    "lit_detail_alphatest_advanced": 3
+   },
+   "cls": {
+    "alphatest": 3
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "4e2fc50ecaba2be": {
+   "bo3_types": {
+    "glass": 1,
+    "lit_alphatest_advanced": 11
+   },
+   "cls": {
+    "blend": 12
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 12,
+   "status": {
+    "approx": 12
+   }
+  },
+  "4ea683ee1e9ab89": {
+   "bo3_types": {
+    "lit_alphatest": 2
+   },
+   "cls": {
+    "alphatest": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "4ebc8dd8f75f45e": {
+   "bo3_types": {
+    "lit_decal_advanced": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "4f99d99cadfe0c5": {
+   "bo3_types": {
+    "lit_decal": 2
+   },
+   "cls": {
+    "decal": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "50731eea945765": {
+   "bo3_types": {
+    "lit_emissive": 2
+   },
+   "cls": {
+    "emissive": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "508fb770beda134": {
+   "bo3_types": {
+    "lit_detail_alphatest": 10
+   },
+   "cls": {
+    "alphatest": 9
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 10,
+   "status": {
+    "approx": 10
+   }
+  },
+  "50a267d20d2298b": {
+   "bo3_types": {
+    "vegetation_plus": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "5113f1f440955c": {
+   "bo3_types": {
+    "lit_micro_tile_mix_alphatest": 2
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "512d094691c94d6": {
+   "bo3_types": {
+    "lit_micro_tile_triple_mix_advanced": 2
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "516eb1f450aa1bc": {
+   "bo3_types": {
+    "lit_micro_tile_blend_advanced": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "51704b04b3229ee": {
+   "bo3_types": {
+    "lit_micro_tile_mix_globaltint_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "519a8669c1b641b": {
+   "bo3_types": {
+    "glass": 1
+   },
+   "cls": {
+    "blend": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "52750e140c31cdf": {
+   "bo3_types": {
+    "cw_lit_detail_alphatest_reveal_plus": 3
+   },
+   "cls": {
+    "opaque": 3
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "5373478e6a3b4cb": {
+   "bo3_types": {
+    "lit_decal_micro_tile_mix_plus": 3
+   },
+   "cls": {
+    "decal": 3
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "537a5b8454fee34": {
+   "bo3_types": {
+    "lit_micro_tile_blend": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "53b18cdaeb3a91f": {
+   "bo3_types": {
+    "lit_detail_plus": 108
+   },
+   "cls": {
+    "opaque": 96
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 108,
+   "status": {
+    "approx": 1,
+    "exact": 107
+   }
+  },
+  "54291ed5178db5e": {
+   "bo3_types": {
+    "lit_micro_tile_blend_advanced": 5
+   },
+   "cls": {
+    "opaque": 4
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 5,
+   "status": {
+    "approx": 5
+   }
+  },
+  "550c483ee8fb19a": {
+   "bo3_types": {
+    "lit_transparent": 10
+   },
+   "cls": {
+    "blend": 8,
+    "unknown_1d_1d": 2
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 10,
+   "status": {
+    "exact": 10
+   }
+  },
+  "55a40cce4b9869e": {
+   "bo3_types": {
+    "lit_detail_alphatest_plus": 4
+   },
+   "cls": {
+    "alphatest": 4
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "563079ab548d2fd": {
+   "bo3_types": {
+    "lit_emissive_plus": 4
+   },
+   "cls": {
+    "emissive": 4
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "57054a5be82e9f5": {
+   "bo3_types": {
+    "lit_transparent_reveal_script_advanced": 1
+   },
+   "cls": {
+    "blend": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "57dec8d63e777cb": {
+   "bo3_types": {
+    "lit_detail_alphatest": 1
+   },
+   "cls": {
+    "blend": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "5807ad9f529df70": {
+   "bo3_types": {
+    "lit_micro_tile_blend_advanced": 5
+   },
+   "cls": {
+    "opaque": 5
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 5,
+   "status": {
+    "approx": 5
+   }
+  },
+  "589ddf095f04f90": {
+   "bo3_types": {
+    "vegetation": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "599816c2a9a70cb": {
+   "bo3_types": {
+    "lit_detail_plus": 15
+   },
+   "cls": {
+    "opaque": 13
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 15,
+   "status": {
+    "approx": 15
+   }
+  },
+  "5a6e19f7ab0c427": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 2
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "5b3777694e9ace9": {
+   "bo3_types": {
+    "lit_decal_plus": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "5c729842edf9d52": {
+   "bo3_types": {
+    "lit_detail_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "5c9e178c529d443": {
+   "bo3_types": {
+    "lit_alphatest_advanced": 5
+   },
+   "cls": {
+    "alphatest": 3
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 5,
+   "status": {
+    "approx": 5
+   }
+  },
+  "5ce5bf3092084fc": {
+   "bo3_types": {
+    "lit_detail_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "5cf8fbcef79b78d": {
+   "bo3_types": {
+    "lit_emissive_scroll_plus": 1
+   },
+   "cls": {
+    "emissive": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "5d1abb8f88779d5": {
+   "bo3_types": {
+    "lit_decal_reveal_plus": 18
+   },
+   "cls": {
+    "decal": 15
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 18,
+   "status": {
+    "exact": 18
+   }
+  },
+  "5d3b5c817990dc7": {
+   "bo3_types": {
+    "lit_plus": 2
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "5db0a6d90904185": {
+   "bo3_types": {
+    "lit_detail_plus": 2
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "exact": 2
+   }
+  },
+  "5e73146b8e24a43": {
+   "bo3_types": {
+    "lit_decal": 35
+   },
+   "cls": {
+    "decal": 34
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 35,
+   "status": {
+    "approx": 2,
+    "exact": 33
+   }
+  },
+  "5e91a4d187f263a": {
+   "bo3_types": {
+    "lit_plus": 3
+   },
+   "cls": {
+    "opaque": 3
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "5ed7f85425284d0": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "5f2b7cc42334d2": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 8
+   },
+   "cls": {
+    "opaque": 8
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 8,
+   "status": {
+    "approx": 8
+   }
+  },
+  "60be370d2dbc51e": {
+   "bo3_types": {
+    "lit_micro_tile_blend_advanced": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "6116c31ff39c8ea": {
+   "bo3_types": {
+    "lit_micro_tile_blend": 171
+   },
+   "cls": {
+    "opaque": 166
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 171,
+   "status": {
+    "approx": 2,
+    "exact": 169
+   }
+  },
+  "614d627125c477c": {
+   "bo3_types": {
+    "lit_plus": 4
+   },
+   "cls": {
+    "opaque": 4
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "61b4746fb51e546": {
+   "bo3_types": {
+    "lit_micro_tile_blend_advanced": 2
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "62bdabd6929d28b": {
+   "bo3_types": {
+    "lit_micro_tile_blend_advanced": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "635415ea6395a64": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 285
+   },
+   "cls": {
+    "opaque": 256
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 285,
+   "status": {
+    "exact": 285
+   }
+  },
+  "639f18a6348110b": {
+   "bo3_types": {
+    "lit_plus": 4
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "63c5702b43e3300": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 2
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "64001d4f5439459": {
+   "bo3_types": {
+    "glass": 3
+   },
+   "cls": {
+    "blend": 2
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "exact": 3
+   }
+  },
+  "64852b0e68c595f": {
+   "bo3_types": {
+    "lit": 9
+   },
+   "cls": {
+    "opaque": 9
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 9,
+   "status": {
+    "approx": 9
+   }
+  },
+  "64ebc8319c8aed5": {
+   "bo3_types": {
+    "lit_micro_tiled_advanced": 47
+   },
+   "cls": {
+    "opaque": 43
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 47,
+   "status": {
+    "exact": 47
+   }
+  },
+  "6623c61b7f940ed": {
+   "bo3_types": {
+    "lit_detail_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "669b2695b2a94c7": {
+   "bo3_types": {
+    "lit_detail_advanced": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "66c492acdcb5c4a": {
+   "bo3_types": {
+    "lit_decal_reveal_plus": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "67104a77bd177d4": {
+   "bo3_types": {
+    "lit_decal_plus": 3
+   },
+   "cls": {
+    "decal": 3
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "67ca8933e4ed7fb": {
+   "bo3_types": {
+    "lit_detail_alphatest_advanced": 3
+   },
+   "cls": {
+    "alphatest": 3
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "68806c3dfe075d3": {
+   "bo3_types": {
+    "lit_decal_reveal_plus": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "68be30f59d0c7c7": {
+   "bo3_types": {
+    "lit_decal_normal": 2
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "68f01a16dedda48": {
+   "bo3_types": {
+    "lit_decal_diffuse_spec_gloss_advanced": 11
+   },
+   "cls": {
+    "decal": 9
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 11,
+   "status": {
+    "exact": 11
+   }
+  },
+  "6a8016d5d93dda7": {
+   "bo3_types": {
+    "lit_alphatest": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "6a9326bf3135a51": {
+   "bo3_types": {
+    "lit": 2
+   },
+   "cls": {
+    "unknown_0e_14": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "6aea44dcd466782": {
+   "bo3_types": {
+    "lit_plus": 4
+   },
+   "cls": {
+    "opaque": 4
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "6afd80a1950f746": {
+   "bo3_types": {
+    "lit_plus": 2
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "6b5d2718f1b268e": {
+   "bo3_types": {
+    "lit_detail_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "6bdb5dbb66871be": {
+   "bo3_types": {
+    "lit_detail": 54
+   },
+   "cls": {
+    "opaque": 48
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 54,
+   "status": {
+    "exact": 54
+   }
+  },
+  "6bf9bd551cc9cdc": {
+   "bo3_types": {
+    "lit_decal": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "6c33d4c073d7a7": {
+   "bo3_types": {
+    "lit_alphatest": 11
+   },
+   "cls": {
+    "alphatest": 11
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 11,
+   "status": {
+    "approx": 11
+   }
+  },
+  "6c47abcda2aba6c": {
+   "bo3_types": {
+    "vegetation_plus": 2
+   },
+   "cls": {
+    "alphatest": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "6d6a08e309f48c8": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "6d90559b02bf02d": {
+   "bo3_types": {
+    "lit_detail_plus": 5
+   },
+   "cls": {
+    "opaque": 4
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 5,
+   "status": {
+    "approx": 5
+   }
+  },
+  "6f615269e851c97": {
+   "bo3_types": {
+    "lit_micro_tile_blend_advanced": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "70948171cc1da1b": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "7144ad4dbadf538": {
+   "bo3_types": {
+    "lit_micro_tile_mix_alphatest": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "71498a77942d24b": {
+   "bo3_types": {
+    "vegetation": 5
+   },
+   "cls": {
+    "alphatest": 5
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 5,
+   "status": {
+    "approx": 5
+   }
+  },
+  "71c787ba4c560a1": {
+   "bo3_types": {
+    "lit_plus": 3
+   },
+   "cls": {
+    "opaque": 3
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "74d2d718425296b": {
+   "bo3_types": {
+    "lit_detail": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "7872b0e42493bc1": {
+   "bo3_types": {
+    "lit_plus": 16
+   },
+   "cls": {
+    "opaque": 12
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 16,
+   "status": {
+    "approx": 16
+   }
+  },
+  "78c0b8e0dd8e130": {
+   "bo3_types": {
+    "lit_transparent_advanced_fullspec": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "79751d84a2f5b4b": {
+   "bo3_types": {
+    "lit_detail_advanced": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "798cfad91991ac4": {
+   "bo3_types": {
+    "vegetation": 3
+   },
+   "cls": {
+    "alphatest": 3
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "79ccbcbcbe77f3": {
+   "bo3_types": {
+    "lit_decal_diffuse": 2
+   },
+   "cls": {
+    "decal": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "79dcc5c3bfdd57e": {
+   "bo3_types": {
+    "lit": 1
+   },
+   "cls": {
+    "emissive": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "79f5e9babe46117": {
+   "bo3_types": {
+    "lit_plus": 448
+   },
+   "cls": {
+    "opaque": 408
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 448,
+   "status": {
+    "exact": 448
+   }
+  },
+  "7a297f87ea21e8d": {
+   "bo3_types": {
+    "lit_decal": 2
+   },
+   "cls": {
+    "decal": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "7b8773d15f8118b": {
+   "bo3_types": {
+    "glass_nocolor": 1
+   },
+   "cls": {
+    "blend": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "7d22467be6ba317": {
+   "bo3_types": {
+    "glass": 4
+   },
+   "cls": {
+    "blend": 3
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "7d2962cd64a94ff": {
+   "bo3_types": {
+    "lit_decal_micro_tile_mix_reveal": 2
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "7db4813ceae9daf": {
+   "bo3_types": {
+    "lit_transparent_reveal": 5
+   },
+   "cls": {
+    "blend": 4
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 5,
+   "status": {
+    "approx": 5
+   }
+  },
+  "7e804c51932356f": {
+   "bo3_types": {
+    "lit_micro_tile_triple_mix": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "7f7700a747d225d": {
+   "bo3_types": {
+    "lit_micro_tile_triple_mix_advanced": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "808f89c4ace10b4": {
+   "bo3_types": {
+    "lit_micro_tile_blend_advanced": 2
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "810063f747b4e95": {
+   "bo3_types": {
+    "lit_decal_diffuse": 149
+   },
+   "cls": {
+    "decal": 135,
+    "unknown_1d_1d": 2
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 149,
+   "status": {
+    "exact": 149
+   }
+  },
+  "8193198fde1a961": {
+   "bo3_types": {
+    "lit_alphatest_plus": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "81ec03271de722e": {
+   "bo3_types": {
+    "lit_advanced": 221
+   },
+   "cls": {
+    "opaque": 209
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 221,
+   "status": {
+    "approx": 3,
+    "exact": 218
+   }
+  },
+  "821a5225293251f": {
+   "bo3_types": {
+    "glass": 8
+   },
+   "cls": {
+    "blend": 8
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 8,
+   "status": {
+    "exact": 8
+   }
+  },
+  "824b177cd7ae2f0": {
+   "bo3_types": {
+    "lit_detail": 5
+   },
+   "cls": {
+    "opaque": 5
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 5,
+   "status": {
+    "approx": 5
+   }
+  },
+  "82f586568a64e2c": {
+   "bo3_types": {
+    "lit_alphatest_reveal": 2
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "83380ba5b22e6c7": {
+   "bo3_types": {
+    "lit_detail_alphatest": 1
+   },
+   "cls": {
+    "blend": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "exact": 1
+   }
+  },
+  "8342b4eecc03f71": {
+   "bo3_types": {
+    "lit_detail_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "834c24f7b67785d": {
+   "bo3_types": {
+    "lit_decal_reveal": 2
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "837789a17ace6c7": {
+   "bo3_types": {
+    "vegetation_plus": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "83fa2bff1ef7e55": {
+   "bo3_types": {
+    "lit_detail_plus": 2
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "84aff48b98179f1": {
+   "bo3_types": {
+    "lit_alphatest_advanced": 6
+   },
+   "cls": {
+    "alphatest": 6
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 6,
+   "status": {
+    "exact": 6
+   }
+  },
+  "8589b5100f4c3ce": {
+   "bo3_types": {
+    "lit_micro_tile_triple_mix_advanced": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "8595bfc4b45cf1c": {
+   "bo3_types": {
+    "lit_micro_tile_triple_mix_advanced": 4
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "86a921608198c84": {
+   "bo3_types": {
+    "lit_advanced_fullspec": 2
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "86bcc160cbd349c": {
+   "bo3_types": {
+    "lit_detail_advanced": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "86d7d937ad538e2": {
+   "bo3_types": {
+    "lit_alphatest_advanced_fullspec": 2
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "874c72fb66705f9": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "879ddef23573399": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 4
+   },
+   "cls": {
+    "opaque": 4
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "8807b88264758c7": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "880e14d5f91850b": {
+   "bo3_types": {
+    "lit_detail_plus": 7
+   },
+   "cls": {
+    "opaque": 7
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 7,
+   "status": {
+    "exact": 7
+   }
+  },
+  "88c936a321e8291": {
+   "bo3_types": {
+    "vegetation_plus": 2
+   },
+   "cls": {
+    "alphatest": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "88cf453a1e7afa5": {
+   "bo3_types": {
+    "lit_decal_normal": 263
+   },
+   "cls": {
+    "decal": 243
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 263,
+   "status": {
+    "exact": 263
+   }
+  },
+  "895ef639f754b71": {
+   "bo3_types": {
+    "lit_micro_tile_blend_advanced": 1
+   },
+   "cls": {
+    "blend": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "898f00203769b2": {
+   "bo3_types": {
+    "lit_micro_tile_triple_mix_advanced": 8
+   },
+   "cls": {
+    "opaque": 4
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 8,
+   "status": {
+    "approx": 8
+   }
+  },
+  "89c817fce0425b0": {
+   "bo3_types": {
+    "lit_micro_tile_blend": 5
+   },
+   "cls": {
+    "opaque": 5
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 5,
+   "status": {
+    "approx": 5
+   }
+  },
+  "89fa9d300bd26a1": {
+   "bo3_types": {
+    "lit_decal_diffuse_reveal": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "8b03340d9b0319b": {
+   "bo3_types": {
+    "lit_detail_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "8c5ffa0d20f1bde": {
+   "bo3_types": {
+    "vegetation_plus": 2
+   },
+   "cls": {
+    "alphatest": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "8d11f23bd005447": {
+   "bo3_types": {
+    "lit_alphatest_advanced": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "8d4a65ac237bd7d": {
+   "bo3_types": {
+    "lit_decal_ao": 1,
+    "lit_decal_normal_ao": 72
+   },
+   "cls": {
+    "decal": 68
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 73,
+   "status": {
+    "approx": 4,
+    "exact": 69
+   }
+  },
+  "8d4bb921be239ce": {
+   "bo3_types": {
+    "lit_decal_advanced": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "8d5a51ae420b956": {
+   "bo3_types": {
+    "lit_micro_tile_blend": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "exact": 1
+   }
+  },
+  "8dedb0b4a06de20": {
+   "bo3_types": {
+    "vegetation": 3
+   },
+   "cls": {
+    "alphatest": 3
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "8e711c4b83847d7": {
+   "bo3_types": {
+    "lit_decal_plus": 7
+   },
+   "cls": {
+    "decal": 5
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 7,
+   "status": {
+    "approx": 7
+   }
+  },
+  "8eab817ebdca534": {
+   "bo3_types": {
+    "vegetation": 25
+   },
+   "cls": {
+    "alphatest": 25
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 25,
+   "status": {
+    "exact": 25
+   }
+  },
+  "8eb263e90458525": {
+   "bo3_types": {
+    "lit_decal_reveal": 6
+   },
+   "cls": {
+    "decal": 5
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 6,
+   "status": {
+    "approx": 6
+   }
+  },
+  "8f9e164053981e": {
+   "bo3_types": {
+    "lit_alphatest": 25
+   },
+   "cls": {
+    "alphatest": 24
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 25,
+   "status": {
+    "exact": 25
+   }
+  },
+  "8faca55c198690d": {
+   "bo3_types": {
+    "lit_emissive_scroll_advanced_fullspec_camo": 5
+   },
+   "cls": {
+    "blend": 5
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 5,
+   "status": {
+    "approx": 5
+   }
+  },
+  "9013bed4ac68a16": {
+   "bo3_types": {
+    "lit": 2
+   },
+   "cls": {
+    "unknown_1d_1d": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "917e8596d634e17": {
+   "bo3_types": {
+    "lit_micro_tile_blend_advanced": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "91f1b8c70d92270": {
+   "bo3_types": {
+    "lit_micro_tile_mix_reveal_advanced": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "92b04b3b55c8ac6": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "92d73de9c9a2db6": {
+   "bo3_types": {
+    "lit_micro_tile_triple_mix_advanced": 2
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "9469cadc9a67d20": {
+   "bo3_types": {
+    "lit_decal_reveal": 3
+   },
+   "cls": {
+    "decal": 3
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "9478235934c9dfe": {
+   "bo3_types": {
+    "lit_plus": 3
+   },
+   "cls": {
+    "opaque": 3
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "95517afefdc3dd": {
+   "bo3_types": {
+    "lit_plus": 15
+   },
+   "cls": {
+    "opaque": 12
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 15,
+   "status": {
+    "approx": 15
+   }
+  },
+  "960aff64f5a49fe": {
+   "bo3_types": {
+    "lit_micro_tile_blend_advanced": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "96106799c993e34": {
+   "bo3_types": {
+    "lit_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "981c876eacc943b": {
+   "bo3_types": {
+    "lit_detail_plus": 3
+   },
+   "cls": {
+    "opaque": 3
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "98223f2d6eaeb21": {
+   "bo3_types": {
+    "lit_decal_plus": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "9ae538111e51ba0": {
+   "bo3_types": {
+    "lit_decal_reveal_plus": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "9ae65fdd07b6b58": {
+   "bo3_types": {
+    "glass_nocolor": 1
+   },
+   "cls": {
+    "blend": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "9bcc0d3b794a6cf": {
+   "bo3_types": {
+    "lit_detail_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "9bf3ff2688d1e11": {
+   "bo3_types": {
+    "lit_decal_diffuse": 2
+   },
+   "cls": {
+    "decal": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "9c2d83c71533815": {
+   "bo3_types": {
+    "lit_micro_tile_triple_mix_advanced": 7
+   },
+   "cls": {
+    "opaque": 7
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 7,
+   "status": {
+    "approx": 7
+   }
+  },
+  "9ca6d1f4d140c68": {
+   "bo3_types": {
+    "lit_decal_normal_gloss_reveal": 2
+   },
+   "cls": {
+    "decal": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "9d65f1c1d2d8432": {
+   "bo3_types": {
+    "lit_detail_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "9e2075096322eb6": {
+   "bo3_types": {
+    "lit_decal_reveal": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "9edad4c7b69d137": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 9
+   },
+   "cls": {
+    "opaque": 9
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 9,
+   "status": {
+    "approx": 9
+   }
+  },
+  "9f147284fcd02dc": {
+   "bo3_types": {
+    "lit_plus": 3
+   },
+   "cls": {
+    "opaque": 3
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "9f49edf15c45a09": {
+   "bo3_types": {
+    "vegetation": 2
+   },
+   "cls": {
+    "alphatest": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "a04c134e2d9cf9c": {
+   "bo3_types": {
+    "lit_detail_decal_reveal": 2
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "a0f343d3ecb49e1": {
+   "bo3_types": {
+    "emissive_add": 1
+   },
+   "cls": {
+    "unknown_1d_1d": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "a18517b19420895": {
+   "bo3_types": {
+    "lit_decal_reveal_plus": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "a26ec3a8d6ea2bd": {
+   "bo3_types": {
+    "lit_alphatest": 4
+   },
+   "cls": {
+    "alphatest": 4
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "a2c04cbd5b24756": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "a2c78ff879eb1e6": {
+   "bo3_types": {
+    "lit": 7
+   },
+   "cls": {
+    "opaque": 7
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 7,
+   "status": {
+    "exact": 7
+   }
+  },
+  "a304f3ef5ab93e2": {
+   "bo3_types": {
+    "lit_detail_decal_reveal": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "a3fa5e855ef85b2": {
+   "bo3_types": {
+    "lit_decal": 2
+   },
+   "cls": {
+    "decal": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "a40ae4dfaf4fc7": {
+   "bo3_types": {
+    "lit_detail_backlit_plus": 2,
+    "lit_detail_plus": 1
+   },
+   "cls": {
+    "opaque": 3
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "a638b7f968e765c": {
+   "bo3_types": {
+    "lit_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "a683ceb9824a500": {
+   "bo3_types": {
+    "lit_alphatest_plus": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "a6cf362dbafe189": {
+   "bo3_types": {
+    "lit_micro_tile_mix_alphatest": 2
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "a81ab2f4a5ac591": {
+   "bo3_types": {
+    "lit_micro_tile_blend_advanced": 5
+   },
+   "cls": {
+    "opaque": 5
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 5,
+   "status": {
+    "exact": 5
+   }
+  },
+  "a84dba0f5a7aad4": {
+   "bo3_types": {
+    "glass_nocolor": 1
+   },
+   "cls": {
+    "blend": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "a8c3b97436245b3": {
+   "bo3_types": {
+    "lit_micro_tile_triple_mix_advanced": 10
+   },
+   "cls": {
+    "opaque": 5
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 10,
+   "status": {
+    "approx": 10
+   }
+  },
+  "a8ca87639e93623": {
+   "bo3_types": {
+    "lit_decal_reveal_plus": 8
+   },
+   "cls": {
+    "opaque": 5
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 8,
+   "status": {
+    "exact": 8
+   }
+  },
+  "a924637bf5cf802": {
+   "bo3_types": {
+    "lit_plus": 1
+   },
+   "cls": {
+    "blend": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "aa828440664fd0c": {
+   "bo3_types": {
+    "lit_plus": 5
+   },
+   "cls": {
+    "opaque": 3
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 5,
+   "status": {
+    "approx": 5
+   }
+  },
+  "ab18c83de065fa8": {
+   "bo3_types": {
+    "vegetation": 78
+   },
+   "cls": {
+    "alphatest": 78
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 78,
+   "status": {
+    "exact": 78
+   }
+  },
+  "ab96cf5c546b588": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 6
+   },
+   "cls": {
+    "opaque": 5
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 6,
+   "status": {
+    "exact": 6
+   }
+  },
+  "abc0179833d8a08": {
+   "bo3_types": {
+    "cw_lit_detail_alphatest_reveal_plus": 2
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "ac563d2e5f7ab71": {
+   "bo3_types": {
+    "lit_decal_reveal": 203
+   },
+   "cls": {
+    "decal": 188
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 203,
+   "status": {
+    "approx": 1,
+    "exact": 202
+   }
+  },
+  "ac60e6ed93c2794": {
+   "bo3_types": {
+    "lit_decal_micro_tile_mix_advanced": 2
+   },
+   "cls": {
+    "decal": 2
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "ad4b241f074836c": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "ada2353f758a783": {
+   "bo3_types": {
+    "lit_decal_reveal": 2
+   },
+   "cls": {
+    "decal": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "exact": 2
+   }
+  },
+  "ae48139d6d3ccce": {
+   "bo3_types": {
+    "lit_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "af14740fecf23ea": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 5
+   },
+   "cls": {
+    "opaque": 4
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 5,
+   "status": {
+    "approx": 5
+   }
+  },
+  "af3fd40b0d57020": {
+   "bo3_types": {
+    "lit_micro_tile_blend_advanced": 7
+   },
+   "cls": {
+    "opaque": 7
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 7,
+   "status": {
+    "approx": 7
+   }
+  },
+  "af437804dcf552f": {
+   "bo3_types": {
+    "lit_micro_tile_mix_reveal_advanced": 2
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "af738438bebf04b": {
+   "bo3_types": {
+    "lit_detail_alphatest": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "exact": 1
+   }
+  },
+  "afb88ff304fa24f": {
+   "bo3_types": {
+    "lit_detail_alphatest_plus": 7
+   },
+   "cls": {
+    "alphatest": 6
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 7,
+   "status": {
+    "approx": 7
+   }
+  },
+  "b113fb72bb22231": {
+   "bo3_types": {
+    "lit_micro_tile_blend_advanced": 12
+   },
+   "cls": {
+    "opaque": 12
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 12,
+   "status": {
+    "exact": 12
+   }
+  },
+  "b11de9c4e75d689": {
+   "bo3_types": {
+    "lit_decal": 13
+   },
+   "cls": {
+    "decal": 10
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 13,
+   "status": {
+    "approx": 13
+   }
+  },
+  "b2279ea196ce142": {
+   "bo3_types": {
+    "lit_detail_advanced": 18
+   },
+   "cls": {
+    "opaque": 18
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 18,
+   "status": {
+    "approx": 18
+   }
+  },
+  "b23d17d74738b31": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 326
+   },
+   "cls": {
+    "opaque": 310
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 326,
+   "status": {
+    "approx": 2,
+    "exact": 324
+   }
+  },
+  "b26cf15fbe05ff6": {
+   "bo3_types": {
+    "lit_decal_micro_tile_mix_reveal_plus": 3
+   },
+   "cls": {
+    "decal": 3
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "b312c7651bc71f2": {
+   "bo3_types": {
+    "lit_detail_plus": 5
+   },
+   "cls": {
+    "opaque": 4
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 5,
+   "status": {
+    "approx": 5
+   }
+  },
+  "b37ec996c9f2867": {
+   "bo3_types": {
+    "lit_detail_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "b3df9ba8e0fc910": {
+   "bo3_types": {
+    "emissive_add": 4
+   },
+   "cls": {
+    "unknown_1d_1d": 4
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "b4abe6ee2e3cba5": {
+   "bo3_types": {
+    "lit_decal_normal_gloss_reveal": 2
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "b50b448ddda6f71": {
+   "bo3_types": {
+    "lit_micro_tile_blend": 36
+   },
+   "cls": {
+    "opaque": 30
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 36,
+   "status": {
+    "exact": 36
+   }
+  },
+  "b5bd268e7370969": {
+   "bo3_types": {
+    "lit_micro_tile_blend_advanced": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "b5ee0d6036a36fb": {
+   "bo3_types": {
+    "lit_decal_micro_tile_mix_reveal_plus": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "b65e55f554a0688": {
+   "bo3_types": {
+    "lit_emissive_script_advanced_fullspec": 1
+   },
+   "cls": {
+    "emissive": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "b732ef923b0ec23": {
+   "bo3_types": {
+    "lit_plus": 13
+   },
+   "cls": {
+    "opaque": 13
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 13,
+   "status": {
+    "exact": 13
+   }
+  },
+  "b76d90d2913870": {
+   "bo3_types": {
+    "lit_decal_reveal_advanced": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "b786126b8662838": {
+   "bo3_types": {
+    "lit_decal_reveal_plus": 2
+   },
+   "cls": {
+    "decal": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "b89c402aa141d49": {
+   "bo3_types": {
+    "lit_decal_reveal": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "b8a54223db9f80d": {
+   "bo3_types": {
+    "lit_decal_plus": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "b96f6c72e2b7dc6": {
+   "bo3_types": {
+    "lit_decal_reveal_plus": 2
+   },
+   "cls": {
+    "decal": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "b9bd3446c713d82": {
+   "bo3_types": {
+    "lit_detail_alphatest_plus": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "b9cd457d7a08054": {
+   "bo3_types": {
+    "lit_detail_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "ba769a88f6dc026": {
+   "bo3_types": {
+    "lit_detail_decal_plus": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "ba853d1e8eeb3b7": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "bad1b7468d2f9b4": {
+   "bo3_types": {
+    "lit_decal_reveal": 8
+   },
+   "cls": {
+    "decal": 8
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 8,
+   "status": {
+    "approx": 8
+   }
+  },
+  "bb1865d16509acf": {
+   "bo3_types": {
+    "glass_nocolor": 2
+   },
+   "cls": {
+    "blend": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "bb6692f85cf7e7a": {
+   "bo3_types": {
+    "lit_decal_normal_gloss_reveal": 36
+   },
+   "cls": {
+    "decal": 28
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 36,
+   "status": {
+    "approx": 36
+   }
+  },
+  "bc912ea43200fee": {
+   "bo3_types": {
+    "lit_micro_tile_blend": 2
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "bccbdb9cb2e6fa9": {
+   "bo3_types": {
+    "lit_advanced": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "bd7c0d6837d2c49": {
+   "bo3_types": {
+    "lit": 4
+   },
+   "cls": {
+    "opaque": 4
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "bd967ef428a3cbd": {
+   "bo3_types": {
+    "lit_detail_alphatest_advanced": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "exact": 1
+   }
+  },
+  "bf6115a08f561da": {
+   "bo3_types": {
+    "lit_micro_tile_blend_advanced": 4
+   },
+   "cls": {
+    "opaque": 4
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "c0322fc08a9ad0b": {
+   "bo3_types": {
+    "lit_decal_diffuse": 7
+   },
+   "cls": {
+    "decal": 7
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 7,
+   "status": {
+    "approx": 7
+   }
+  },
+  "c041b334002f008": {
+   "bo3_types": {
+    "lit_micro_tile_blend_advanced": 160,
+    "lit_micro_tile_blend_plus": 2
+   },
+   "cls": {
+    "opaque": 158
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 162,
+   "status": {
+    "approx": 1,
+    "exact": 161
+   }
+  },
+  "c08ad6ce2309c01": {
+   "bo3_types": {
+    "vegetation": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "c0b7e27ee75f41c": {
+   "bo3_types": {
+    "lit_alphatest_plus": 4
+   },
+   "cls": {
+    "alphatest": 4
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "c12310bdb81e01c": {
+   "bo3_types": {
+    "lit_decal_plus": 4
+   },
+   "cls": {
+    "decal": 3
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "c1305073b8a188e": {
+   "bo3_types": {
+    "glass_nocolor": 1
+   },
+   "cls": {
+    "blend": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "c1bc8caf90ec6b3": {
+   "bo3_types": {
+    "lit_decal_reveal": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "c216e720254e98f": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 2
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "exact": 2
+   }
+  },
+  "c227ce12b17381a": {
+   "bo3_types": {
+    "lit_alphatest_plus": 2
+   },
+   "cls": {
+    "blend": 2
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "c33cb9320b99a5e": {
+   "bo3_types": {
+    "lit_detail_alphatest": 5
+   },
+   "cls": {
+    "alphatest": 5
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 5,
+   "status": {
+    "approx": 5
+   }
+  },
+  "c389e74597f429b": {
+   "bo3_types": {
+    "lit_detail_advanced_fullspec": 5
+   },
+   "cls": {
+    "opaque": 5
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 5,
+   "status": {
+    "approx": 5
+   }
+  },
+  "c3a68bd2cf17bf9": {
+   "bo3_types": {
+    "lit_detail_plus": 2
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "c3e881733cc0cf2": {
+   "bo3_types": {
+    "lit_decal_plus": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "c4415b042ea5556": {
+   "bo3_types": {
+    "glass": 1
+   },
+   "cls": {
+    "blend": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "c452806fa3f607": {
+   "bo3_types": {
+    "lit_alphatest_plus": 20
+   },
+   "cls": {
+    "alphatest": 20
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 20,
+   "status": {
+    "exact": 20
+   }
+  },
+  "c51401e5d0f6d13": {
+   "bo3_types": {
+    "lit_micro_tile_blend_advanced": 4
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "c560462a04285e3": {
+   "bo3_types": {
+    "lit_detail_advanced_fullspec": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "c70972ad71a609e": {
+   "bo3_types": {
+    "lit_alphatest_advanced": 4
+   },
+   "cls": {
+    "alphatest": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "c71ecad957dfd25": {
+   "bo3_types": {
+    "lit_micro_tile_blend_advanced": 4
+   },
+   "cls": {
+    "opaque": 4
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "c798857a83c8d60": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 2
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "c811431ed4ce96e": {
+   "bo3_types": {
+    "lit_alphatest_advanced_fullspec": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "c83aeab1ccefdb2": {
+   "bo3_types": {
+    "lit_detail_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "c8aec3bf5abecc4": {
+   "bo3_types": {
+    "lit_detail_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "c8b27b01bcbad37": {
+   "bo3_types": {
+    "lit_detail_advanced": 2
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "c9f18b591b84dca": {
+   "bo3_types": {
+    "lit_detail_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "ca49d55b44f427": {
+   "bo3_types": {
+    "lit_decal_reveal": 6
+   },
+   "cls": {
+    "decal": 5
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 6,
+   "status": {
+    "approx": 6
+   }
+  },
+  "ca7ad3b94085e21": {
+   "bo3_types": {
+    "lit": 7
+   },
+   "cls": {
+    "opaque": 7
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 7,
+   "status": {
+    "approx": 7
+   }
+  },
+  "ca887a501f1b58b": {
+   "bo3_types": {
+    "lit_detail_plus": 48
+   },
+   "cls": {
+    "opaque": 44
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 48,
+   "status": {
+    "exact": 48
+   }
+  },
+  "ca89a2681cb3329": {
+   "bo3_types": {
+    "lit_micro_tile_triple_mix_advanced": 7
+   },
+   "cls": {
+    "opaque": 5
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 7,
+   "status": {
+    "approx": 7
+   }
+  },
+  "ca9f44b42a37ab3": {
+   "bo3_types": {
+    "lit_detail_advanced": 15
+   },
+   "cls": {
+    "opaque": 15
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 15,
+   "status": {
+    "approx": 15
+   }
+  },
+  "cb2d06581441913": {
+   "bo3_types": {
+    "glass_nocolor": 1
+   },
+   "cls": {
+    "blend": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "cc119ae60525a91": {
+   "bo3_types": {
+    "lit_alphatest_plus": 2
+   },
+   "cls": {
+    "alphatest": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "cc72245358c6b13": {
+   "bo3_types": {
+    "glass": 46,
+    "lit_transparent": 1
+   },
+   "cls": {
+    "blend": 44
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 47,
+   "status": {
+    "exact": 47
+   }
+  },
+  "ccdf3322003e6a8": {
+   "bo3_types": {
+    "lit_alphatest_plus": 7
+   },
+   "cls": {
+    "blend": 7
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 7,
+   "status": {
+    "approx": 7
+   }
+  },
+  "cd2b8635cb9f6df": {
+   "bo3_types": {
+    "vegetation_plus": 2
+   },
+   "cls": {
+    "alphatest": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "ce3cd4ab7f87a97": {
+   "bo3_types": {
+    "lit_decal_reveal_plus": 5
+   },
+   "cls": {
+    "decal": 5
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 5,
+   "status": {
+    "approx": 5
+   }
+  },
+  "cec21344d09dc23": {
+   "bo3_types": {
+    "vegetation": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "cf024e9ff05d3ed": {
+   "bo3_types": {
+    "lit_decal_reveal_advanced": 22
+   },
+   "cls": {
+    "decal": 20
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 22,
+   "status": {
+    "approx": 22
+   }
+  },
+  "cf474f90091054b": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "d0b53710c6363a9": {
+   "bo3_types": {
+    "lit_plus": 32
+   },
+   "cls": {
+    "opaque": 31
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 32,
+   "status": {
+    "exact": 32
+   }
+  },
+  "d0d1569a147e931": {
+   "bo3_types": {
+    "lit_micro_tile_mix_globaltint_plus": 5
+   },
+   "cls": {
+    "opaque": 5
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 5,
+   "status": {
+    "approx": 5
+   }
+  },
+  "d123eb64b9af1e7": {
+   "bo3_types": {
+    "lit_plus": 4
+   },
+   "cls": {
+    "opaque": 4
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "d171ca537e76bac": {
+   "bo3_types": {
+    "lit_decal_reveal_plus": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "d1cbd0bd1df15cb": {
+   "bo3_types": {
+    "lit_decal_diffuse_reveal": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "d2ed82ac60f1f7d": {
+   "bo3_types": {
+    "vegetation": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "d34d64d47831d6b": {
+   "bo3_types": {
+    "lit_plus": 2
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "d4345cf4b6e709f": {
+   "bo3_types": {
+    "lit_alphatest_advanced": 4
+   },
+   "cls": {
+    "alphatest": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "d468750db9bbb7": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "d543a843b98dd2a": {
+   "bo3_types": {
+    "lit_decal_reveal": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "d56ee567774b6d5": {
+   "bo3_types": {
+    "lit_decal_diffuse_reveal": 34
+   },
+   "cls": {
+    "decal": 32
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 34,
+   "status": {
+    "exact": 34
+   }
+  },
+  "d5cd87ad569dfff": {
+   "bo3_types": {
+    "vegetation": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "d5ea92834c1f285": {
+   "bo3_types": {
+    "lit_plus": 6
+   },
+   "cls": {
+    "opaque": 4
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 6,
+   "status": {
+    "approx": 6
+   }
+  },
+  "d616c6e15d32f7c": {
+   "bo3_types": {
+    "lit_decal_diffuse_reveal": 4
+   },
+   "cls": {
+    "decal": 4
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "d661d32f2236b85": {
+   "bo3_types": {
+    "lit_decal": 3
+   },
+   "cls": {
+    "decal": 3
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "d6a88b6b5b05345": {
+   "bo3_types": {
+    "lit_micro_tile_triple_mix_advanced": 2
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "d6e8bbb93e7fe48": {
+   "bo3_types": {
+    "lit": 2
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "exact": 2
+   }
+  },
+  "d7195fcb515885": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 2
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "d71dc39f33f8e18": {
+   "bo3_types": {
+    "lit_plus": 11
+   },
+   "cls": {
+    "opaque": 11
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 11,
+   "status": {
+    "exact": 11
+   }
+  },
+  "d71fb01d78ed2fb": {
+   "bo3_types": {
+    "lit": 1,
+    "lit_backlit_plus": 2,
+    "lit_plus": 19
+   },
+   "cls": {
+    "alphatest": 3,
+    "opaque": 18
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 22,
+   "status": {
+    "approx": 22
+   }
+  },
+  "d77290a6178908e": {
+   "bo3_types": {
+    "lit_detail_decal_reveal": 35
+   },
+   "cls": {
+    "decal": 28
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 35,
+   "status": {
+    "exact": 35
+   }
+  },
+  "d870cf1134f761d": {
+   "bo3_types": {
+    "glass_nocolor": 1
+   },
+   "cls": {
+    "blend": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "d8d64ecda4d1378": {
+   "bo3_types": {
+    "lit_backlit": 1,
+    "lit_backlit_plus": 8
+   },
+   "cls": {
+    "alphatest": 1,
+    "emissive": 8
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 9,
+   "status": {
+    "approx": 9
+   }
+  },
+  "d8f08dd2439025f": {
+   "bo3_types": {
+    "glass_nocolor": 13
+   },
+   "cls": {
+    "blend": 13
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 13,
+   "status": {
+    "approx": 13
+   }
+  },
+  "d9558799ddbced7": {
+   "bo3_types": {
+    "lit_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "d9e7d969b59de65": {
+   "bo3_types": {
+    "lit_advanced_fullspec": 37
+   },
+   "cls": {
+    "opaque": 35
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 37,
+   "status": {
+    "exact": 37
+   }
+  },
+  "da408cabd3a2f0f": {
+   "bo3_types": {
+    "glass_nocolor": 1
+   },
+   "cls": {
+    "blend": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "da996bb64f23bbe": {
+   "bo3_types": {
+    "lit_micro_tile_blend_advanced": 8
+   },
+   "cls": {
+    "opaque": 8
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 8,
+   "status": {
+    "approx": 1,
+    "exact": 7
+   }
+  },
+  "dbc7f1018bec624": {
+   "bo3_types": {
+    "lit_micro_tile_blend_advanced": 1
+   },
+   "cls": {
+    "blend": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "dc77030bf8fe62c": {
+   "bo3_types": {
+    "lit_detail_advanced": 1
+   },
+   "cls": {},
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "dd68eceee893c1c": {
+   "bo3_types": {
+    "lit_detail_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "dd985eee8071334": {
+   "bo3_types": {
+    "vegetation": 9
+   },
+   "cls": {
+    "alphatest": 9
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 9,
+   "status": {
+    "approx": 9
+   }
+  },
+  "ddcb7070ee57d34": {
+   "bo3_types": {
+    "lit_decal_reveal": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "dde89d661aa49d7": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "df4b82d6f4b6162": {
+   "bo3_types": {
+    "lit_detail_plus": 3
+   },
+   "cls": {
+    "opaque": 3
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "dfb1f22d9622947": {
+   "bo3_types": {
+    "lit_alphatest": 2
+   },
+   "cls": {
+    "alphatest": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "e0899dd082ec4c5": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "e0ab1e830ad39d9": {
+   "bo3_types": {
+    "lit_decal_diffuse_spec_gloss_reveal": 11
+   },
+   "cls": {
+    "decal": 8
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 11,
+   "status": {
+    "exact": 11
+   }
+  },
+  "e0ad3ae01c04ac8": {
+   "bo3_types": {
+    "lit_plus": 2
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "e17efddd22375ff": {
+   "bo3_types": {
+    "lit_micro_tile_triple_mix_advanced": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "e199864eb085512": {
+   "bo3_types": {
+    "lit_decal": 20
+   },
+   "cls": {
+    "decal": 19
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 20,
+   "status": {
+    "approx": 20
+   }
+  },
+  "e1eb19176957273": {
+   "bo3_types": {
+    "lit_detail": 2
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "e1f14adce130642": {
+   "bo3_types": {
+    "glass": 4
+   },
+   "cls": {
+    "blend": 3
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "e208d4089a3484a": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "e2f1f91f0d744d9": {
+   "bo3_types": {
+    "vegetation_plus": 2
+   },
+   "cls": {
+    "alphatest": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "e30ab8f2f973e": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 5
+   },
+   "cls": {
+    "opaque": 5
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 5,
+   "status": {
+    "approx": 5
+   }
+  },
+  "e373bab57264656": {
+   "bo3_types": {
+    "lit": 2
+   },
+   "cls": {
+    "unknown_0e_14": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "e3cc9486b726916": {
+   "bo3_types": {
+    "lit_decal_reveal_plus": 2
+   },
+   "cls": {
+    "decal": 2
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "e3e0eff176d2213": {
+   "bo3_types": {
+    "lit_advanced": 2
+   },
+   "cls": {
+    "blend": 2
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "e457147e9c121ee": {
+   "bo3_types": {
+    "lit_detail": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "e4796bd5c1f1aea": {
+   "bo3_types": {
+    "lit_alphatest_advanced_fullspec": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "e4b585d71863881": {
+   "bo3_types": {
+    "lit_decal_reveal_plus": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "e597592a903c267": {
+   "bo3_types": {
+    "lit_decal": 2
+   },
+   "cls": {
+    "decal": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "e60963fac777352": {
+   "bo3_types": {
+    "vegetation": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "exact": 1
+   }
+  },
+  "e6328376711566b": {
+   "bo3_types": {
+    "lit_transparent": 9
+   },
+   "cls": {
+    "blend": 5
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 9,
+   "status": {
+    "approx": 9
+   }
+  },
+  "e66a409c0e77d09": {
+   "bo3_types": {
+    "lit_emissive_scroll_advanced_fullspec_camo": 2
+   },
+   "cls": {
+    "blend": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "e90eb14c5f14ca2": {
+   "bo3_types": {
+    "lit_decal_diffuse": 125
+   },
+   "cls": {
+    "decal": 119
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 125,
+   "status": {
+    "exact": 125
+   }
+  },
+  "e91f80d4809eb93": {
+   "bo3_types": {
+    "lit_detail_plus": 16
+   },
+   "cls": {
+    "opaque": 10
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 16,
+   "status": {
+    "approx": 16
+   }
+  },
+  "e94927deaf140e": {
+   "bo3_types": {
+    "lit": 2
+   },
+   "cls": {
+    "blend": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "e99972e90bd6574": {
+   "bo3_types": {
+    "lit": 3,
+    "lit_plus": 15
+   },
+   "cls": {
+    "emissive": 12
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 18,
+   "status": {
+    "approx": 18
+   }
+  },
+  "ea12472d0a585c5": {
+   "bo3_types": {
+    "lit_decal_micro_tile_mix_advanced": 2
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "eaf6071e33d7b29": {
+   "bo3_types": {
+    "lit_decal": 679,
+    "lit_decal_diffuse": 3
+   },
+   "cls": {
+    "decal": 640
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 682,
+   "status": {
+    "approx": 3,
+    "exact": 679
+   }
+  },
+  "eaf9ed838aab59a": {
+   "bo3_types": {
+    "lit_alphatest_advanced": 1
+   },
+   "cls": {
+    "alphatest": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "ec2843c0c312659": {
+   "bo3_types": {
+    "lit_detail_plus": 11
+   },
+   "cls": {
+    "opaque": 8
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 11,
+   "status": {
+    "approx": 11
+   }
+  },
+  "ec6ec5cc11a4909": {
+   "bo3_types": {
+    "lit_micro_tile_mix_globaltint_plus": 4
+   },
+   "cls": {
+    "opaque": 4
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "ed90107da1f3c54": {
+   "bo3_types": {
+    "lit_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "ee6baebcf6b0850": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 2
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "eeb8e934e58d24b": {
+   "bo3_types": {
+    "lit_detail_alphatest_plus": 2
+   },
+   "cls": {
+    "alphatest": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "eee4bca9e2133ad": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "efaea280fc7b24a": {
+   "bo3_types": {
+    "lit_advanced": 80
+   },
+   "cls": {
+    "opaque": 80
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 80,
+   "status": {
+    "approx": 80
+   }
+  },
+  "f07430bd4666b50": {
+   "bo3_types": {
+    "lit_detail_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "f0dc7d0a756a6d": {
+   "bo3_types": {
+    "lit_alphatest_advanced": 15
+   },
+   "cls": {
+    "alphatest": 15
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 15,
+   "status": {
+    "approx": 15
+   }
+  },
+  "f33e397fad8da28": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 3
+   },
+   "cls": {
+    "opaque": 3
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "f53326c6040d04": {
+   "bo3_types": {
+    "lit_decal_diffuse_reveal": 26
+   },
+   "cls": {
+    "decal": 26
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 26,
+   "status": {
+    "exact": 26
+   }
+  },
+  "f56ffd47613968": {
+   "bo3_types": {
+    "lit_detail_alphatest": 3
+   },
+   "cls": {
+    "alphatest": 3
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "f5d4a01bccde743": {
+   "bo3_types": {
+    "lit": 37,
+    "lit_backlit": 14
+   },
+   "cls": {
+    "alphatest": 8,
+    "opaque": 37
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 51,
+   "status": {
+    "approx": 51
+   }
+  },
+  "f60add041e3dbed": {
+   "bo3_types": {
+    "lit_decal": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "f706c3898995e6b": {
+   "bo3_types": {
+    "lit_detail_decal_reveal_plus": 5
+   },
+   "cls": {
+    "decal": 5
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 5,
+   "status": {
+    "exact": 5
+   }
+  },
+  "f76cbbbfac9ec77": {
+   "bo3_types": {
+    "lit": 2
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "f8066c36aa96aa2": {
+   "bo3_types": {
+    "lit_advanced_fullspec": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "f81eb11d84cde22": {
+   "bo3_types": {
+    "lit_decal": 1
+   },
+   "cls": {
+    "decal": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "f82c9172869384b": {
+   "bo3_types": {
+    "lit_micro_tile_blend_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "fa074c5bcf57c2a": {
+   "bo3_types": {
+    "vegetation": 2
+   },
+   "cls": {
+    "alphatest": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "fb5f678bebf68d2": {
+   "bo3_types": {
+    "lit_detail": 44
+   },
+   "cls": {
+    "opaque": 37
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 44,
+   "status": {
+    "exact": 44
+   }
+  },
+  "fbd6582fc66b6c2": {
+   "bo3_types": {
+    "lit_detail_decal_reveal": 3
+   },
+   "cls": {
+    "decal": 3
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "approx": 3
+   }
+  },
+  "fbfbda794c4c78b": {
+   "bo3_types": {
+    "lit_plus": 3
+   },
+   "cls": {
+    "opaque": 3
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 3,
+   "status": {
+    "exact": 3
+   }
+  },
+  "fc306e01a2c703f": {
+   "bo3_types": {
+    "lit_detail_plus": 2
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  },
+  "fd5a9928036c333": {
+   "bo3_types": {
+    "lit_emissive_scroll": 4
+   },
+   "cls": {
+    "emissive": 4
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "fe9627e1fffe887": {
+   "bo3_types": {
+    "lit_alphatest_plus": 10
+   },
+   "cls": {
+    "alphatest": 10
+   },
+   "maps": [
+    "mp_sm_berlin_tunnel",
+    "wz_zoo"
+   ],
+   "materials": 10,
+   "status": {
+    "exact": 10
+   }
+  },
+  "fed44a8be8c6d26": {
+   "bo3_types": {
+    "vegetation_plus": 11
+   },
+   "cls": {
+    "alphatest": 11
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 11,
+   "status": {
+    "approx": 11
+   }
+  },
+  "fef2fc723c1e683": {
+   "bo3_types": {
+    "lit_plus": 1
+   },
+   "cls": {
+    "opaque": 1
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 1,
+   "status": {
+    "approx": 1
+   }
+  },
+  "ff0d39bc56dce54": {
+   "bo3_types": {
+    "lit_micro_tile_triple_mix_advanced": 4
+   },
+   "cls": {
+    "opaque": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 4,
+   "status": {
+    "approx": 4
+   }
+  },
+  "ff696b2108a8935": {
+   "bo3_types": {
+    "lit_alphatest_advanced": 2
+   },
+   "cls": {
+    "blend": 2
+   },
+   "maps": [
+    "wz_zoo"
+   ],
+   "materials": 2,
+   "status": {
+    "approx": 2
+   }
+  }
+ },
+ "techsets_seen": 474
+}
