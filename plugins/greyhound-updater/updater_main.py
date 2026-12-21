@@ -1,0 +1,63 @@
+"""Greyhound Updater: Diagnostics > Check for updates (2026-12-21; it lived in the Cold War Map Kit before).
+
+    python updater_main.py update-check      this build and the newest Greyhound release on GitHub (JSON, for the card; only when clicked)
+    python updater_main.py update            download the newest release, check its SHA-256, put it in this Greyhound's place (a window shows each step)
+    python updater_main.py update-rollback   the previous version back in this folder's place (only when one is still beside this Greyhound)
+    python updater_main.py doctor            what this plug-in needs and whether this PC has it (doctor.json)
+
+As a Greyhound plugin: Greyhound.exe plugin run greyhound-updater <command>
+"""
+import sys
+from pathlib import Path
+
+_HERE = Path(__file__).resolve().parent   # the bundled runtime's ._pth does not add the script folder to sys.path
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+
+if __name__ == '__main__' and sys.argv[1:2] == ['doctor']:          # before anything else is imported: it must answer on a PC that lacks things
+    import doctor
+    sys.exit(doctor.main())
+
+import argparse  # noqa: E402
+import json  # noqa: E402
+
+import updater  # noqa: E402
+
+
+def cmd_update_check(a):
+    """Diagnostics > Check for updates: this build, the newest release, newer or not (JSON for the card; only on click)"""
+    r = updater.check()
+    r['last'] = updater.last_result()
+    print(json.dumps(r))
+    return 0
+
+
+def cmd_update(a):
+    """the Update button: the full newest release, checked, put in this Greyhound's place; your settings and exports move over"""
+    rc = updater.update()
+    if rc:
+        input('Press Enter to close')
+    return rc
+
+
+def cmd_update_rollback(a):
+    """the previous version back in this Greyhound's place"""
+    rc = updater.rollback()
+    if rc:
+        input('Press Enter to close')
+    return rc
+
+
+def main():
+    ap = argparse.ArgumentParser(prog='updater_main.py', description='Greyhound Updater')
+    sub = ap.add_subparsers(dest='cmd', required=True)
+    sub.add_parser('update-check', help='Diagnostics > Check for updates: this build and the newest release (JSON)').set_defaults(fn=cmd_update_check)
+    sub.add_parser('update', help="download the newest release, check it, put it in this Greyhound's place (settings and exports move over)").set_defaults(fn=cmd_update)
+    sub.add_parser('update-rollback', help='put the previous version back').set_defaults(fn=cmd_update_rollback)
+    sub.add_parser('doctor', help='what this plug-in needs and whether this PC has it')
+    a = ap.parse_args()
+    return a.fn(a)
+
+
+if __name__ == '__main__':
+    sys.exit(main())

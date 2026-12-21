@@ -1,0 +1,4 @@
+{
+ "repo": "Kxboo/Greyhound",
+ "note": "Greyhound > Diagnostics > Check for updates reads the newest GitHub release of this repository (its Greyhound-*.zip + .zip.sha256)."
+}

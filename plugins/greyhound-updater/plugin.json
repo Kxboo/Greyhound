@@ -1,0 +1,51 @@
+{
+  "schema": "greyhound-plugin-v1",
+  "id": "greyhound-updater",
+  "name": "Greyhound Updater",
+  "version": "0.1.0",
+  "api": 2,
+  "description": "Diagnostics > Check for updates: finds the newest Greyhound release on GitHub, checks its SHA-256 and puts it in this Greyhound's place; your settings, exports and caches move over.",
+  "author": "greyhound",
+  "games": [],
+  "runtime": "python",
+  "entry": "updater_main.py",
+  "requires": [],
+  "needs": [],
+  "provides": [
+    "greyhound.update"
+  ],
+  "commands": [
+    {
+      "name": "update-check",
+      "description": "Diagnostics > Check for updates: this build and the newest Greyhound release on GitHub (JSON, for the card). Only when clicked.",
+      "args": [
+        "update-check"
+      ],
+      "detached": false
+    },
+    {
+      "name": "update",
+      "description": "Download the newest Greyhound release, check its SHA-256 and put it in this Greyhound's place; your settings, exports and caches move over (a window shows each step).",
+      "args": [
+        "update"
+      ],
+      "detached": true
+    },
+    {
+      "name": "update-rollback",
+      "description": "Put the previous Greyhound version back in this folder's place (your settings and exports move with it).",
+      "args": [
+        "update-rollback"
+      ],
+      "detached": true
+    },
+    {
+      "name": "doctor",
+      "description": "What this plug-in needs and whether this PC has it (Check on the plug-in card: doctor.json).",
+      "args": [
+        "doctor"
+      ],
+      "detached": false
+    }
+  ]
+}
