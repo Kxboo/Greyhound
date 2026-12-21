@@ -7,13 +7,16 @@
 #include <cctype>
 #include <sstream>
 #include <thread>
+#include <iterator>
 #include <shlobj.h>
 #include <shobjidl.h>
 #include "assets/CoDAssets.h"
+#include "cli/PluginHost.h"
 #include "assets/AssetSearch.h"
 #include "assets/preview/PreviewData.h"
 #include "games/black_ops_4/capture/BO4CaptureModes.h"
 #include "assets/SalukiNameDatabase.h"
+#include "games/black_ops_4/offline/BO4Offline.h"
 #include "SettingsManager.h"
 #include "FileSystems.h"
 #include "Strings.h"
@@ -148,6 +151,7 @@ namespace
         case SupportedGames::BlackOps2: return "Black Ops II";
         case SupportedGames::BlackOps3: return "Black Ops III";
         case SupportedGames::BlackOps4: return "Black Ops 4";
+        case SupportedGames::BlackOps4Offline: return "Black Ops 4 (offline)";
         case SupportedGames::BlackOpsCW: return "Black Ops Cold War";
         case SupportedGames::ModernWarfare: return "Modern Warfare";
         case SupportedGames::ModernWarfare2: return "Modern Warfare 2";
@@ -341,8 +345,11 @@ void UiBridge::OnMessage(const std::string& Text, const std::vector<std::string>
         if (FromPopup && Command != "app.init" && Command != "app.ready" && Command != "app.theme" &&
             Command != "preview.ready" && Command != "preview.dock")
             throw std::runtime_error("This action belongs to the Library window.");
+        CurrentId = Id;
+        ReplyLater = false;
         const auto Result = Dispatch(Command, Args, Files);
-        if (!Id.is_null()) Reply(Id, true, Result);
+        if (!Id.is_null() && !ReplyLater) Reply(Id, true, Result);
+        ReplyLater = false;
     }
     catch (const std::exception& E)
     {
@@ -462,6 +469,47 @@ json UiBridge::Dispatch(const std::string& Command, const json& Args, const std:
         StartLoad(Files[0]);
         return true;
     }
+    // ---- offline maps (Black Ops 4 read from the install's files; games/black_ops_4/offline)
+    // Listing opens the install's storage, so it runs off the window thread and arrives as the "offline.maps" event.
+    if (Command == "offline.maps")
+    {
+        static json Listed;
+        static bool Pending = false;
+        if (Args.value("refresh", false)) Listed = nullptr;
+        if (Listed.is_object()) return Listed;
+        if (Pending || Busy || Loading) return { {"pending", true} };
+        Pending = true;
+        const auto Life = Alive;
+        std::thread([this, Life]
+        {
+            json Result;
+            { std::lock_guard<std::mutex> Access(DataAccess); Result = BO4Offline::Maps(); }
+            Target.Invoke([this, Life, Result]
+            {
+                Pending = false;
+                if (!Life->load()) return;
+                Listed = Result;
+                Emit("offline.maps", Result);
+            });
+        }).detach();
+        return { {"pending", true} };
+    }
+    if (Command == "offline.chooseInstall")
+    {
+        const auto Folder = PickFolder("Choose the Black Ops 4 folder (it holds BlackOps4.exe and Data)", BO4Offline::Install());
+        if (Folder.empty()) return false;
+        if (!BO4Offline::IsInstall(Folder))
+            throw std::runtime_error("That is not a Black Ops 4 install: it has no .build.info and Data folder.");
+        SettingsManager::SetSetting("bo4offlineinstall", Folder);
+        return true;
+    }
+    if (Command == "offline.load")
+    {
+        const auto Map = Args.value("map", std::string());
+        if (Busy || Loading || Map.empty()) return false;
+        StartLoad("", Map);
+        return true;
+    }
     if (Command == "game.clear")
     {
         if (Busy || Loading) return false;
@@ -551,6 +599,27 @@ json UiBridge::Dispatch(const std::string& Command, const json& Args, const std:
                 : "Exported " + WithCommas(Assets.size() - Failed) + " assets" + (Failed ? ", " + WithCommas(Failed) + " failed." : ".");
             const auto GamePath = FileSystems::CombinePath(CoDAssets::ExportRoot(), CoDAssets::GameFolderName());
             Result.Path = IsDirectory(GamePath) ? GamePath : CoDAssets::ExportRoot();
+            // "Export for Black Ops 3": the job's Open folder button goes to the package (install.bat is in it).
+            if (!Result.Cancelled && IsDirectory(CoDAssets::LatestBo3Package))
+            {
+                Result.Path = CoDAssets::LatestBo3Package;
+                Result.Status += " Black Ops 3 package ready: open the folder and run install.bat.";
+            }
+            else if (!Result.Cancelled && Result.Ok && CoDAssets::GameID == SupportedGames::BlackOpsCW &&
+                SettingsManager::GetSetting("export_bo3_ready", "false") == "true")
+            {
+                const auto Plugins = PluginHost::Discover();
+                const auto* Maker = PluginHost::FindProvider(Plugins, "bo3.package");
+                Result.Status += Maker ? " The Black Ops 3 package was not made: see " + (PluginHost::DataDir(*Maker) / "plugin.log").string() + "."
+                                       : std::string(" The Black Ops 3 package was not made: no plugin that makes Black Ops 3 packages is installed.");
+            }
+            // Settings > Terrain: what the terrain export made (the TIN package with its height error, the source data), or why it could not.
+            if (!Result.Cancelled && !CoDAssets::LatestTerrainStatus.empty() &&
+                std::all_of(Assets.begin(), Assets.end(), [](const CoDAsset_t* Asset) { return Asset->AssetType == WraithAssetType::Terrain; }))
+            {
+                Result.Status = CoDAssets::LatestTerrainStatus;
+                if (IsDirectory(CoDAssets::LatestTerrainPackage)) Result.Path = CoDAssets::LatestTerrainPackage;
+            }
             if (Assets.size() == 1 && Assets[0]->AssetType == WraithAssetType::Material &&
                 static_cast<const CoDMaterial_t*>(Assets[0])->IsVolumeDecal && !Result.Cancelled)
             {
@@ -603,7 +672,7 @@ json UiBridge::Dispatch(const std::string& Command, const json& Args, const std:
     }
 
     // ---- tools
-    if (Command == "tools.run") { RunTool(Args.value("tool", std::string())); return true; }
+    if (Command == "tools.run") { RunTool(Args.value("tool", std::string()), Args.value("profile", std::string())); return true; }
     if (Command == "tools.bo4Modes")
     {
         char Override[16]{};
@@ -614,6 +683,124 @@ json UiBridge::Dispatch(const std::string& Command, const json& Args, const std:
         for (auto& Mode : BO4Diagnostics::BO4CaptureModes)
             Modes.push_back({ {"label", Strings::ToNormalString(Mode.Label)}, {"hint", Strings::ToNormalString(Mode.Hint)} });
         return { {"selected", Selected}, {"overridden", Overridden}, {"modes", Modes} };
+    }
+
+    // ---- plugins (folders with a plugin.json; see cli/PluginHost.h)
+    if (Command == "plugins.list")
+    {
+        json List = json::array();
+        for (const auto& P : PluginHost::Discover()) List.push_back(PluginHost::ToJson(P));
+        return List;
+    }
+    if (Command == "plugins.run")
+    {
+        const auto All = PluginHost::Discover();
+        const auto* P = PluginHost::Find(All, Args.value("id", std::string()));
+        if (P == nullptr) return { {"ok", false}, {"message", "no such plugin"} };
+        std::string Message;
+        const auto Cmd = Args.value("command", std::string());
+        std::vector<std::string> Run = Cmd.empty() ? std::vector<std::string>{} : std::vector<std::string>{ Cmd };
+        if (Args.contains("args") && Args["args"].is_array())          // (2026-12-17) a plugin page passes its options with the command
+            for (const auto& A : Args["args"])
+                if (A.is_string()) Run.push_back(A.get<std::string>());
+        const int Code = PluginHost::Run(*P, Run, true, &Message);
+        return { {"ok", Code != -1}, {"message", Message} };
+    }
+    // (2026-12-17) a plugin page's own files (its card module, its pictures): a text file INSIDE that plugin's folder, nothing else
+    if (Command == "plugins.file")
+    {
+        const auto All = PluginHost::Discover();
+        const auto* P = PluginHost::Find(All, Args.value("id", std::string()));
+        if (P == nullptr) return { {"ok", false}, {"message", "no such plugin"} };
+        const auto Rel = Args.value("path", std::string());
+        if (Rel.empty() || Rel.find("..") != std::string::npos || Rel.find(':') != std::string::npos || Rel[0] == '/' || Rel[0] == '\\')
+            return { {"ok", false}, {"message", "not a path inside the plugin's folder"} };
+        std::error_code Ec;
+        const auto Root = std::filesystem::weakly_canonical(P->Dir, Ec);
+        const auto File = std::filesystem::weakly_canonical(P->Dir / Rel, Ec);
+        const auto RootText = Root.wstring(), FileText = File.wstring();
+        if (Ec || FileText.size() <= RootText.size() || FileText.compare(0, RootText.size(), RootText) != 0 ||
+            (FileText[RootText.size()] != L'\\' && FileText[RootText.size()] != L'/'))
+            return { {"ok", false}, {"message", "not a path inside the plugin's folder"} };
+        if (std::filesystem::file_size(File, Ec) > 4 * 1024 * 1024 || Ec)
+            return { {"ok", false}, {"message", "no such file, or larger than 4 MB"} };
+        std::ifstream In(File, std::ios::binary);
+        std::string Text((std::istreambuf_iterator<char>(In)), std::istreambuf_iterator<char>());
+        if (!In && !In.eof()) return { {"ok", false}, {"message", "could not read the file"} };
+        return { {"ok", true}, {"text", Text} };
+    }
+    // (2026-12-17) a plugin page's own settings: page_settings.json in that plugin's data folder (its Python side reads the same file),
+    // never in greyhound.json. "values" (an object) is merged in and saved; the whole object is returned.
+    if (Command == "plugins.settings")
+    {
+        const auto All = PluginHost::Discover();
+        const auto* P = PluginHost::Find(All, Args.value("id", std::string()));
+        if (P == nullptr) return { {"ok", false}, {"message", "no such plugin"} };
+        const auto File = PluginHost::DataDir(*P) / "page_settings.json";
+        json Values = json::object();
+        {
+            std::ifstream In(File, std::ios::binary);
+            if (In) { try { Values = json::parse(In); } catch (...) { Values = json::object(); } }
+            if (!Values.is_object()) Values = json::object();
+        }
+        if (Args.contains("values") && Args["values"].is_object())
+        {
+            for (auto& Item : Args["values"].items())
+                if (Item.value().is_string() || Item.value().is_boolean() || Item.value().is_number()) Values[Item.key()] = Item.value();
+            std::error_code Ec;
+            std::filesystem::create_directories(File.parent_path(), Ec);
+            std::ofstream Out(File, std::ios::binary | std::ios::trunc);
+            Out << Values.dump(1);
+            if (!Out) return { {"ok", false}, {"message", "could not save " + File.string()} };
+        }
+        return { {"ok", true}, {"values", Values} };
+    }
+    // A plugin command that answers a question: it is run to its end without a window and writes its answer
+    // as JSON into its own data folder, <command>.json; the page gets that answer. (The Map Kit's
+    // "export-status": which map is loaded, the name an export gets, what can be resumed and where.)
+    // (2026-12-21) run OFF the window thread (a question can take seconds: a GitHub check, a map's status, a doctor), one at a time (two
+    // questions to one plugin would share its answer file); the answer is this message's reply when it is done. "args" follow the command.
+    if (Command == "plugins.query")
+    {
+        const auto All = PluginHost::Discover();
+        const auto* Found = PluginHost::Find(All, Args.value("id", std::string()));
+        if (Found == nullptr) return { {"ok", false}, {"message", "no such plugin"} };
+        const auto Cmd = Args.value("command", std::string());
+        if (Cmd.empty() || Cmd.find_first_of("\\/.:") != std::string::npos) return { {"ok", false}, {"message", "no command"} };
+        std::vector<std::string> Run{ Cmd };
+        if (Args.contains("args") && Args["args"].is_array())
+            for (const auto& A : Args["args"])
+                if (A.is_string()) Run.push_back(A.get<std::string>());
+        const PluginHost::Plugin P = *Found;
+        const auto Answer = PluginHost::DataDir(P) / (Cmd + ".json");
+        const auto Life = Alive;
+        const auto Id = CurrentId;
+        ReplyLater = true;
+        std::thread([this, Life, Id, P, Run, Answer]
+        {
+            static std::mutex OneAtATime;
+            json Result;
+            {
+                std::lock_guard<std::mutex> Lock(OneAtATime);
+                std::error_code Ignored;
+                std::filesystem::remove(Answer, Ignored);
+                std::string Message;
+                const int Code = PluginHost::Run(P, Run, false, &Message);
+                std::ifstream In(Answer, std::ios::binary);
+                if (!In) Result = { {"ok", false}, {"message", Message.empty() ? "the plugin gave no answer (exit " + std::to_string(Code) + ")" : Message} };
+                else
+                {
+                    try { Result = { {"ok", true}, {"result", json::parse(In)} }; }
+                    catch (...) { Result = { {"ok", false}, {"message", "the plugin's answer could not be read"} }; }
+                }
+            }
+            Target.Invoke([this, Life, Id, Result]
+            {
+                if (!Life->load() || Id.is_null()) return;
+                Reply(Id, true, Result);
+            });
+        }).detach();
+        return json();
     }
 
     // ---- asset names
@@ -797,13 +984,17 @@ json UiBridge::State(bool Reset)
         for (auto& Item : Tally) Counts[Item.first] = Item.second;
         Total = CoDAssets::GameAssets->LoadedAssets.size();
 
-        std::string Path = LastLoadedFile;
+        const bool Offline = CoDAssets::GameID == SupportedGames::BlackOps4Offline;
+        const auto OfflineInfo = Offline ? BO4Offline::Summary() : json(nullptr);
+        std::string Path = Offline ? BO4Offline::Install() : LastLoadedFile;
         if (Path.empty() && CoDAssets::GameInstance != nullptr && CoDAssets::GameInstance->IsRunning())
             Path = CoDAssets::GameInstance->GetProcessPath();
         const bool File = !LastLoadedFile.empty();
         Game = {
             {"id", CoDAssets::GameFolderName()},
-            {"name", File ? FileSystems::GetFileName(LastLoadedFile) : std::string(GameName(CoDAssets::GameID))},
+            {"name", File ? FileSystems::GetFileName(LastLoadedFile) : Offline && OfflineInfo.is_object()
+                ? "Black Ops 4: " + OfflineInfo.value("title", std::string()) + " (offline)" : std::string(GameName(CoDAssets::GameID))},
+            {"offline", OfflineInfo},
             {"path", Path}, {"icon", GameIcon}, {"file", File},
             {"terrain", {{"modelPackages", !File && CoDAssets::TerrainExportProblem(false).empty()},
                          {"sourceCapture", !File && CoDAssets::TerrainExportProblem(true).empty()}}},
@@ -819,18 +1010,19 @@ json UiBridge::State(bool Reset)
     return Result;
 }
 
-void UiBridge::StartLoad(const std::string& File)
+void UiBridge::StartLoad(const std::string& File, const std::string& OfflineMap)
 {
     if (Busy || Loading) return;
     CancelPreview(true);
     Loading = true;
-    LoadingText = File.empty() ? "Looking for a running game..." : "Reading " + FileSystems::GetFileName(File) + "...";
+    LoadingText = !OfflineMap.empty() ? "Reading " + OfflineMap + " from the Black Ops 4 files (about a minute)..."
+        : File.empty() ? "Looking for a running game..." : "Reading " + FileSystems::GetFileName(File) + "...";
     View.clear();
     ViewGeneration++;
     GameIcon.clear();
     EmitState();
 
-    std::thread([this, File]
+    std::thread([this, File, OfflineMap]
     {
         std::lock_guard<std::mutex> Access(DataAccess);
         std::string Error;
@@ -839,7 +1031,12 @@ void UiBridge::StartLoad(const std::string& File)
         {
             CoDAssets::CleanUpGame();
             SalukiNameDatabase::AutoUpdate();
-            if (File.empty())
+            if (!OfflineMap.empty())
+            {
+                BO4Offline::Load(OfflineMap);
+                Ok = true;
+            }
+            else if (File.empty())
             {
                 const auto Result = CoDAssets::BeginGameMode();
                 Ok = Result == FindGameResult::Success;
@@ -856,14 +1053,21 @@ void UiBridge::StartLoad(const std::string& File)
                 else if (!Ok) Error = "Something went wrong while reading the file.";
             }
         }
-        catch (const std::exception& E) { Error = E.what(); Ok = Ok && CoDAssets::GameAssets != nullptr; }
+        catch (const std::exception& E)
+        {
+            Error = E.what(); Ok = Ok && CoDAssets::GameAssets != nullptr;
+            if (!OfflineMap.empty()) { Ok = false; CoDAssets::CleanUpGame(); }
+        }
         if (Ok && CoDAssets::GameAssets == nullptr) { Ok = false; if (Error.empty()) Error = "No assets were found."; }
 
         std::string Icon;
-        if (Ok && File.empty() && CoDAssets::GameInstance != nullptr)
+        if (Ok && !OfflineMap.empty())
+            Icon = IconDataUrl(FileSystems::CombinePath(BO4Offline::Install(), "BlackOps4.exe"));
+        else if (Ok && File.empty() && CoDAssets::GameInstance != nullptr)
             Icon = IconDataUrl(CoDAssets::GameInstance->GetProcessPath());
 
-        Target.Invoke([this, Ok, Error, File, Icon]
+        const bool WasOffline = !OfflineMap.empty();
+        Target.Invoke([this, Ok, Error, File, Icon, WasOffline]
         {
             Loading = false;
             LastLoadedFile = Ok ? File : "";
@@ -871,7 +1075,7 @@ void UiBridge::StartLoad(const std::string& File)
             if (Ok) View = CoDAssets::GameAssets->LoadedAssets;
             ViewGeneration++;
             EmitState(true);
-            if (!Error.empty()) Notice(File.empty() ? "Load game" : "Open file", Error);
+            if (!Error.empty()) Notice(WasOffline ? "Offline map" : File.empty() ? "Load game" : "Open file", Error);
             if (CloseRequested) Target.Close();
         });
     }).detach();
@@ -1015,7 +1219,8 @@ void UiBridge::OnTimer()
     if (Copy.AssetExport)
     {
         const uint64_t Done = CoDAssets::ExportedAssetsCount, Total = CoDAssets::AssetsToExportCount;
-        Copy.Status = CoDAssets::CanExportContinue
+        Copy.Status = CoDAssets::BuildingBo3Package ? "Building the Black Ops 3 package..."
+            : CoDAssets::CanExportContinue
             ? "Exported " + WithCommas(Done) + " of " + WithCommas(Total)
             : "Stopping after the current asset...";
     }
@@ -1028,16 +1233,24 @@ void UiBridge::OnTimer()
         if (i < View.size()) Emit("row", { {"i", i}, {"status", StatusKey(View[i]->AssetStatus)} });
 }
 
-void UiBridge::RunTool(const std::string& Tool)
+void UiBridge::RunTool(const std::string& Tool, const std::string& Profile)
 {
     if (!CanStart()) return;
+    if (!Profile.empty() && (Tool != "brushes" || Profile != "bo3_editable"))
+        throw std::runtime_error("Unknown export profile: " + Profile);
     if (Tool == "placements")
         StartJob("Placements", "Reading placements...", false, ExportJobs::ModelPlacements);
     else if (Tool == "brushes")
     {
         const auto Problem = ExportJobs::CheckRadiantBrushes();
         if (!Problem.empty()) { Notice("Radiant brushes", Problem); return; }
-        StartJob("Radiant brushes", "Capturing verified brush data...", false, ExportJobs::RadiantBrushes);
+        if (Profile == "bo3_editable")
+        {
+            if (CoDAssets::GameID != SupportedGames::BlackOps4)
+                throw std::runtime_error("The editable BO3 profile requires a loaded Black Ops 4 map.");
+            StartJob("Editable BO4 map", "Capturing editable surfaces and model placements...", false, ExportJobs::EditableBo4Map);
+        }
+        else StartJob("Radiant brushes", "Capturing verified brush data...", false, ExportJobs::RadiantBrushes);
     }
     else if (Tool == "modelsFromJson")
     {
@@ -1046,6 +1259,13 @@ void UiBridge::RunTool(const std::string& Tool)
         const auto File = PickFile("Select static or non-static model placement JSON", "JSON (*.json)|*.json;");
         if (File.empty()) return;
         StartJob("Models from JSON", "Preparing unique models...", true, [File](JobSink& Sink) { return ExportJobs::ModelsFromJson(File, Sink); });
+    }
+    else if (Tool == "reviewPortMaterials")
+    {
+        const auto File = PickFile("Select the Aperion log beside your exported bo4 folder", "Aperion log (*.txt)|*.txt;");
+        if (File.empty()) return;
+        StartJob("Review ported materials", "Checking packaged tools and captured material values...", false,
+            [File](JobSink& Sink) { return ExportJobs::ReviewPortMaterials(File, Sink); });
     }
     else if (Tool == "splineModels")
     {

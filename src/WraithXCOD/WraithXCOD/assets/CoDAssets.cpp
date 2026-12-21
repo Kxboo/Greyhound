@@ -4,8 +4,11 @@
 
 // The class we are implementing
 #include "assets/CoDAssets.h"
+#include "games/black_ops_4/offline/BO4Offline.h"
 #include "exporters/ModelBatchResume.h"
 #include "exporters/ModelBatchSelection.h"
+#include "exporters/BO4ModelImageSnapshot.h"
+#include "exporters/CWMaterialExport.h"
 #include "games/cold_war/placements/CWStaticPlacementFilter.h"
 #include "games/cold_war/placements/CWSplineModel.h"
 #include "games/cold_war/terrain/CWShaderContainer.h"
@@ -32,6 +35,37 @@
 static std::string ModelFileName(const std::string& Name)
 {
     return ModelExportNaming::FileStem(Name);
+}
+
+// Cold War LOD switch distances beside a model's level files: <model>.lods.json (2026-12-03). One row per game slot (slot 0 the
+// coarsest): far_distance = the farthest distance in inches the game draws that slot at (the model header's per-slot squared
+// distance, square-rooted); triangle_size = the slot's own +0x38 value, which is a typical triangle area, NOT a distance;
+// faces / verts of the slot; file_lod = the LOD number this run gives that slot's level file (_LOD<n>). Data for the
+// cold-war-bo3-materials plugin's early-cut check (BO3's linker ignores *LodDist). See docs/model-lod-numbering.md.
+static bool LodDistancesOnly()
+{
+    char Flag[8] = {};
+    return GetEnvironmentVariableA("GREYHOUND_LOD_DISTANCES_ONLY", Flag, sizeof Flag) > 0 && Flag[0] && Flag[0] != '0';
+}
+
+static void WriteLodDistances(const XModel_t& Model, const std::string& ExportPath, const std::string& AssetName, bool ReverseLods)
+{
+    const auto Ranks = ModelExportNaming::DetailRanks(Model.ModelLods);
+    nlohmann::json Slots = nlohmann::json::array();
+    for (size_t i = 0; i < Model.ModelLods.size(); ++i)
+    {
+        const auto& Lod = Model.ModelLods[i];
+        uint64_t Faces = 0, Verts = 0;
+        for (const auto& Surface : Lod.Submeshes) { Faces += Surface.FaceCount; Verts += Surface.VertexCount; }
+        Slots.push_back({ {"slot", i}, {"file_lod", ReverseLods ? Ranks[i] : static_cast<int>(i)},
+            {"far_distance", Lod.LodFarDistance}, {"triangle_size", Lod.LodDistance}, {"faces", Faces}, {"verts", Verts} });
+    }
+    nlohmann::json Out = { {"schema", "greyhound-lods-v1"}, {"model", AssetName}, {"game", "black_ops_cw"},
+        {"units", "inches"}, {"slot_order", "slot 0 is the coarsest"}, {"lod_scale", Model.LodScale}, {"slots", Slots} };
+    FileSystems::CreateDirectory(ExportPath);
+    const auto Path = FileSystems::CombinePath(ExportPath, ModelFileName(AssetName) + ".lods.json");
+    std::ofstream File(Path, std::ios::binary | std::ios::trunc);
+    File << Out.dump(1) << "\n";
 }
 
 // DirectX shader reflection is used by the TerrainGfx research exporter to
@@ -259,6 +293,14 @@ namespace
         if (ReportProgress)
             ReportProgress(42);
 
+        // The lean capture (GREYHOUND_TERRAIN_SHADER_ONLY) has no research files to seal: it is complete once it is organized.
+        char ShaderOnlySeal[8] = {};
+        if (GetEnvironmentVariableA("GREYHOUND_TERRAIN_SHADER_ONLY", ShaderOnlySeal, sizeof ShaderOnlySeal) != 0)
+        {
+            if (ReportProgress)
+                ReportProgress(100);
+            return true;
+        }
         const auto Progress = FileSystems::CombinePath(LogPath, "source_capture.progress");
         return RunTerrainPython("shared/capture/finalize_research_capture.py",
             { SourcePath, "--progress-file", Progress }, Progress, ReportProgress) == 0;
@@ -366,7 +408,12 @@ ExportStatusHandler CoDAssets::OnExportStatus = nullptr;
 
 // Set last path
 std::string CoDAssets::LatestExportPath = "";
+std::string CoDAssets::LatestBo3Package = "";
+std::atomic<bool> CoDAssets::BuildingBo3Package = false;
 bool CoDAssets::LatestTerrainFinalizationFailed = false;
+bool CoDAssets::TerrainCommandLine = false;
+std::string CoDAssets::LatestTerrainStatus = "";
+std::string CoDAssets::LatestTerrainPackage = "";
 
 // Set game directory
 std::string CoDAssets::GameDirectory = "";
@@ -443,6 +490,64 @@ std::map<uint32_t, std::string> SemanticHashes =
     { 0x7176BF2 , "aoMap" },
     { 0x6D0A6C98, "glossMap" },
     { 0xE9817F0D, "glossMap" },
+    // Cold War texture inputs recovered from the reflected DXIL resource names (hash: v = v * 33 ^ c).
+    { 0x23BA644F, "albedoRamp" },
+    { 0xC765B60B, "alphaMapDetail2" },
+    { 0xC765B60A, "alphaMapDetail3" },
+    { 0x4B36271D, "baseAlphaMap" },
+    { 0x52BD8CA8, "baseColor" },
+    { 0xE769428B, "boltFX" },
+    { 0xB6335586, "causticMap" },
+    { 0x18404211, "colorBodyMap" },
+    { 0xC154291, "coverageTexture" },
+    { 0xAEC8D61C, "depthOffsetMap" },
+    { 0xB0A8493D, "detailCavityMap" },
+    { 0xC5B170EC, "detailCavityMap1" },
+    { 0xC5B170EF, "detailCavityMap2" },
+    { 0xC5B170EE, "detailCavityMap3" },
+    { 0xC5B170E9, "detailCavityMap4" },
+    { 0x3832C5B0, "detailColorMap" },
+    { 0x5830E035, "detailColorMapSoftlightBase" },
+    { 0x3EDCE059, "detailMaskMap" },
+    { 0xE339C130, "dispFX" },
+    { 0x2D0BC3, "edgeAlphaMask" },
+    { 0xC0838455, "emissiveRamp" },
+    { 0xCDA1EB3, "fillMap" },
+    { 0xDECB4C87, "fireTexture" },
+    { 0x14BA5BF0, "frayMap" },
+    { 0x9E4CFF66, "geometryMap" },
+    { 0x5F910A44, "globalEmissiveMask" },
+    { 0x184D8420, "grassAlpha" },
+    { 0xB3A3205, "grassSpread" },
+    { 0x5959CA1D, "grassTex" },
+    { 0xB980BEB8, "horizonTexture" },
+    { 0xB2156341, "horizonTextureAlt" },
+    { 0x1ECB1F66, "hudTexture" },
+    { 0x8A5A9E34, "lensFilter" },
+    { 0xC2EB8749, "materialColorTexture" },
+    { 0x5DE331DF, "outlineTexture" },
+    { 0xA00414CA, "parallaxDepthMap" },
+    { 0xB13E70DD, "perceptualRoughnessBodyMap" },
+    { 0x19B1609F, "perceptualRoughnessMap2" },
+    { 0x3F8D1265, "probeNormalMap" },
+    { 0x13817CC0, "saturationMap" },
+    { 0xAC116D, "shadowMaskTexture" },
+    { 0xC835D699, "skirtBreakUpMask" },
+    { 0xCACF47DC, "strandNoiseMap" },
+    { 0xC31476DA, "tensionDiffuse0" },
+    { 0xC31476DB, "tensionDiffuse1" },
+    { 0xC31476D8, "tensionDiffuse2" },
+    { 0xC31476D9, "tensionDiffuse3" },
+    { 0x94CB2267, "tensionNormal0" },
+    { 0x94CB2266, "tensionNormal1" },
+    { 0x94CB2265, "tensionNormal2" },
+    { 0x94CB2264, "tensionNormal3" },
+    { 0xBA68F89F, "thinFilmThicknessMap" },
+    { 0x7C18D84E, "uvWobbleMap" },
+    { 0x3DEFC82D, "variationMap" },
+    { 0xC8C60BF9, "vertexMotionDataTexture" },
+    { 0xC47035CA, "weatherGrimeBreakUpMap" },
+    { 0x40DDF127, "wldSpaceTintTransitionMask" },
     { 0xEC443804, "specColorMap" },
     { 0x9A97E4B1, "customizeMask" },
     { 0xEB529B4D, "detailMap" },
@@ -822,9 +927,14 @@ LoadGameResult CoDAssets::LoadGame()
             // TODO: Find a better solution to this, a good trigger for it to occur is relaunching the game, moving to different parts or Blizzard editing the CASC while
             // we have a handle, then try export an image, it'll probably come out black
             CleanupPackageCache();
-            GamePackageCache = std::make_unique<XPAKCache>();
-            // Set the XPAK path
-            GamePackageCache->LoadPackageCacheAsync(FileSystems::GetDirectoryName(GameInstance->GetProcessPath()));
+            // Material metadata uses resident headers/constants only. The CLI sets
+            // this run-local flag after restricting selection to ordinary materials;
+            // avoid indexing image packages or waiting for disk I/O for that run.
+            if (SettingsManager::GetSetting("cli_bo4_material_metadata_only", "false") != "true")
+            {
+                GamePackageCache = std::make_unique<XPAKCache>();
+                GamePackageCache->LoadPackageCacheAsync(FileSystems::GetDirectoryName(GameInstance->GetProcessPath()));
+            }
             // Load as normally
             Success = GameBlackOps4::LoadAssets(); break;
         case SupportedGames::BlackOpsCW:
@@ -991,6 +1101,17 @@ LoadGameResult CoDAssets::LoadGamePS()
             CDNDownloader     = CDNSupport ? std::make_unique<CoDCDNDownloaderV2>() : nullptr;
             GamePackageCache->LoadPackageCacheAsync(ps::state->GameDirectory);
             Success = GameModernWarfare5::LoadAssets();
+            break;
+        // Black Ops Cold War ("BLKOPSCW") loaded through Cordycep
+        case 0x574353504F4B4C42:
+            GameBlackOpsCW::PerformInitialSetup();
+            GameID            = SupportedGames::BlackOpsCW;
+            GameFlags         = SupportedGameFlags::None;
+            GameXImageHandler = GameBlackOpsCW::LoadXImage;
+            GameStringHandler = GameBlackOpsCW::LoadStringEntry;
+            GamePackageCache  = std::make_unique<XSUBCache>();
+            GamePackageCache->LoadPackageCacheAsync(ps::state->GameDirectory);
+            Success = GameBlackOpsCW::LoadAssets();
             break;
         // Modern Warfare 3 (2023)
         case 0x4B4F4D41594D4159:
@@ -1219,6 +1340,16 @@ ExportGameResult CoDAssets::ExportAsset(const CoDAsset_t* Asset,
     void* ProgressCaller, uint32_t ProgressStart, uint32_t ProgressSpan, bool TerrainSourceOnly)
 {
     LatestTerrainFinalizationFailed = false;
+    const bool WindowTerrain = Asset->AssetType == WraithAssetType::Terrain && !TerrainCommandLine;
+    if (Asset->AssetType == WraithAssetType::Terrain)
+    {
+        LatestTerrainStatus.clear();
+        LatestTerrainPackage.clear();
+        // The window's "Source" choice: for Cold War that is the raw source capture.
+        if (WindowTerrain && GameID == SupportedGames::BlackOpsCW &&
+            SettingsManager::GetSetting("terrainbo3mode", "tin") == "source")
+            TerrainSourceOnly = true;
+    }
     // Direct CLI calls do not pass through ExportSelectedAssets' wait.
     if (GamePackageCache) GamePackageCache->WaitForPackageCacheLoad();
     if (Asset->AssetType == WraithAssetType::Material && static_cast<const CoDMaterial_t*>(Asset)->IsVolumeDecal)
@@ -1377,6 +1508,12 @@ ExportGameResult CoDAssets::ExportAsset(const CoDAsset_t* Asset,
     if (TerrainExportLock != INVALID_HANDLE_VALUE)
         CloseHandle(TerrainExportLock);
 
+    if (WindowTerrain && TerrainSourceOnly && Result == ExportGameResult::Success && LatestTerrainStatus.empty())
+    {
+        LatestTerrainStatus = "Source written: the game's own terrain data, unchanged, for Terrain Reconstructor. Nothing was installed into Black Ops III.";
+        LatestTerrainPackage = ExportPath;
+    }
+
     // Success, unless specific error
     return Result;
 }
@@ -1404,6 +1541,13 @@ bool CoDAssets::LoadVertexColors()
 std::unique_ptr<XModel_t> CoDAssets::LoadModelForPreview(const CoDModel_t* Model)
 {
     return Model ? LoadGenericModelAsset(Model) : nullptr;
+}
+
+uint32_t CoDAssets::SemanticHash(const std::string& Name)
+{
+    for (const auto& Entry : SemanticHashes)
+        if (Entry.second == Name) return Entry.first;
+    return 0;
 }
 
 std::string CoDAssets::GetHashedName(const std::string& type, const uint64_t hash)
@@ -1632,6 +1776,23 @@ bool CoDAssets::LocateGameInfo()
         const auto DBFile = FileSystems::CombinePath(FileSystems::GetDirectoryName(CoDAssets::GameInstance->GetProcessPath()), "Data\\CurrentHandler.csi");
         Success = FileSystems::FileExists(DBFile);
         // Validate
+        // Cordycep 2.x writes CurrentHandler.json beside the .csi; a pid that is not the
+        // attached Cordycep means the handler state is left over from an earlier run.
+        if (Success)
+        {
+            const auto JsonFile = FileSystems::CombinePath(FileSystems::GetDirectoryName(DBFile), "CurrentHandler.json");
+            if (FileSystems::FileExists(JsonFile))
+            {
+                try
+                {
+                    std::ifstream In(JsonFile);
+                    const auto Handler = nlohmann::json::parse(In);
+                    if (Handler.contains("pid") && Handler["pid"].get<uint64_t>() != CoDAssets::GameInstance->GetProcessID())
+                        Success = false;
+                }
+                catch (...) {}
+            }
+        }
         if (Success)
         {
             ps::state = std::make_unique<ps::State>();
@@ -1662,6 +1823,7 @@ std::string CoDAssets::GameFolderName()
     case SupportedGames::BlackOps2: return "black_ops_2";
     case SupportedGames::BlackOps3: return "black_ops_3";
     case SupportedGames::BlackOps4: return "black_ops_4";
+    case SupportedGames::BlackOps4Offline: return "black_ops_4";
     case SupportedGames::BlackOpsCW: return "black_ops_cw";
     case SupportedGames::ModernWarfare: return "modern_warfare";
     case SupportedGames::ModernWarfare2: return "modern_warfare_2";
@@ -1738,7 +1900,10 @@ std::string CoDAssets::BuildExportPath(const CoDAsset_t* Asset)
         // Directory with asset name
         ApplicationPath = FileSystems::CombinePath(FileSystems::CombinePath(ApplicationPath,
             static_cast<const CoDMaterial_t*>(Asset)->IsVolumeDecal ? "decals" : "xmaterials"),
-            static_cast<const CoDMaterial_t*>(Asset)->IsVolumeDecal ? ModelFileName(Asset->AssetName) : Asset->AssetName);
+            static_cast<const CoDMaterial_t*>(Asset)->IsVolumeDecal ? ModelFileName(Asset->AssetName) :
+            (SettingsManager::GetSetting("materialmetadataonly", "false") == "true" &&
+                Asset->AssetName.find_first_of("<>:\"|?*") != std::string::npos
+                ? ModelExportNaming::Escape(Asset->AssetName) : Asset->AssetName));
         break;
     case WraithAssetType::Terrain:
         // Keep every TerrainGfx asset and its metadata in a separate folder.
@@ -1859,6 +2024,7 @@ std::unique_ptr<XModel_t> CoDAssets::LoadGenericModelAsset(const CoDModel_t* Mod
     case SupportedGames::BlackOps2: return GameBlackOps2::ReadXModel(Model); break;
     case SupportedGames::BlackOps3: return GameBlackOps3::ReadXModel(Model); break;
     case SupportedGames::BlackOps4: return GameBlackOps4::ReadXModel(Model); break;
+    case SupportedGames::BlackOps4Offline: return BO4Offline::ReadXModel(Model); break;
     case SupportedGames::BlackOpsCW: return GameBlackOpsCW::ReadXModel(Model); break;
     case SupportedGames::ModernWarfare: return GameModernWarfare::ReadXModel(Model); break;
     case SupportedGames::ModernWarfare2: return GameModernWarfare2::ReadXModel(Model); break;
@@ -1958,8 +2124,11 @@ bool CoDAssets::ShouldExportModel(std::string ExportPath)
 
 ExportGameResult CoDAssets::ExportJsonBatchModel(const CoDModel_t* Model, const std::string& Root)
 {
-    if (GameID != SupportedGames::BlackOpsCW && GameID != SupportedGames::BlackOps4) throw std::runtime_error("JSON batch layout supports Cold War and BO4");
+    if (GameID != SupportedGames::BlackOpsCW && GameID != SupportedGames::BlackOps4 && GameID != SupportedGames::BlackOps4Offline) throw std::runtime_error("JSON batch layout supports Cold War and BO4");
     if (Root.empty()) throw std::runtime_error("Missing JSON batch output directory");
+    // This route calls ExportModelAsset directly, bypassing the normal queued export's
+    // package-cache barrier. Readers must not race the XPAK index writer.
+    if (GamePackageCache) GamePackageCache->WaitForPackageCacheLoad();
     const auto Models = FileSystems::CombinePath(Root, ModelFileName(Model->AssetName));
     const auto Images = FileSystems::CombinePath(Models, "_images");
     const auto Materials = FileSystems::CombinePath(Models, "_mat_info");
@@ -2110,7 +2279,8 @@ ExportGameResult CoDAssets::ExportModelAsset(const CoDModel_t* Model, const std:
                 throw std::runtime_error("Cannot verify ownership of existing shortened model directory: " + ExportPath);
             nlohmann::json Identity = {{"original_name",Model->AssetName},
                 {"export_name",ModelFileName(Model->AssetName)},
-                {"kind","compiled_map_named_xmodel"},
+                {"kind",ModelExportNaming::LegacyStem(Model->AssetName) != Model->AssetName
+                    ? "compiled_map_named_xmodel" : "spline_source_xmodel"},
                 {"coordinates","original model coordinates; CAST/OBJ scaled from game inches to centimetres"}};
             std::ofstream Output(IdentityPath, std::ios::binary); Output << Identity.dump(2); Output.close();
             if (!Output) throw std::runtime_error("Could not save model identity: " + IdentityPath);
@@ -2119,6 +2289,14 @@ ExportGameResult CoDAssets::ExportModelAsset(const CoDModel_t* Model, const std:
     }
     // Prepare to export the model
     std::unique_ptr<XModel_t> GenericModel = CoDAssets::LoadGenericModelAsset(Model);
+    // Cold War: the levels' switch distances beside the level files (<model>.lods.json); with GREYHOUND_LOD_DISTANCES_ONLY set
+    // that is all (no geometry, materials or pictures): a fast pass over a map whose models were exported earlier
+    if (GenericModel != nullptr && GameID == SupportedGames::BlackOpsCW && !Transform)
+    {
+        WriteLodDistances(*GenericModel, ExportPath, Model->AssetName, SettingsManager::GetSetting("reverse_lod_numbering", "false") == "true");
+        if (LodDistancesOnly())
+            return ExportGameResult::Success;
+    }
     // Grab the image format type
     auto ImageFormatType = ImageFormat::Standard_PNG;
     // Check setting
@@ -2221,7 +2399,7 @@ ExportGameResult CoDAssets::ExportModelAsset(const CoDModel_t* Model, const std:
                 if (ExportImages)
                 {
                     // Process the material
-                    ExportMaterialImages(Material, CompleteImagesPath, ImageExtension, ImageFormatType, MaterialsPath);
+                    ExportMaterialImages(Material, CompleteImagesPath, ImageExtension, ImageFormatType, MaterialsPath, true);
                 }
 
                 // Apply image paths
@@ -2391,68 +2569,120 @@ std::unique_ptr<XImageDDS> CoDAssets::LoadImageForPreview(const CoDImage_t* Imag
     return ImageData;
 }
 
+static void WriteImageExportDiagnostic(const CoDImage_t* Image, const std::string& FullPath,
+    const std::string& Reason, bool FileWritten)
+{
+    using json = nlohmann::json;
+    char OwnerOnlyFlag[8] = {};
+    const bool OwnerOnly = GetEnvironmentVariableA("GREYHOUND_IMAGE_OWNER_ONLY", OwnerOnlyFlag, sizeof OwnerOnlyFlag) != 0;
+    json D = {{"schema", "greyhound-image-source-diagnostic-v1"}, {"image", Image->AssetName},
+        {"reason", Reason}, {"file_written", FileWritten}, {"geometry_exported", false}};
+    try {
+        if (CoDAssets::GameID == SupportedGames::BlackOpsCW) {
+            const auto Info = CoDAssets::GameInstance->Read<BOCWGfxImage>(Image->AssetPointer);
+            D["source_name_hash"] = Strings::Format("%llx", Info.NamePtr & 0xFFFFFFFFFFFFFFFULL);
+            D["image_header_pointer"] = Strings::Format("0x%llx", Image->AssetPointer);
+            D["dxgi_format"] = Info.ImageFormat;
+            D["loaded_width"] = Info.LoadedMipWidth; D["loaded_height"] = Info.LoadedMipHeight;
+            D["loaded_size"] = Info.LoadedMipSize; D["loaded_levels"] = Info.LoadedMipLevels;
+            D["loaded_pointer"] = Strings::Format("0x%llx", Info.LoadedMipPtr);
+            D["streamed_mip_count"] = Info.GfxMipMaps;
+            D["mips"] = json::array(); D["source_pixel_bytes_available"] = false;
+            const auto Save = [&](const std::string& Suffix, const char* Data, size_t Size) {
+                std::ofstream Out(FullPath + Suffix, std::ios::binary); Out.write(Data, Size);
+            };
+            Save(".image_header.bin", reinterpret_cast<const char*>(&Info), sizeof Info);
+            for (size_t Index = 0; !OwnerOnly && Index < std::min<size_t>(Info.GfxMipMaps, 32); ++Index) {
+                const auto Mip = CoDAssets::GameInstance->Read<BOCWGfxMip>(Info.GfxMipsPtr + Index * sizeof(BOCWGfxMip));
+                json Row = {{"index", Index}, {"hash", Strings::Format("%llx", Mip.HashID)},
+                    {"declared_size", Mip.Size}, {"width_field", Mip.Width}, {"height_field", Mip.Height}};
+                const bool Indexed = Mip.HashID && CoDAssets::GamePackageCache && CoDAssets::GamePackageCache->Exists(Mip.HashID);
+                Row["cache_indexed"] = Indexed;
+                if (Indexed) {
+                    uint32_t Size = 0;
+                    auto Bytes = CoDAssets::GamePackageCache->ExtractPackageObject(Mip.HashID, Size);
+                    Row["cache_returned_bytes"] = Bytes ? Size : 0;
+                    if (Bytes && Size && Size <= 64 * 1024 * 1024) {
+                        Save(Strings::Format(".mip%u.pixels.bin", static_cast<unsigned>(Index)), reinterpret_cast<const char*>(Bytes.get()), Size);
+                        D["source_pixel_bytes_available"] = true;
+                    }
+                }
+                D["mips"].push_back(Row);
+            }
+            uintptr_t ResidentBytes = 0;
+            if (!OwnerOnly && Info.LoadedMipPtr && Info.LoadedMipSize && Info.LoadedMipSize <= 64 * 1024 * 1024) {
+                auto Bytes = CoDAssets::GameInstance->Read(Info.LoadedMipPtr, Info.LoadedMipSize, ResidentBytes);
+                if (Bytes) {
+                    if (ResidentBytes) { Save(".resident.pixels.bin", reinterpret_cast<const char*>(Bytes), ResidentBytes); D["source_pixel_bytes_available"] = true; }
+                    delete[] Bytes;
+                }
+            }
+            D["resident_read_bytes"] = ResidentBytes;
+            char OwnerScan[8] = {};
+            if (GetEnvironmentVariableA("GREYHOUND_IMAGE_OWNER_SCAN", OwnerScan, sizeof OwnerScan) && CoDAssets::GameAssets) {
+                D["material_owners"] = json::array();
+                uint32_t Scanned = 0;
+                for (const auto Asset : CoDAssets::GameAssets->LoadedAssets) {
+                    if (Asset->AssetType != WraithAssetType::Material) continue;
+                    ++Scanned;
+                    const auto Material = CoDAssets::GameInstance->Read<BOCWXMaterial>(Asset->AssetPointer);
+                    if (!Material.ImageCount || !Material.ImageTablePtr) continue;
+                    std::vector<uint8_t> Table(static_cast<size_t>(Material.ImageCount) * 24);
+                    if (CoDAssets::GameInstance->Read(Table.data(), Material.ImageTablePtr, Table.size()) != Table.size()) continue;
+                    for (size_t Slot = 0; Slot < Material.ImageCount; ++Slot) {
+                        uint64_t Pointer = 0; uint32_t Semantic = 0;
+                        std::memcpy(&Pointer, Table.data() + Slot * 24, sizeof Pointer);
+                        std::memcpy(&Semantic, Table.data() + Slot * 24 + 8, sizeof Semantic);
+                        if (Pointer == Image->AssetPointer)
+                            D["material_owners"].push_back({{"material", Asset->AssetName}, {"slot", Slot},
+                                {"semantic_hash", Strings::Format("%08x", Semantic)}, {"identity", "exact_image_header_pointer"}});
+                    }
+                }
+                D["material_headers_scanned"] = Scanned;
+            }
+        }
+    } catch (const std::exception& E) { D["diagnostic_error"] = E.what(); }
+    catch (...) { D["diagnostic_error"] = "unknown source probe error"; }
+    std::ofstream Out(FullPath + ".diagnostic.json", std::ios::binary); Out << D.dump(2) << "\n";
+}
+
 ExportGameResult CoDAssets::ExportImageAsset(const CoDImage_t* Image, const std::string& ExportPath, const std::string& ImageExtension)
 {
-    // Grab the full image path, if it doesn't exist convert it!
-    auto FullImagePath = FileSystems::CombinePath(ExportPath, Image->AssetName + ImageExtension);
-    // Check if we want to skip previous images
-    auto SkipPrevImages = SettingsManager::GetSetting("skipprevimg") == "true";
-
-    // Check if it exists and if we want to skip it or not
-    if (!FileSystems::FileExists(FullImagePath) || !SkipPrevImages)
-    {
-        auto ImageData = LoadImageForPreview(Image);
-
-        // Grab the image format type
-        auto ImageFormatType = ImageFormat::Standard_PNG;
-        // Check setting
-        auto ImageSetting = SettingsManager::GetSetting("exportimg", "PNG");
-
-        // Check it
-        if (ImageSetting == "DDS")
-        {
-            ImageFormatType = ImageFormat::DDS_WithHeader;
-        }
-        else if (ImageSetting == "TGA")
-        {
-            ImageFormatType = ImageFormat::Standard_TGA;
-        }
-        else if (ImageSetting == "TIFF")
-        {
-            ImageFormatType = ImageFormat::Standard_TIFF;
-        }
-
-        // Check if we got it
-        if (ImageData != nullptr)
-        {
-            // Convert it to a file or just write the DDS data raw
-            if (ImageFormatType == ImageFormat::DDS_WithHeader)
-            {
-                // Since this can throw, wrap it in an exception handler
-                try
-                {
-                    // Just write the buffer
-                    auto Writer = BinaryWriter();
-                    // Make the file
-                    Writer.Create(FullImagePath);
-                    // Write the DDS buffer
-                    Writer.Write((const int8_t*)ImageData->DataBuffer, ImageData->DataSize);
-                }
-                catch (...)
-                {
-                    // Nothing, this means that something is already accessing the image
-                }
-            }
-            else
-            {
-                // Convert it, this method is a nothrow
-                Image::ConvertImageMemory(ImageData->DataBuffer, ImageData->DataSize, ImageFormat::DDS_WithHeader, FullImagePath, ImageFormatType, ImageData->ImagePatchType);
-            }
+    const auto FullImagePath = FileSystems::CombinePath(ExportPath, Image->AssetName + ImageExtension);
+    char OwnerOnlyFlag[8] = {};
+    if (GetEnvironmentVariableA("GREYHOUND_IMAGE_OWNER_ONLY", OwnerOnlyFlag, sizeof OwnerOnlyFlag)) {
+        WriteImageExportDiagnostic(Image, FullImagePath, "read_only_material_owner_scan_no_pixel_export", false);
+        return ExportGameResult::Success;
+    }
+    const auto Complete = [&]() {
+        std::ifstream F(FullImagePath, std::ios::binary | std::ios::ate);
+        return F && F.tellg() > std::streampos(0);
+    };
+    const bool SkipPrevious = SettingsManager::GetSetting("skipprevimg") == "true";
+    std::string Failure;
+    if (!Complete() || !SkipPrevious) {
+        auto Data = LoadImageForPreview(Image);
+        if (!Data || !Data->DataBuffer || !Data->DataSize) Failure = "source_loader_returned_no_pixels";
+        else {
+            const auto Setting = SettingsManager::GetSetting("exportimg", "PNG");
+            const auto Format = Setting == "DDS" ? ImageFormat::DDS_WithHeader :
+                Setting == "TGA" ? ImageFormat::Standard_TGA : Setting == "TIFF" ? ImageFormat::Standard_TIFF : ImageFormat::Standard_PNG;
+            if (Format == ImageFormat::DDS_WithHeader) {
+                try {
+                    BinaryWriter Writer;
+                    if (!Writer.Create(FullImagePath)) Failure = "output_file_create_failed";
+                    else { Writer.Write(reinterpret_cast<const int8_t*>(Data->DataBuffer), Data->DataSize); Writer.Close(); }
+                } catch (const std::exception& E) { Failure = E.what(); }
+                catch (...) { Failure = "dds_write_failed"; }
+            } else if (!Image::ConvertImageMemory(Data->DataBuffer, Data->DataSize, ImageFormat::DDS_WithHeader,
+                       FullImagePath, Format, Data->ImagePatchType)) Failure = "image_converter_returned_failure";
         }
     }
-
-    // Success, unless specific error
-    return ExportGameResult::Success;
+    if (Failure.empty() && !Complete()) Failure = "export_produced_no_nonempty_file";
+    char Probe[8] = {};
+    if (!Failure.empty() || GetEnvironmentVariableA("GREYHOUND_IMAGE_PROBE", Probe, sizeof Probe))
+        WriteImageExportDiagnostic(Image, FullImagePath, Failure.empty() ? "explicit_source_probe" : Failure, Complete());
+    return Failure.empty() ? ExportGameResult::Success : ExportGameResult::UnknownError;
 }
 
 ExportGameResult CoDAssets::ExportSoundAsset(const CoDSound_t* Sound, const std::string& ExportPath, const std::string& SoundExtension)
@@ -2597,6 +2827,50 @@ ExportGameResult CoDAssets::ExportRawfileAsset(const CoDRawFile_t* Rawfile, cons
     return ExportGameResult::Success;
 }
 
+// Terrain for Black Ops 3 by the TIN method. The cold-war-bo3-materials plugin reads the heights from the running game (read-only), builds
+// the patches, writes a drag-and-drop package into the export folder and, when a Black Ops III folder is chosen in Settings > Terrain,
+// opens the package's installer on it. What it made, or why it could not, comes back in terrain_result.json and goes to the status line.
+ExportGameResult CoDAssets::ExportTinTerrain(const std::string& ExportPath, const std::string& AssetName,
+    const std::function<void(uint32_t)>& ReportProgress)
+{
+    namespace fs = std::filesystem;
+    const auto All = PluginHost::Discover();
+    const auto* Plugin = PluginHost::FindProvider(All, "terrain.tin");          // (2026-12-21) by what it does, not by its id
+    if (Plugin == nullptr)
+    {
+        LatestTerrainStatus = "NOT EXPORTABLE YET on this install: TIN terrain needs a plugin that provides \"terrain.tin\" (cold-war-bo3-materials, "
+            "in the plugins folder beside Greyhound.exe).";
+        throw std::runtime_error(LatestTerrainStatus);
+    }
+    const fs::path Root = fs::absolute(ExportPath);
+    fs::create_directories(Root);
+    const auto ResultFile = Root / "terrain_result.json";
+    std::vector<std::string> Arguments{ "terrain", "--set", ModelFileName(AssetName), "--out", Root.string(), "--result", ResultFile.string() };
+    const auto Bo3Folder = SettingsManager::GetSetting("bo3root", "");
+    if (!Bo3Folder.empty()) { Arguments.push_back("--install-to"); Arguments.push_back(Bo3Folder); }
+    if (ReportProgress) ReportProgress(20);
+    std::string Message;
+    const int Code = PluginHost::Run(*Plugin, Arguments, false, &Message);
+    nlohmann::json Done;
+    {
+        std::ifstream In(ResultFile, std::ios::binary);
+        if (In) Done = nlohmann::json::parse(In, nullptr, false);
+    }
+    const auto Package = Done.is_object() ? Done.value("package", std::string()) : std::string();
+    if (Code != 0 || Package.empty())
+    {
+        auto Why = Done.is_object() ? Done.value("problem", std::string()) : std::string();
+        if (Why.empty()) Why = !Message.empty() ? Message
+            : "The terrain plugin stopped (code " + std::to_string(Code) + "); see " + (PluginHost::DataDir(*Plugin) / "plugin.log").string() + ".";
+        LatestTerrainStatus = Why;
+        throw std::runtime_error(Why);
+    }
+    LatestTerrainPackage = Package;
+    LatestTerrainStatus = Done.value("status", std::string("TIN terrain package written."));
+    if (ReportProgress) ReportProgress(100);
+    return ExportGameResult::Success;
+}
+
 ExportGameResult CoDAssets::ExportBakedTerrain(const CoDTerrain_t* Terrain, const std::string& ExportPath,
     const std::function<void(uint32_t)>& ReportProgress)
 {
@@ -2605,6 +2879,8 @@ ExportGameResult CoDAssets::ExportBakedTerrain(const CoDTerrain_t* Terrain, cons
     namespace fs = std::filesystem;
     using json = nlohmann::json;
     const fs::path Root = fs::absolute(ExportPath), Work = Root / "_work";
+    // The window offers "tin" and "source" only; the command line picks the older model exports with its own options.
+    const std::string WindowMode = TerrainCommandLine ? std::string() : SettingsManager::GetSetting("terrainbo3mode", "tin");
     if (GameID == SupportedGames::BlackOps4)
     {
         const fs::path Source = Root / "source";
@@ -2619,12 +2895,21 @@ ExportGameResult CoDAssets::ExportBakedTerrain(const CoDTerrain_t* Terrain, cons
         const auto Progress = (Root / "logs" / "terrain_bake.progress").string();
         if (RunTerrainPython("black_ops_4/capture/export_terrain.py",
                 {Probe.string(), Root.string(), "--mode",
-                    SettingsManager::GetSetting("bo4terrainversion", "source"), "--progress", Progress}, Progress,
+                    WindowMode.empty() ? SettingsManager::GetSetting("bo4terrainversion", "source") : std::string("source"), "--progress", Progress}, Progress,
                 [&](uint32_t Percent) { if (ReportProgress) ReportProgress(40 + Percent * 59 / 100); }) != 0)
             throw std::runtime_error("BO4 terrain export failed; see logs/terrain_pipeline.log");
+        if (!WindowMode.empty())
+        {
+            LatestTerrainPackage = Root.string();
+            LatestTerrainStatus = WindowMode == "source"
+                ? "Source package written (the package folder): open it in Terrain Reconstructor. Nothing was installed into Black Ops III."
+                : "TIN terrain from Black Ops 4 is NOT EXPORTABLE YET. The Source package was written instead (the package folder): open it in Terrain Reconstructor.";
+        }
         if (ReportProgress) ReportProgress(100);
         return ExportGameResult::Success;
     }
+    if (!WindowMode.empty())          // Cold War from the window: TIN ("source" went to the source capture before this function)
+        return ExportTinTerrain(ExportPath, Terrain->AssetName, ReportProgress);
     const bool CastOnly = SettingsManager::GetSetting("terrainmodelformats", "cast") == "cast";
     std::vector<std::string> Extensions;
     if (CastOnly) Extensions.push_back(".cast");
@@ -2734,10 +3019,15 @@ ExportGameResult CoDAssets::ExportTerrainAsset(const CoDTerrain_t* Terrain, cons
     // readable material parameters, and ExportMaterialAsset writes every image
     // referenced by the captured slot material.  This remains an export-only
     // operation; it never generates or installs a BO3 GDT.
-    const bool ExportMaterialDependencies = true;
+    // GREYHOUND_TERRAIN_SHADER_ONLY: only what the Black Ops 3 terrain shader inputs are made from (the layer textures with their
+    // bindings, the header, the mapping roots, the layer array). Research tile streams, material exports, streamed tiles and the
+    // pre-converted layer pictures are left out: on zm_silver they were 95 % of the capture (2.2 of 2.3 GB) and nothing downstream read them.
+    char ShaderOnlyFlag[8] = {};
+    const bool ShaderOnly = GetEnvironmentVariableA("GREYHOUND_TERRAIN_SHADER_ONLY", ShaderOnlyFlag, sizeof ShaderOnlyFlag) != 0;
+    const bool ExportMaterialDependencies = !ShaderOnly;
     // Dependency identity and painted-slot mapping need the capture tables.
     const bool CaptureResearch = true;
-    const bool ExportTerrainTiles = true;
+    const bool ExportTerrainTiles = !ShaderOnly;
     if (SkipPrevious && FileSystems::FileExists(HeaderPath) && FileSystems::FileExists(MetadataPath) &&
         !CaptureResearch)
     {
@@ -3568,7 +3858,7 @@ ExportGameResult CoDAssets::ExportTerrainAsset(const CoDTerrain_t* Terrain, cons
                             {
                                 const auto LayerAlbedoFileName = Strings::Format("albedo_binding_%03u.png", BindingId);
                                 const auto LayerAlbedoPath = FileSystems::CombinePath(LayersDirectory, LayerAlbedoFileName);
-                                const bool Converted = Image::ConvertImageMemory(
+                                const bool Converted = !ShaderOnly && Image::ConvertImageMemory(
                                     ImageData->DataBuffer, ImageData->DataSize, ImageFormat::DDS_WithHeader,
                                     LayerAlbedoPath, ImageFormat::Standard_PNG, ImagePatch::Color_StripAlpha);
                                 Binding["source_layer_role"] = "albedo_marker";
@@ -3589,7 +3879,7 @@ ExportGameResult CoDAssets::ExportTerrainAsset(const CoDTerrain_t* Terrain, cons
                                 const auto ResourceFileName = Strings::Format(ScalarResource
                                     ? "scalar_binding_%03u.png" : "surface_binding_%03u.png", BindingId);
                                 const auto ResourcePath = FileSystems::CombinePath(LayersDirectory, ResourceFileName);
-                                const bool Converted = Image::ConvertImageMemory(
+                                const bool Converted = !ShaderOnly && Image::ConvertImageMemory(
                                     ImageData->DataBuffer, ImageData->DataSize, ImageFormat::DDS_WithHeader,
                                     ResourcePath, ImageFormat::Standard_PNG, ImagePatch::NoPatch);
                                 Binding["layer_resource_role"] = ScalarResource
@@ -6168,7 +6458,7 @@ ExportGameResult CoDAssets::ExportTerrainAsset(const CoDTerrain_t* Terrain, cons
     }
 
     bool AdditionalEvidenceWritten = false;
-    if (SourceOnly)
+    if (SourceOnly && !ShaderOnly)
     {
         std::vector<uint64_t> ProbeMaterials;
         for (const auto& M : TerrainMaterialShaderProbe["matched_materials"])
@@ -6187,6 +6477,7 @@ ExportGameResult CoDAssets::ExportTerrainAsset(const CoDTerrain_t* Terrain, cons
         {"header_size", Terrain->AssetSize},
         {"header_file", "header.terraingfx.bin"},
         {"research_capture_enabled", CaptureResearch},
+        {"shader_only", ShaderOnly},
         {"bounds", {
             {"minimum", {ReadHeaderFloat(0x18), ReadHeaderFloat(0x1C), ReadHeaderFloat(0x20)}},
             {"maximum", {ReadHeaderFloat(0x24), ReadHeaderFloat(0x28), ReadHeaderFloat(0x2C)}}
@@ -6293,6 +6584,92 @@ ExportGameResult CoDAssets::ExportDecalAsset(const CoDMaterial_t* Material, cons
     return ExportGameResult::Success;
 }
 
+// Read-only material source capture. Does not touch model mesh/animation data.
+static void CaptureCWMaterialInstance(uint64_t MaterialPointer, const std::string& ExportPath)
+{
+    using json = nlohmann::json;
+    json Report = {{"schema", "cw-material-instance-source-v1"},
+        {"read_only", true}, {"settings_confidence", "raw_requires_shader_reflection"}};
+    try
+    {
+        auto Read = [](uint64_t Address, size_t Size) {
+            if (Address < 0x10000 || Address > 0x7FFFFFFFFFFF || !Size || Size > 16 * 1024 * 1024)
+                throw std::runtime_error("material capture address/extent rejected");
+            std::vector<uint8_t> Bytes(Size), Check(Size);
+            if (CoDAssets::GameInstance->Read(Bytes.data(), Address, Size) != Size ||
+                CoDAssets::GameInstance->Read(Check.data(), Address, Size) != Size || Bytes != Check)
+                throw std::runtime_error("material capture readback mismatch");
+            return Bytes;
+        };
+        auto Q = [](const std::vector<uint8_t>& B, size_t Offset) {
+            uint64_t Value; std::memcpy(&Value, B.data() + Offset, sizeof Value); return Value;
+        };
+        auto U = [](const std::vector<uint8_t>& B, size_t Offset) {
+            uint32_t Value; std::memcpy(&Value, B.data() + Offset, sizeof Value); return Value;
+        };
+        auto Save = [&](const std::string& Name, const std::vector<uint8_t>& Bytes) {
+            std::ofstream F(FileSystems::CombinePath(ExportPath, Name), std::ios::binary);
+            F.write(reinterpret_cast<const char*>(Bytes.data()), Bytes.size());
+            if (!F) throw std::runtime_error("material capture write failed");
+        };
+        const auto Header = Read(MaterialPointer, 0x158);
+        Save("instance.header.bin", Header);
+        bool InstanceValid = false;
+        std::vector<uint8_t> Prefix;
+        try {
+            Prefix = Read(Q(Header, 0x40), 24);
+            const auto Words = U(Prefix, 16), References = U(Prefix, 20);
+            if (Words > 4096 || References > 4096) throw std::runtime_error("material instance extent rejected");
+            Save("instance.prefix.bin", Prefix);
+            if (Words) Save("instance.parameters.bin", Read(Q(Prefix, 0), Words * 4));
+            if (References) Save("instance.references.bin", Read(Q(Prefix, 8), References * 16));
+            Report["parameter_words"] = Words; Report["reference_count"] = References;
+            InstanceValid = true;
+        } catch (const std::exception& Error) { Report["instance_error"] = Error.what(); }
+        Report["material_hash"] = Strings::Format("%llx", Q(Header, 0) & 0xFFFFFFFFFFFFFFFULL);
+        Report["techset_hash"] = Strings::Format("%llx", CoDAssets::GameInstance->Read<uint64_t>(Q(Header, 0x28)));
+        Report["constant_buffer_bytes"] = Q(Header, 0x110);
+        Report["constant_offsets"] = json::object();
+        try {
+            const auto ConstantBytes = Q(Header, 0x110);
+            if (ConstantBytes) Save("material.constants.bin", Read(Q(Header, 0x118), ConstantBytes));
+            for (size_t Pass = 0; Pass < 13; ++Pass) {
+                const auto Descriptor = Q(Header, 0xA8 + Pass * 8);
+                if (!Descriptor) continue;
+                try {
+                    const auto OffsetPointer = CoDAssets::GameInstance->Read<uint64_t>(Descriptor + 16);
+                    const auto Offset = U(Read(OffsetPointer, 4), 0);
+                    Report["constant_offsets"][std::to_string(Pass)] = {{"offset", Offset}, {"in_bounds", Offset < ConstantBytes}};
+                } catch (const std::exception& Error) { Report["constant_offsets"][std::to_string(Pass)] = {{"error", Error.what()}}; }
+            }
+        } catch (const std::exception& Error) { Report["constant_capture_error"] = Error.what(); }
+        Report["passes"] = json::array();
+        const auto Techset = Read(Q(Header, 0x28), 24 + 18 * 8);
+        for (size_t Pass = 0; Pass < 18; ++Pass)
+        {
+          try {
+            const auto TechniquePointer = Q(Techset, 24 + Pass * 8);
+            if (!TechniquePointer) continue;
+            const auto Technique = Read(TechniquePointer, 48);
+            const auto ShaderPointer = CoDAssets::GameInstance->Read<uint64_t>(Q(Technique, 40) + 24);
+            if (!ShaderPointer) continue;
+            const auto Shader = Read(ShaderPointer, 24);
+            const auto Name = Strings::Format("instance.pass%u.pixel.dxbc", static_cast<unsigned>(Pass));
+            Save(Name, Read(Q(Shader, 8), Q(Shader, 16)));
+            Report["passes"].push_back({{"pass", Pass}, {"pixel_shader", Name},
+                {"shader_hash", Strings::Format("%llx", Q(Shader, 0))}});
+          } catch (const std::exception& Error) { Report["pass_capture_errors"].push_back({{"pass", Pass}, {"error", Error.what()}}); }
+        }
+        Report["shader_capture_complete"] = true;
+        Report["readback_unchanged"] = Header == Read(MaterialPointer, 0x158) &&
+            (!InstanceValid || Prefix == Read(Q(Header, 0x40), 24));
+        Report["complete"] = InstanceValid && Report["readback_unchanged"].get<bool>();
+    }
+    catch (const std::exception& Error) { Report["complete"] = false; Report["error"] = Error.what(); }
+    std::ofstream Out(FileSystems::CombinePath(ExportPath, "instance.capture.json"), std::ios::binary);
+    Out << Report.dump(2) << "\n";
+}
+
 ExportGameResult CoDAssets::ExportMaterialAsset(const CoDMaterial_t* Material, const std::string& ExportPath, const std::string& ImagesPath, const std::string& ImageRelativePath, const std::string& ImageExtension)
 {
     // Grab the image format type
@@ -6345,10 +6722,15 @@ ExportGameResult CoDAssets::ExportMaterialAsset(const CoDMaterial_t* Material, c
         break;
     }
 
+    if (CoDAssets::GameID == SupportedGames::BlackOpsCW &&
+        SettingsManager::GetSetting("materialmetadataonly", "false") == "true")
+        CaptureCWMaterialInstance(Material->AssetPointer, ExportPath);
+
     // Process Image Names
     ExportMaterialImageNames(XMaterial, ExportPath);
     // Process the material
-    ExportMaterialImages(XMaterial, ExportPath, ImageExtension, ImageFormatType);
+    if (SettingsManager::GetSetting("materialmetadataonly", "false") != "true")
+        ExportMaterialImages(XMaterial, ExportPath, ImageExtension, ImageFormatType);
 
     // Success, unless specific error
     return ExportGameResult::Success;
@@ -6396,6 +6778,51 @@ void CoDAssets::ExportWraithModel(const std::unique_ptr<WraithModel>& Model, con
     {
         // Export a XMB file
         CodXMB::ExportXMB(*Model.get(), FileSystems::CombinePath(ExportPath, Model->AssetName + ".XMODEL_BIN"));
+    }
+    // A few facts about the level beside it (<name>.modelinfo.json), when GREYHOUND_MODEL_INFO is set: what a
+    // converter otherwise has to read the whole text file for (on a 1,432-model map that was 3.6 GB of text
+    // read back to learn triangle counts, bones, material names and sizes).
+    char ModelInfoFlag[8] = {};
+    if (GetEnvironmentVariableA("GREYHOUND_MODEL_INFO", ModelInfoFlag, sizeof ModelInfoFlag))
+    {
+        try
+        {
+            nlohmann::json Info;
+            uint32_t Top = 0, Most = 0;
+            float Lo[3] = { FLT_MAX, FLT_MAX, FLT_MAX }, Hi[3] = { -FLT_MAX, -FLT_MAX, -FLT_MAX };
+            std::vector<std::string> Names;
+            std::unordered_set<int32_t> Seen;
+            for (auto& Submesh : Model->Submeshes)
+            {
+                const int32_t MaterialIndex = Submesh.MaterialIndicies.empty() ? -1 : Submesh.MaterialIndicies[0];
+                if (Seen.insert(MaterialIndex).second)
+                    Names.push_back(MaterialIndex > -1 && (size_t)MaterialIndex < Model->Materials.size()
+                        ? Model->Materials[MaterialIndex].MaterialName : WraithMaterial::DefaultMaterial.MaterialName);
+                for (auto& Vertex : Submesh.Verticies)
+                {
+                    const float P[3] = { Vertex.Position.X, Vertex.Position.Y, Vertex.Position.Z };
+                    for (int Axis = 0; Axis < 3; ++Axis) { Lo[Axis] = (std::min)(Lo[Axis], P[Axis]); Hi[Axis] = (std::max)(Hi[Axis], P[Axis]); }
+                    Most = (std::max)(Most, (uint32_t)Vertex.Weights.size());
+                    for (auto& Weight : Vertex.Weights) Top = (std::max)(Top, (uint32_t)Weight.BoneIndex);
+                }
+            }
+            Info["schema"] = "greyhound-model-info-v1";
+            Info["faces"] = Model->FaceCount();
+            Info["verts"] = Model->VertexCount();
+            Info["bones"] = Model->BoneCount();
+            Info["top_bone_index"] = Top;
+            Info["most_weights"] = Most;
+            Info["materials"] = Names;
+            for (auto& Bone : Model->Bones)          // the text format lists the bones' places as offsets too: the same extent as a reader of that text gets
+            {
+                const float P[3] = { Bone.GlobalPosition.X, Bone.GlobalPosition.Y, Bone.GlobalPosition.Z };
+                for (int Axis = 0; Axis < 3; ++Axis) { Lo[Axis] = (std::min)(Lo[Axis], P[Axis]); Hi[Axis] = (std::max)(Hi[Axis], P[Axis]); }
+            }
+            if (Lo[0] <= Hi[0]) { Info["mins"] = { Lo[0], Lo[1], Lo[2] }; Info["maxs"] = { Hi[0], Hi[1], Hi[2] }; }
+            std::ofstream InfoOut(FileSystems::CombinePath(ExportPath, Model->AssetName + ".modelinfo.json"), std::ios::binary);
+            InfoOut << Info.dump() << "\n";
+        }
+        catch (...) {}
     }
     // Check for SMD format
     if (SettingsManager::GetSetting("export_smd") == "true")
@@ -6488,6 +6915,9 @@ void CoDAssets::CleanUpGame()
     // Prepare to clean up game resources
     CleanupPackageCache();
 
+    // Release an offline map (its asset rows point into the reader's records)
+    BO4Offline::Unload();
+
     // Clean up assets cache
     if (GameAssets != nullptr)
     {
@@ -6541,13 +6971,20 @@ void CoDAssets::ExportMaterialImageNames(const XMaterial_t& Material, const std:
     // Global material folders may be shared by concurrent model exports.
     static std::mutex MaterialMetadataMutex;
     std::lock_guard<std::mutex> MetadataLock(MaterialMetadataMutex);
+    const bool IsBO4 = CoDAssets::GameID == SupportedGames::BlackOps4 || CoDAssets::GameID == SupportedGames::BlackOps4Offline;
     // Try write the image name
     try
     {
         // One file per material, named after the material, matching the layout
         // other Cold War extractors write into "_mat_info". Binary mode keeps
         // the line endings they use, rather than translating to CRLF.
-        std::ofstream Info(FileSystems::CombinePath(ExportPath, Material.MaterialName + ".txt"), std::ios::binary);
+        // Keep source identities intact in the TXT Name field, while escaping
+        // Windows-reserved characters in metadata-only output filenames.
+        const auto MetadataName = SettingsManager::GetSetting("materialmetadataonly", "false") == "true"
+            ? ModelExportNaming::Escape(Material.MaterialName) : Material.MaterialName;
+        std::ofstream Info(FileSystems::CombinePath(ExportPath, MetadataName + ".txt"), std::ios::binary);
+        if (IsBO4)
+            Info.exceptions(std::ios::failbit | std::ios::badbit);
 
         // The full game path when the name database resolved one, otherwise the
         // generated name that also names this file.
@@ -6560,6 +6997,19 @@ void CoDAssets::ExportMaterialImageNames(const XMaterial_t& Material, const std:
         if (Techset.compare(0, 9, "xtechset_") == 0)
             Techset.erase(0, 1);
         Info << "Techset: " << Techset << "\n\n";
+        if (CoDAssets::GameID == SupportedGames::BlackOpsCW)
+            Info << "SettingsConfidence: " << (Material.Settings.empty() ?
+                "unavailable_bindless_payload_requires_reflection" : "shader_globals_reflection") << "\n\n";
+
+
+        if (IsBO4)
+        {
+            Info << "SettingsConfidence: " << (Material.Settings.empty() ?
+                "unavailable_or_no_supported_named_constants" : "native_named_constant_bindings") << "\n\n";
+            Info << "ColorConstantsEncoding: native_linear_float_no_srgb_conversion\n";
+            Info << "SrgbTintRows: <name>_srgb follows each colour row; rgb = linear source converted to sRGB for BO3; w unchanged; omitted outside [0 1]\n";
+            Info << "AnonymousShaderScales: not_decoded\n\n";
+        }
 
         Info << "semantic,image_name\n";
         // Write each name
@@ -6585,23 +7035,51 @@ void CoDAssets::ExportMaterialImageNames(const XMaterial_t& Material, const std:
             // Write each name
             for (auto& Setting : Material.Settings)
             {
-                Info << Strings::Format("%s,%s,%f,%f,%f,%f",
+                Info << Strings::Format("%s,%s,%.9g,%.9g,%.9g,%.9g",
                     Setting.Name.c_str(),
                     Setting.Type.c_str(),
                     Setting.Data[0],
                     Setting.Data[1],
                     Setting.Data[2],
                     Setting.Data[3]) << "\n";
+
+                // BO4 colour constants are linear; BO3 GDT colours are sRGB.
+                // The source row above stays untouched for the tools that read
+                // it. Colour names match the linear_to_srgb rules in
+                // tools/black_ops_4/materials/bo3_constant_rules.json. HDR
+                // values have no traced BO3 rule, so they get no sRGB row.
+                const auto IsColor = Setting.Name.find("Tint") != std::string::npos ||
+                    (Setting.Name.size() > 5 && Setting.Name.compare(Setting.Name.size() - 5, 5, "Color") == 0);
+                if (!IsBO4 || !IsColor ||
+                    Setting.Type.compare(0, 6, "float3") != 0 && Setting.Type.compare(0, 6, "float4") != 0 ||
+                    std::any_of(Setting.Data, Setting.Data + 3, [](float V) { return !(V >= 0.0f && V <= 1.0f); }))
+                    continue;
+                float Srgb[3];
+                for (int C = 0; C < 3; C++)
+                {
+                    const auto V = static_cast<double>(Setting.Data[C]);
+                    Srgb[C] = static_cast<float>(V <= 0.0031308 ? 12.92 * V : 1.055 * std::pow(V, 1.0 / 2.4) - 0.055);
+                }
+                Info << Strings::Format("%s_srgb,%s,%.9g,%.9g,%.9g,%.9g",
+                    Setting.Name.c_str(),
+                    Setting.Type.c_str(),
+                    Srgb[0],
+                    Srgb[1],
+                    Srgb[2],
+                    Setting.Data[3]) << "\n";
             }
         }
+        if (IsBO4) Info.close();
     }
     catch (...)
     {
-        // Failed
+        if (IsBO4)
+            throw std::runtime_error("Could not write BO4 material metadata: " +
+                FileSystems::CombinePath(ExportPath, Material.MaterialName + ".txt"));
     }
 }
 
-void CoDAssets::ExportMaterialImages(const XMaterial_t& Material, const std::string& ImagesPath, const std::string& ImageExtension, ImageFormat ImageFormatType, const std::string& ReportsPath)
+void CoDAssets::ExportMaterialImages(const XMaterial_t& Material, const std::string& ImagesPath, const std::string& ImageExtension, ImageFormat ImageFormatType, const std::string& ReportsPath, bool ModelImages)
 {
     // Images this material binds that could not be written.  _images.txt carries
     // a row for every bound semantic, so an image missing from disk used to be
@@ -6618,6 +7096,39 @@ void CoDAssets::ExportMaterialImages(const XMaterial_t& Material, const std::str
         // Check if it exists
         if (!FileSystems::FileExists(FullImagePath) || !SkipPrevImages)
         {
+            // Explicit worker-thread Session is owned by the batch caller.
+            // Ordinary material/image exports and non-PNG formats bypass it.
+            auto Cache = ModelImages && GameID == SupportedGames::BlackOps4 &&
+                ImageFormatType == ImageFormat::Standard_PNG && GameXImageHandler == GameBlackOps4::LoadXImage
+                ? ModelImageCache::Active : nullptr;
+            const auto Snapshot = [&]() -> std::string
+            {
+                if (!Cache || !Cache->IsEnabled() || !GameInstance || !GamePackageCache) return {};
+                auto Key = ModelImageCache::BO4Snapshot(Image.ImagePtr,
+                    [](uint8_t* Buffer, uint64_t Address, size_t Length)
+                    { return GameInstance->Read(Buffer, Address, Length); });
+                if (Key.empty()) return {};
+                ModelImageCache::AppendValue(Key, GameInstance->GetProcessID());
+                ModelImageCache::AppendValue(Key, reinterpret_cast<uintptr_t>(GamePackageCache.get()));
+                ModelImageCache::AppendValue(Key, Image.ImageUsage);
+                ModelImageCache::AppendValue(Key, Image.SemanticHash);
+                ModelImageCache::AppendValue(Key, ImageFormatType);
+                ModelImageCache::Append(Key, Image.ImageName);
+                ModelImageCache::Append(Key, ImageExtension);
+                ModelImageCache::Append(Key, SettingsManager::GetSetting("patchnormals", "true"));
+                return Key;
+            };
+            std::string CacheKey;
+            try
+            {
+                CacheKey = Snapshot();
+                if (!CacheKey.empty() && Cache->Restore(CacheKey, FullImagePath))
+                {
+                    if (Snapshot() == CacheKey) continue;
+                    CacheKey.clear(); // Source changed during the copy: decode again.
+                }
+            }
+            catch (...) { CacheKey.clear(); } // Optimization cannot fail the export.
             // Buffer for the image (Loaded via the global game handler)
             std::unique_ptr<XImageDDS> ImageData = GameXImageHandler(Image);
 
@@ -6651,10 +7162,21 @@ void CoDAssets::ExportMaterialImages(const XMaterial_t& Material, const std::str
                 }
                 else
                 {
+                    if (Cache) ++Cache->Stats.Conversions;
                     // Convert it, this method is a nothrow
                     if (!Image::ConvertImageMemory(ImageData->DataBuffer, ImageData->DataSize, ImageFormat::DDS_WithHeader, FullImagePath, ImageFormatType, ImageData->ImagePatchType))
                     {
                         FailedImages.push_back(Image.ImageName + ",conversion_failed");
+                    }
+                    else if (!CacheKey.empty())
+                    {
+                        try
+                        {
+                            // Never admit a conversion spanning a source/header,
+                            // streamed object, semantic or setting change.
+                            if (Snapshot() == CacheKey) Cache->Remember(CacheKey, FullImagePath);
+                        }
+                        catch (...) {} // Cache admission is best effort.
                     }
                 }
             }
@@ -6829,11 +7351,25 @@ void CoDAssets::ExportSelectedAssets(void* Caller, const std::unique_ptr<std::ve
         { return Asset != nullptr && (Asset->AssetType == WraithAssetType::Terrain ||
             (Asset->AssetType == WraithAssetType::Material && static_cast<const CoDMaterial_t*>(Asset)->IsVolumeDecal)); }))
         DegreeOfConverter = 1;
+    // Divide the job's cache limits AFTER the serial-work override. Each worker
+    // owns its session; even three workers together retain at most 128 MiB.
+    const size_t ImageCacheBytesPerWorker = (128u * 1024u * 1024u) / DegreeOfConverter;
+    const size_t ImageCacheEntriesPerWorker = 2048u / DegreeOfConverter;
+    ModelImageCache::Counters ImageCacheTotals;
+    size_t ImageCacheRetainedBytes = 0, ImageCacheRetainedEntries = 0;
+    std::mutex ImageCacheStatsMutex;
+
     // Prepare to convert the assets in async
-    CoDXConverter([&AssetIndex, &Caller, &Assets, &AssetsToConvert]
+    CoDXConverter([&AssetIndex, &Caller, &Assets, &AssetsToConvert,
+        ImageCacheBytesPerWorker, ImageCacheEntriesPerWorker, &ImageCacheTotals,
+        &ImageCacheRetainedBytes, &ImageCacheRetainedEntries, &ImageCacheStatsMutex]
     {
         // Begin the image thread
         Image::SetupConversionThread();
+
+        // Active is thread_local: construct here, not on the GUI/calling thread.
+        // The existing exporter gate restricts reuse to BO4 model PNGs.
+        ModelImageCache::Session ImageCache(ImageCacheBytesPerWorker, ImageCacheEntriesPerWorker);
 
         // Loop until we've done all assets or, until we cancel
         while (AssetIndex < AssetsToConvert && CoDAssets::CanExportContinue)
@@ -6903,9 +7439,66 @@ void CoDAssets::ExportSelectedAssets(void* Caller, const std::unique_ptr<std::ve
             }
         }
 
+        // Merge counters only; cache entries never cross worker boundaries.
+        {
+            std::lock_guard<std::mutex> Lock(ImageCacheStatsMutex);
+            ImageCacheTotals.Hits += ImageCache.Stats.Hits;
+            ImageCacheTotals.Misses += ImageCache.Stats.Misses;
+            ImageCacheTotals.Conversions += ImageCache.Stats.Conversions;
+            ImageCacheTotals.Invalidations += ImageCache.Stats.Invalidations;
+            ImageCacheTotals.CopyFailures += ImageCache.Stats.CopyFailures;
+            ImageCacheTotals.Admissions += ImageCache.Stats.Admissions;
+            ImageCacheRetainedBytes += ImageCache.BytesUsed();
+            ImageCacheRetainedEntries += ImageCache.EntryCount();
+        }
+
         // End image conversion thread
         Image::DisableConversionThread();
 
         // We are spinning up a maximum of 3 threads for conversion
     }, DegreeOfConverter);
+
+    // CoDXConverter joins all workers, including on cancellation. Sessions have
+    // now released their entries; these are totals sampled at worker exit.
+    if (Log && (ImageCacheTotals.Misses || ImageCacheTotals.Hits || ImageCacheTotals.Conversions))
+        Log->info("Model image cache: workers={0}, hits={1}, misses={2}, conversions={3}, "
+            "invalidations={4}, copy_failures={5}, admissions={6}, "
+            "worker_exit_bytes={7}, worker_exit_entries={8}",
+            DegreeOfConverter, ImageCacheTotals.Hits, ImageCacheTotals.Misses,
+            ImageCacheTotals.Conversions, ImageCacheTotals.Invalidations,
+            ImageCacheTotals.CopyFailures, ImageCacheTotals.Admissions,
+            ImageCacheRetainedBytes, ImageCacheRetainedEntries);
+
+    // Cold War: build the BO3 materials from what was just exported.
+    LatestBo3Package.clear();
+    if (GameID == SupportedGames::BlackOpsCW && CoDAssets::CanExportContinue &&
+        SettingsManager::GetSetting("exportgdt_bo3", "true") == "true")
+    {
+        // "Export for Black Ops 3": wait for the package so the finished job can point at it.
+        const bool WaitForPackage = SettingsManager::GetSetting("export_bo3_ready", "false") == "true";
+        std::vector<std::string> Folders, ImageRoots;
+        for (const auto* Asset : *Assets)
+        {
+            if (Asset == nullptr || Asset->AssetStatus != WraithAssetStatus::Exported ||
+                (Asset->AssetType != WraithAssetType::Model && Asset->AssetType != WraithAssetType::Material))
+                continue;
+            Folders.push_back(BuildExportPath(Asset));
+            if (SettingsManager::GetSetting("global_images", "true") == "true")
+                ImageRoots.push_back(FileSystems::CombinePath(FileSystems::GetDirectoryName(Folders.back()), "_images"));
+        }
+        std::sort(ImageRoots.begin(), ImageRoots.end());
+        ImageRoots.erase(std::unique(ImageRoots.begin(), ImageRoots.end()), ImageRoots.end());
+        if (WaitForPackage && !Folders.empty())
+        {
+            BuildingBo3Package = true;
+            if (OnExportProgress != nullptr) OnExportProgress(Caller, 100);   // lets the window show the new status
+        }
+        const auto Problem = CWMaterialExport::Run(Folders, ImageRoots, true, WaitForPackage ? &LatestBo3Package : nullptr);
+        BuildingBo3Package = false;
+        if (Problem.empty())
+            Log->info(WaitForPackage ? "BO3 package for {0} folders: {1}" : "Building BO3 materials for {0} folders in the background{1}",
+                Folders.size(), WaitForPackage ? LatestBo3Package : std::string());
+        else if (Problem != "skipped")
+            Log->error("BO3 materials: {0}", Problem);
+    }
 }

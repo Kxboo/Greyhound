@@ -45,12 +45,18 @@ def export(root, output, map_name="bo4_map", assignments=None, visuals=None):
                 type_assignment=decision, visual_evidence=evidence))
             continue
         if j not in cache:
-            cache[j], certificates[str(j)] = partition(hull['points'], hull['faces'])
+            if 'native_equations' in hull:
+                cache[j] = [(np.asarray(p['points']), np.asarray(p['equations'])) for p in hull['pieces']]
+                certificates[str(j)] = hull['checks']
+            else:
+                # Explicit standalone legacy hull input remains available.
+                cache[j], certificates[str(j)] = partition(hull['points'], hull['faces'])
         parts = cache[j]
         origin = np.asarray(entity['origin']) if entity else np.zeros(3)
         matrix = np.eye(4); matrix[:3, 3] = origin
         state = 'WORLD' if not entity else ('INLINE_AGREES' if entity['placement_crosscheck']=='agrees' else 'INLINE_AUTHORED_REVIEW')
-        role = 'tool_fallback_review' if decision.get('fallback') else brush_role(decision)
+        role = ('tool_fallback_review' if decision.get('fallback') else
+                'placement_review' if entity and entity['placement_crosscheck'] != 'agrees' else brush_role(decision))
         group = ('inline_models_' if entity else 'world_') + role
         components = decision['collision_components']
         for piece_index, (points, equations) in enumerate(parts):
@@ -83,7 +89,8 @@ def export(root, output, map_name="bo4_map", assignments=None, visuals=None):
             for m in models.values() if m.get('brush_bounds_check', {}).get('status') == 'contained_collision_subset'],
         unplaced_inline_model_indices=sorted(set(models)-{0}-{e['model_index'] for e in entities}),
         source_rejections=source['rejected'],
-        geometry_policy='Certified convex partition union preserves the source exterior and exact volume; original transform applied once.',
+        geometry_policy=('Native side planes plus axial bounds for pipeline captures; exact complementary-cut source partitions; original transform applied once. '
+            'Compile cleanup may remove near-coincident/sliver planes; changes are reported per brush.'),
         material_policy='Named stock tool categories only. Category differences are isolated in review. Original visuals use separately verified explicit-UV patches.',
         radiant_opened=False, compiled=False)
     (output/'collision_metadata.json').write_text(json.dumps(report,separators=(',',':'))+'\n')

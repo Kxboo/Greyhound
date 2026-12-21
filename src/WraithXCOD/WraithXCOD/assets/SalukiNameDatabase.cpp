@@ -54,6 +54,13 @@ namespace SalukiNameDatabase
 
         std::string CacheRoot()
         {
+            const auto Configured = SettingsManager::GetSetting("datacacheroot", "");
+            if (!Configured.empty())
+            {
+                const auto Root = FileSystems::CombinePath(Configured, "name-db");
+                FileSystems::CreateDirectory(Root);
+                return Root;
+            }
             char Path[MAX_PATH]{};
             if (FAILED(SHGetFolderPathA(nullptr, CSIDL_LOCAL_APPDATA | CSIDL_FLAG_CREATE, nullptr, 0, Path)))
                 throw std::runtime_error("Cannot locate the local name database cache.");

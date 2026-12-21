@@ -87,6 +87,58 @@ def contained(root, relative):
     return path
 
 
+def package_material_capture(layer, root, copy):
+    """Retain bounded material evidence; older probes may not have captured it."""
+    dump = layer.get("material_dump") or {}
+    result = {"header": {"status": "not_captured", "capture_status": dump.get("status", "not_recorded")},
+              "constant_buffer": {"status": "not_captured"},
+              "deep_follow_status": dump.get("deep_follow_status", "not_recorded")}
+    if not dump.get("file"):
+        if dump.get("status") == "dumped":
+            raise ValueError("Material header claims capture without a file")
+        return result
+
+    def retain(record, expected, label):
+        if record.get("status", "dumped") != "dumped":
+            raise ValueError(f"{label} file contradicts capture status")
+        source = contained(root, record["file"])
+        if source.stat().st_size != expected or any(
+                record.get(k, expected) != expected for k in ("bytes", "declared_bytes")):
+            raise ValueError(f"{label} size disagrees with native header")
+        if record.get("readback") not in (None, "stable"):
+            raise ValueError(f"{label} capture did not have stable readback")
+        data = source.read_bytes()
+        dest = "capture/evidence/materials/" + safe_name(record["file"].replace("\\", "/"))
+        return {"status": "captured", "file": copy(source, dest), "bytes": len(data),
+                "sha256": hashlib.sha256(data).hexdigest(),
+                "readback": record.get("readback", "not_recorded")}, data
+
+    header, raw = retain(dump, 312, "Material header")
+    observed_hash = struct.unpack_from("<Q", raw)[0] & MASK60
+    if layer.get("material_hash") and int(layer["material_hash"], 16) != observed_hash:
+        raise ValueError("Material header hash disagrees with layer")
+    if dump.get("pointer") and int(dump["pointer"], 16) != int(layer["material"], 16):
+        raise ValueError("Material header pointer disagrees with layer")
+    header["material_hash"] = f"0x{observed_hash:X}"
+    result["header"] = header
+    size = struct.unpack_from("<I", raw, 0x120)[0]
+    pointer = struct.unpack_from("<Q", raw, 0x128)[0]
+    buffer = dump.get("constant_buffer") or {}
+    if buffer.get("declared_bytes", size) != size or (
+            buffer.get("pointer") and int(buffer["pointer"], 16) != pointer):
+        raise ValueError("Material constant buffer metadata disagrees with native header")
+    result["constant_buffer"] = {"status": "absent" if size == 0 else "not_captured",
+                                 "declared_bytes": size,
+                                 "capture_status": buffer.get("status", "not_recorded")}
+    if buffer.get("file"):
+        if not 0 < size <= 65536 or not pointer:
+            raise ValueError("Material constant buffer is outside the bounded capture contract")
+        result["constant_buffer"], _ = retain(buffer, size, "Material constant buffer")
+    elif buffer.get("status") == "dumped":
+        raise ValueError("Material constant buffer claims capture without a file")
+    return result
+
+
 def runtime_record(raw, slot):
     """Decode one 112-byte terrain pixel shader layer record (structured buffer t14).
 
@@ -336,10 +388,34 @@ def raw_image_file(image, exports):
     return exports.get(image["image"], {}).get("raw_file")
 
 
-def reconstruct_layer_sources(root, doc, runtime):
+def compare_layer_upload(derived, captured):
+    """Compare authored fields exactly, retaining descriptor mip differences.
+
+    The image registry and scanned runtime uploads are separate observations.
+    Descriptor bits 16..19 hold minimum resident mip; streaming can change them
+    without changing image slice, array, UVs, tint, flags or layer weights.
+    Neither observation is rewritten, and this is not an exact-upload match.
+    """
+    if len(derived)!=RUNTIME_LAYER_BYTES or len(captured)!=RUNTIME_LAYER_BYTES:
+        raise ValueError('Expected complete 112-byte terrain layer records')
+    differences=[]
+    for offset in range(0,RUNTIME_LAYER_BYTES,4):
+        before=struct.unpack_from('<I',derived,offset)[0]
+        after=struct.unpack_from('<I',captured,offset)[0]
+        if before==after:continue
+        if offset not in (80,84,88,92,96,100,104,108) or (before^after)&~0x000F0000:
+            raise ValueError('Expanded source reconstruction differs outside descriptor minimum-mip bits')
+        differences.append(dict(byte_offset=offset,derived_word=f'0x{before:08X}',
+            captured_word=f'0x{after:08X}',derived_min_mip=(before>>16)&15,captured_min_mip=(after>>16)&15))
+    return dict(status='descriptor_min_mip_difference' if differences else 'exact',
+                matches_captured_upload=not differences,non_residency_fields_match=True,differences=differences)
+
+
+def reconstruct_layer_sources(root, doc, runtime, *, allow_residency_differences=False):
     """Rebuild captured expanded layer inputs and verify available native uploads."""
     report = {"method": "expanded source layers + captured terrain image descriptors",
               "captured_uploads_verified": 0, "derived_layers": 0, "unavailable": [],
+              "captured_uploads_with_min_mip_differences": 0, "descriptor_min_mip_differences": [],
               "scope": "Derived inputs are not observed GPU bindings or game-frame verification."}
     rebuilt = {}
     try:
@@ -360,16 +436,25 @@ def reconstruct_layer_sources(root, doc, runtime):
         for slot, record in records.items():
             if raw is not None:
                 expected = raw[slot * RUNTIME_LAYER_BYTES:(slot + 1) * RUNTIME_LAYER_BYTES]
-                if record["packed"] != expected:
-                    raise ValueError(f"Sector {index} layer {slot}: expanded source reconstruction differs from captured runtime bytes")
-                report["captured_uploads_verified"] += 1
+                try:
+                    comparison=compare_layer_upload(record['packed'],expected)
+                except ValueError as exc:
+                    raise ValueError(f"Sector {index} layer {slot}: {exc}") from exc
+                record['capture_comparison']=comparison
+                if not comparison['matches_captured_upload'] and not allow_residency_differences:
+                    raise ValueError(f'Sector {index} layer {slot}: minimum-mip observations differ; source-only capture can retain both, rendering requires review')
+                if comparison['matches_captured_upload']:
+                    report["captured_uploads_verified"] += 1
+                else:
+                    report['captured_uploads_with_min_mip_differences'] += 1
+                    report['descriptor_min_mip_differences'].append(dict(sector=index,slot=slot,**comparison))
             else:
                 report["derived_layers"] += 1
         rebuilt[index] = records
     return rebuilt, report
 
 
-def package(probe_path, output, names_dir=None):
+def package(probe_path, output, names_dir=None, *, allow_residency_differences=False):
     probe_path, output = probe_path.resolve(), output.resolve()
     root = probe_path.parent
     doc = json.loads(probe_path.read_text(encoding="utf8"))
@@ -383,7 +468,8 @@ def package(probe_path, output, names_dir=None):
     # v46: the terrain pixel shader's per-layer records, found by content in live memory.
     runtime = {r["sector"]: r for r in doc.get("runtime_layer_records", {}).get("sectors", [])
                if r.get("status") == "found"}
-    source_records, source_report = reconstruct_layer_sources(root, doc, runtime)
+    source_records, source_report = reconstruct_layer_sources(root, doc, runtime,
+        allow_residency_differences=allow_residency_differences)
     if output.exists():
         raise ValueError("Output must be new; refusing to mix capture runs")
     sectors = [s for s in doc["sectors"] if s.get("status") == "walked" or "side_arrays" in s]
@@ -484,6 +570,13 @@ def package(probe_path, output, names_dir=None):
         return relative
 
     copy(probe_path, "capture/evidence/terraingfx_probe.json")
+    material_captures, layer_captures = {}, {}
+    for sector in walked_sectors:
+        for layer in layers(sector):
+            capture = {"sector": sector["sector"], "layer": layer["layer"],
+                       **package_material_capture(layer, root, copy)}
+            material_captures.setdefault(layer["material"], []).append(capture)
+            layer_captures[sector["sector"], layer["layer"]] = capture
     material_records, recipe, report_materials = {}, [], []
     txt_aliases, warnings, missing = {}, [], []
     for pointer, layer in unique_materials.items():
@@ -548,6 +641,7 @@ def package(probe_path, output, names_dir=None):
         material_records[pointer] = {"name": name, "pointer": pointer,
             "name_status": "captured" if layer.get("material_name") else "hash_placeholder",
             "hash": layer.get("material_hash"), "bindings": bindings,
+            "source_captures": material_captures[pointer],
             "txt_file": txt, "txt_alias": alias}
         recipe.append({"source_material": alias, "source_asset_name": name,
                        "opaque_material": name, "blend_material": name + "_blend"})
@@ -609,13 +703,15 @@ def package(probe_path, output, names_dir=None):
                 "raw_hex": expanded["source"].hex(), "prepared_hex": expanded["prepared"].hex(),
                 "file": expanded["file"], "byte_offset": expanded["byte_offset"],
                 "sha256": expanded["source_sha256"],
-                "matches_captured_upload": raw_records is not None}} if expanded else {}
+                "matches_captured_upload": expanded.get('capture_comparison',{}).get('matches_captured_upload',False),
+                "capture_comparison": expanded.get('capture_comparison',{'status':'no_captured_upload'})}} if expanded else {}
             layer_rows.append({"slot": layer["layer"], "material": material["name"],
                 "weight_slice": source_slice - wt["base"] if source_slice not in (ALWAYS_ONE, ALWAYS_ZERO) else None,
                 **extra,
                 "uv_matrix_2x4": layer["uv"],
                 "constants_uninterpreted": layer.get("constants"),
                 "runtime": decoded_runtime, **expanded_fields,
+                "material_source_capture": layer_captures[idx, layer["layer"]],
                 "source_binding": {k: v for k, v in layer.items()
                                    if k not in ("images", "material_dump", "techset", "constants")}})
         finest = next(t for t in sector["tile_masks"] if t["level"] == 0)
@@ -713,6 +809,15 @@ def package(probe_path, output, names_dir=None):
              "layer_source_reconstruction": source_report,
              "layer_bindings": sum(len(s["layers"]) for s in sector_records),
              "materials": len(material_records), "images": sum(r["file"].endswith(".png") for r in inventory),
+             "material_source_capture": {
+                 "layer_references": len(layer_captures),
+                 "headers": sum(c["header"]["status"] == "captured" for c in layer_captures.values()),
+                 "constant_buffers": sum(c["constant_buffer"]["status"] == "captured"
+                                         for c in layer_captures.values()),
+                 "unavailable": [{"sector": c["sector"], "layer": c["layer"], "component": part,
+                                  **c[part]} for c in layer_captures.values()
+                                 for part in ("header", "constant_buffer")
+                                 if c[part]["status"] == "not_captured"]},
              "missing_images": missing, "unresolved_semantics": warnings,
              "copied_files": inventory,
              "unfinished": ["Weight-aware control fitting for faithful BO3 interpolation between samples",

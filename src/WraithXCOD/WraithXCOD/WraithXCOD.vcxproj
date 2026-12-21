@@ -135,6 +135,7 @@
     <ClCompile Include="games\black_ops_2\reader\GameBlackOps2.cpp" />
     <ClCompile Include="games\black_ops_3\reader\GameBlackOps3.cpp" />
     <ClCompile Include="games\black_ops_4\reader\GameBlackOps4.cpp" />
+    <ClCompile Include="games\black_ops_4\offline\BO4Offline.cpp"><LanguageStandard>stdcpp17</LanguageStandard></ClCompile>
     <ClCompile Include="games\cold_war\reader\GameBlackOpsCW.cpp" />
     <ClCompile Include="games\ghosts\reader\GameGhosts.cpp" />
     <ClCompile Include="games\infinite_warfare\reader\GameInfiniteWarfare.cpp" />
@@ -222,6 +223,7 @@
     <ClInclude Include="games\black_ops_2\reader\GameBlackOps2.h" />
     <ClInclude Include="games\black_ops_3\reader\GameBlackOps3.h" />
     <ClInclude Include="games\black_ops_4\reader\GameBlackOps4.h" />
+    <ClInclude Include="games\black_ops_4\offline\BO4Offline.h" />
     <ClInclude Include="games\cold_war\reader\GameBlackOpsCW.h" />
     <ClInclude Include="games\ghosts\reader\GameGhosts.h" />
     <ClInclude Include="games\infinite_warfare\reader\GameInfiniteWarfare.h" />

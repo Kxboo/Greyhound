@@ -393,8 +393,11 @@ int8_t* ProcessReader::Read(uintptr_t Offset, uintptr_t Length, uintptr_t& Resul
         std::memset(ResultBlock, 0, Length);
         // Length read
         SIZE_T LengthRead = 0;
-        // Read it
-        ReadProcessMemory(ProcessHandle, (void*)Offset, ResultBlock, Length, &LengthRead);
+        // Read it (local overlay first)
+        if (ReadOverlay(Offset, ResultBlock, Length))
+            LengthRead = Length;
+        else
+            ReadProcessMemory(ProcessHandle, (void*)Offset, ResultBlock, Length, &LengthRead);
         // Set result
         Result = LengthRead;
         // Return result
@@ -410,6 +413,8 @@ size_t ProcessReader::Read(uint8_t * Buffer, uintptr_t Offset, uintptr_t Length)
 
     if (ProcessHandle != NULL)
     {
+        if (ReadOverlay(Offset, Buffer, Length))
+            return Length;
         ReadProcessMemory(ProcessHandle, (LPCVOID)Offset, Buffer, (SIZE_T)Length, (SIZE_T*)&Result);
     }
 

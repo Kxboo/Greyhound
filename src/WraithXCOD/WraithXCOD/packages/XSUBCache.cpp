@@ -67,6 +67,14 @@ void XSUBCache::LoadPackageCache(const std::string& BasePath)
     // Call Base function first!
     CoDPackageCache::LoadPackageCache(BasePath);
 
+    // Failed CASC initialization clears FileSystem in the base loader.
+    // Publish a completed empty cache instead of dereferencing a null filesystem.
+    if (!FileSystem)
+    {
+        SetLoadedState();
+        return;
+    }
+
     // Grab files
     FileSystem->EnumerateFiles("*.xsub", [this](const std::string& name, const size_t size)
     {

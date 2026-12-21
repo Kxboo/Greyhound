@@ -75,7 +75,8 @@ void CoDPackageCache::LoadPackageCache(const std::string& BasePath)
 
 bool CoDPackageCache::LoadPackage(const std::string& FilePath)
 {
-    // Nothing, default, but ensure status is loading
+    // Package indexing and readers share the loading-state mutex.
+    std::lock_guard<std::mutex> Lock(CacheMutex);
     CacheLoading = true;
     HasLoaded = false;
     return true;
@@ -103,6 +104,13 @@ CoDFileSystem* CoDPackageCache::GetFileSystem()
 
 void CoDPackageCache::LoadPackageCacheAsync(const std::string& BasePath)
 {
+    // Publish the pending load before the worker can be delayed by scheduling.
+    // WaitForPackageCacheLoad must also wait during that startup window.
+    {
+        std::lock_guard<std::mutex> Lock(CacheMutex);
+        CacheLoading = true;
+        HasLoaded = false;
+    }
     // Start a new thread for loading
     std::thread LoadThread([BasePath, this]
     {
@@ -116,6 +124,13 @@ void CoDPackageCache::LoadPackageCacheAsync(const std::string& BasePath)
 
 void CoDPackageCache::LoadPackageAsync(const std::string& FilePath)
 {
+    // Publish the pending load before the worker can be delayed by scheduling.
+    // WaitForPackageCacheLoad must also wait during that startup window.
+    {
+        std::lock_guard<std::mutex> Lock(CacheMutex);
+        CacheLoading = true;
+        HasLoaded = false;
+    }
     // Start a new thread for loading
     std::thread LoadThread([FilePath, this]
     {

@@ -34,7 +34,7 @@ def export(source, output, mode='source', progress=None):
         identity = hashlib.sha256(manifest.read_bytes()).hexdigest()[:12]
     else:
         identity = map_identity(json.loads(source.read_text(encoding='utf8')))
-        package(source, target)
+        package(source, target, allow_residency_differences=mode=='source')
     if mode == 'native':
         from export_native_terrain import export_package
         report = export_package(target, output, identity, progress)

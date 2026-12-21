@@ -14,7 +14,7 @@ import re
 
 def brush_role(decision):
     role=decision.get('role','brushes')
-    if role in ('traversal','non_colliding'):
+    if role in ('traversal','non_colliding','baseline_solids'):
         return role
     material=decision.get('material') or ''
     if role=='clips' or 'clip' in material.split('_') or material=='nosight_noclip':
@@ -25,13 +25,14 @@ def brush_role(decision):
 def prefab_relative_path(name):
     if Path(name).name!=name:
         raise ValueError('Expected a prefab basename')
-    fallback=re.search(r'_(model_physics|world|inline_models)_tool_fallback_review\.map$',name)
+    fallback=re.search(r'_(model_physics|world|inline_models)_(?:tool_fallback|placement)_review\.map$',name)
     if fallback:
-        return Path('review')/'tool fallbacks'/fallback[1]/name
-    model=re.search(r'_model_physics_(brushes|clips|traversal|non_colliding)\.map$',name)
+        reason = 'placements' if name.endswith('_placement_review.map') else 'tool fallbacks'
+        return Path('review')/reason/fallback[1]/name
+    model=re.search(r'_model_physics_(brushes|clips|traversal|non_colliding|baseline_solids)\.map$',name)
     if model:
         return Path('model clips')/model[1]/name
-    source=re.search(r'_(world|inline_models)_(brushes|clips|traversal|non_colliding)\.map$',name)
+    source=re.search(r'_(world|inline_models)_(brushes|clips|traversal|non_colliding|baseline_solids)\.map$',name)
     if source:
         kind,role=source.groups()
         top='clips' if role=='clips' else 'brushes'

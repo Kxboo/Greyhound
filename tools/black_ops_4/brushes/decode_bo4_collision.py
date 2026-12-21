@@ -73,14 +73,18 @@ def decode(root):
     raw, vertex_table = load('triples_candidate_290', '<f4')
     vertices = raw.reshape(-1, 3)
     sides, side_table = load('planes_candidate_260', [('plane', '<f4', (4,)), ('material', '<u4')])
-    nv, ns = records[:, 14] & 65535, records[:, 14] >> 16
+    # Native stationary and moving brush traces load a byte at +0x3A.
+    # Keep +0x3B separate instead of folding its unresolved bits into a count.
+    nv = records[:, 14] & 65535
+    ns = (records[:, 14] >> 16) & 255
+    raw_3b = records[:, 14] >> 24
     if int(nv.sum()) != len(vertices) or int(ns.sum()) != len(sides):
         raise ValueError('Brush counts do not account for vertex/side arrays')
     vp, sp = int(vertex_table['pointer'], 16), int(side_table['pointer'], 16)
     if not np.isfinite(vertices).all() or not np.isfinite(sides['plane']).all():
         raise ValueError('Nonfinite geometry')
     norm = np.linalg.norm(sides['plane'][:, :3].astype(float), axis=1)
-    if np.max(abs(norm - 1)) > 1e-5:
+    if len(norm) and np.max(abs(norm - 1)) > 1e-5:
         raise ValueError('Plane normals differ from measured unit-normal layout')
 
     brushes, vertex_ranges, side_ranges = [], [], []
@@ -105,7 +109,7 @@ def decode(root):
             equations = sides['plane'][si:si+scount].astype(float)
             side_error = float(max(0., (points @ equations[:, :3].T - equations[:, 3]).max()))
         brushes.append({'index': i, 'vertex_start': vi, 'vertex_count': vcount,
-                        'side_start': si, 'side_count': scount,
+                        'side_start': si, 'side_count': scount, 'raw_byte_3B': int(raw_3b[i]),
                         'bounds': stored.tolist(), 'vertex_bounds': actual.tolist(),
                         'bounds_max_error': float(abs(stored-actual).max()),
                         'max_vertex_outside_side_plane': side_error,
@@ -347,6 +351,8 @@ def decode(root):
     placed = [r for r in entity_rows if r['model_index'] >= 0]
     summary = {'brush_records': len(brushes), 'brush_vertices': len(vertices), 'brush_sides': len(sides),
         'brush_vertex_and_side_arrays_partition_exactly': True,
+        'side_count_layout': 'u8 at brush+0x3A; raw byte+0x3B retained separately',
+        'raw_byte_3B_values': sorted(set(int(x) for x in raw_3b)),
         'maximum_bounds_error': max(r['bounds_max_error'] for r in brushes),
         'maximum_side_plane_error': max(r['max_vertex_outside_side_plane'] for r in brushes),
         'clip_gfx_models_matched': len(models), 'maximum_model_join_error': float(model_errors.max()),

@@ -21,6 +21,9 @@ def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--game',choices=('cw','bo4'),default='cw')
+    p.add_argument('--profile',choices=('custom','bo3_editable'),default='custom')
+    p.add_argument('--bo3-root',type=Path,help='BO3 installation to inspect read-only for staged material generation')
+    p.add_argument('--no-bo3-materials',action='store_true',help='Skip staged BO3 materials for the editable profile')
     p.add_argument('--capture',required=True,type=Path)
     p.add_argument('--output',required=True,type=Path)
     p.add_argument('--map-path',default='')
@@ -46,16 +49,43 @@ def main():
             # The final export_report.json remains the completion authority.
             return False
         return True
+    failure_stage = 'brush_export'
+    output_owned = False
     try:
         if (a.output/'metadata/export_report.json').exists():raise ValueError('Output already exists; use a new capture')
+        if a.profile == 'bo3_editable' and a.game != 'bo4':
+            raise ValueError('The editable BO3 profile requires --game bo4')
         manifest=json.loads((HERE/'manifest.json').read_text())
         for name,digest in manifest['files'].items():
             target=(HERE/name).resolve()
             if not target.is_relative_to(HERE) or sha(target)!=digest:raise ValueError('Packaged converter failed integrity check: '+name)
+        if a.game == 'bo4' and a.surfaces:raise ValueError('--surfaces currently requires --game cw')
+        # Only this run's output may receive failure reports or progress writes.
+        # A rejected rerun must leave the previous handoff and capture intact.
+        output_owned = True
         if a.game == 'bo4':
-            if a.surfaces:raise ValueError('--surfaces currently requires --game cw')
             from bo4_brush_export import run as bo4_run
-            return bo4_run(a.capture,a.output,json.loads((TOOLS_ROOT / 'black_ops_3/reference/bo3_reference.json').read_text()),status,a.auto_types,a.trigger_capture is not None,a.model_triangles)
+            editable = a.profile == 'bo3_editable'
+            result = bo4_run(a.capture,a.output,json.loads((TOOLS_ROOT / 'black_ops_3/reference/bo3_reference.json').read_text()),status,
+                editable or a.auto_types, editable or a.trigger_capture is not None, False if editable else a.model_triangles,
+                profile='bo3_editable' if editable else 'raw')
+            if result == 0 and a.profile == 'bo3_editable':
+                failure_stage = 'editable_publication'
+                status('BO4: sorting rigid placements and retaining spline controls',95)
+                from publish_bo4_editable_workflow import publish as publish_editable
+                if not (a.capture/'additional_placements/additional_placement_capture.json').is_file():
+                    raise ValueError('Editable profile is missing additional placement capture; recapture with this build')
+                publish_editable(a.capture,a.output)
+                failure_stage = 'bo3_materials'
+                status('BO4: staging BO3 materials and conflict review',97)
+                from publish_bo4_editable_workflow import stage_bo3_materials
+                materials = stage_bo3_materials(a.output,bo3_root=a.bo3_root,enabled=not a.no_bo3_materials)
+                failure_stage = 'saved_verification'
+                from verify_saved_export import verify as verify_published
+                if verify_published(a.output/'metadata/export_report.json')['status'] != 'passed':
+                    raise ValueError('Final editable handoff integrity verification failed')
+                status('Editable map saved; BO3 materials: '+materials['status']+'; open START_HERE.txt',100,status='exported_with_review',output=str(a.output))
+            return result
         status('Checking verified capture')
         owners=json.loads((a.capture/'collision_world_instances.json').read_text())
         key=int(owners['map_hash'],16)
@@ -195,8 +225,20 @@ def main():
         status('Export complete: '+str(len(report['prefabs']))+' separate prefab(s) in '+str(a.output),100,status='exported',output=str(a.output),map_file=report['primary_map_file'],prefabs=report['prefabs'])
         return 0
     except Exception as error:
+        if not output_owned:
+            print('Brush export preflight failed: '+str(error),file=sys.stderr)
+            return 1
+        if a.profile == 'bo3_editable':
+            report_path = a.output/'metadata/export_report.json'
+            if report_path.is_file():
+                report = json.loads(report_path.read_text(encoding='utf-8-sig'))
+                if failure_stage == 'bo3_materials':
+                    report['bo3_materials'] = dict(report.get('bo3_materials',{}),status='failed',error=str(error))
+                else:
+                    report['editable_workflow'] = dict(status='failed',profile=a.profile,error=str(error),stage=failure_stage)
+                report_path.write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
         (a.capture/'radiant_error.log').write_text(traceback.format_exc(),encoding='utf-8')
-        status('Brush export failed: '+str(error),0,status='failed')
+        status(('BO3 material staging failed: ' if failure_stage == 'bo3_materials' else 'Brush export failed: ')+str(error),0,status='failed',failure_stage=failure_stage)
         return 1
 
 if __name__=='__main__':sys.exit(main())

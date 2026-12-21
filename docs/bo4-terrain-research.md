@@ -335,6 +335,17 @@ corrected donor records are (sector,slot) `(3,1)`, `(3,2)`, `(4,0)`, `(4,1)`.
 Their missing uploads are reconstructed from their own captured expanded inputs
 and image descriptors; they are not claimed as observed runtime uploads.
 
+The `zm_orange` source capture also demonstrated why image-registry observations
+are separate from scanned runtime uploads. Twenty-one of 22 layers matched all
+112 bytes. Layer 7 differed only at descriptor words +80, +84 and +104: minimum
+resident mip changed from 8 to 4. Source-only export retains both records and reports
+`descriptor_min_mip_difference`, with `matches_captured_upload=false`. Only bits
+16..19 of the eight image-descriptor words may differ under this classification;
+image slots, array identities, UVs, tint, flags and weight indices must still
+match exactly. Other differences remain errors. This preserves source capture
+through streaming changes without claiming one frame-consistent GPU snapshot.
+Native/baked exports from a probe keep exact-comparison requirements.
+
 Half conversion truncates mantissa bits and clamps the exponent as BO4 does;
 it must not use IEEE round-to-nearest conversion. Albedo sRGB conversion applies
 only to RGB; alpha remains linear. Keep per-layer source values and native mips.
@@ -847,6 +858,19 @@ composition:
 
 The exact rule is unknown. Read the stored slots rather than deriving them.
 
+zm_towers (2026-10-21, one sector) has these properties:
+
+- 8 units per sample, x −5,488 to 2,704 and y −4,096 to 4,096, as 32 × 32 tiles.
+- Only 232 of the 1,024 tiles hold data: 112 plain and 120 hole-masked.
+- The central 1,024 × 1,024 area (the arena) has no heightfield. Its floor is
+  world triangle collision.
+- Heights decoded as `u16 × scale + bias` match every tile's own z bounds to
+  within 1e-5.
+
+Any terrain *collision* rebuilt for another engine must keep these holes and
+empty tiles. Filling the sector rectangle creates invisible floors over
+sunken areas.
+
 ### What the package preserves
 
 The package preserves:
@@ -961,6 +985,19 @@ The geometry of both trees is verified too, and the decoder now enforces it:
   gives the same solid as its stored vertices within 0.1 units for all
   11,519 non-degenerate brushes (11,377 within 0.01). Stored bounds of
   many-sided brushes can be up to 1.1 units looser than the vertices.
+
+The remaining clipmap header fields, read live on zm_towers (2026-10-21), are
+not geometry that collides with players:
+
+| Header | zm_towers | Interpretation |
+| --- | --- | --- |
+| +0x10 / +0x18 | 1 | One 294,620-byte blob that fills the gap before the instance array. Its integers and bounds look like a broadphase tree over the model instances. Not decoded |
+| +0x40 / +0x48 | 904 | Records of variable size (736–1,840 bytes). Each holds two XModel pointers at +0x200/+0x208, two 3 × 4 frames and ±limit floats, probably physics joints between bodies |
+| +0xC0 / +0xC8 | 4 | 64-byte records, mostly zero. Unknown |
+| +0xF0–+0x114 | — | An empty box (FLT_MAX / −FLT_MAX) |
+| +0x128–+0x1A0 | 213 | Dynent runtime state: free lists, poses (+0x160) and per-dynent boxes (+0x190); the definitions are at +0x148 / +0x150 |
+| +0x1B0 / +0x1B8, +0x1C0 / +0x1C8 | 3, 35 | Three records and 35 points in a vertical line, probably ropes or chains |
+| +0x1E0–+0x257 | — | 30 u32 ids close together (101,316–101,420). Unknown |
 
 The header count at +0x280 can describe the sum of leaf references rather than
 one unique physical allocation. Shared pointer ranges and unreachable nodes
@@ -1113,6 +1150,20 @@ claimed bit-identical to original authored vertices.
 Bone references, mismatching bounds and zero-surface models remain diagnostics.
 Do not substitute a render mesh or resize geometry to match culling bounds.
 
+Both are explained on zm_towers (2026-10-21):
+
+- **Bone surfaces.** All 16 surfaces with a nonzero bone index are stored in
+  the model's bind pose, inside its render box. The bone only says which bone
+  moves the surface when the model animates. A static placement uses the
+  triangles as stored.
+- **Instance bounds.** 949 instances have a stored world box (+60) that
+  disagrees with their collision. In 827 of them the box equals or contains the
+  exact collision AABB. In 73 of the other 122, it is exactly the transformed
+  *render* box (header +0x10C / +0x118), which can be smaller than the collision
+  mesh; 25 more are bone-surface models. No other instance shares their
+  model and transform, and the box matches no subset of their surfaces. The
+  stored box is a culling box; the triangles are the collision.
+
 ## Model physics and unknown primitives
 
 The model +0x60 path leads to brush/primitive geometry. The measured list header
@@ -1123,10 +1174,29 @@ Mode 3 creates a self-contained physics capture with its own headers,
 instance transforms and geometry bytes. The decoder validates every count,
 pointer and instance relationship before building supported brush hulls.
 
-Primitive type 3 remains unresolved. A cylinder interpretation has geometric
-support, but another game's enum is only a lead. Trace BO4's type dispatch
-before claiming a shape and preserve unknown primitive bytes until then.
-Unsupported primitive instances stay out of the published brush geometry.
+Primitive type 3 is a cylinder. Offsets are relative to the u32 type word:
+
+| Offset | Field |
+| --- | --- |
+| +0x00 | Type, u32 (3) |
+| +0x04 | 3 × 3 basis. Row 0 is the cylinder axis in model space |
+| +0x28 | Centre, model space |
+| +0x34 | Half-height along the axis |
+| +0x38 / +0x3C | Radius (both equal on every captured record) |
+
+It was checked on zm_towers (2026-10-21) against each model's own render bounds,
+on two models whose axes point different ways:
+
+- `p7_vase_clay_egyptian_02` has a vertical axis, half-height 15.86, radius 8.48
+  and centre z 15.85. That spans z −0.01 to 31.7; the render box is 0 to 32 tall
+  and ±9.6 / ±8.4 wide. A capsule would be 48.7 tall.
+- The five `p7_shr_weapon_shield_0N_dmg` models have their axis along model Y,
+  with half-height 1.75 and radius 15.18. That is a 30-unit disc in the XZ
+  plane; the render box is 35 × 7 × 36. A capsule would reach ±16.9 in Y.
+
+The traced stationary query uses half-height + radius as a uniform extent,
+which is a conservative bound for a cylinder. The 156 instances can now be
+exported as cylinder brushes (an n-sided prism) instead of being omitted.
 
 ## Useful next contributions
 

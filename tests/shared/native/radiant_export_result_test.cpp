@@ -19,5 +19,13 @@ int main()
     assert(!RadiantExportResult::Complete(true, true, json{{"status", "exported_with_review"}, {"prefab_geometry_verified", "true"}}));
     assert(!RadiantExportResult::Complete(true, true, json::array()));
     assert(!RadiantExportResult::Read(true, true, ""));
+    assert(!RadiantExportResult::Complete(true, true, BO4, true));
+    auto Editable = BO4;
+    Editable["editable_workflow"] = {{"status", "exported_with_review"},
+        {"source_accounting_verified", true}, {"placement_values_verified", true}};
+    assert(RadiantExportResult::Complete(true, true, Editable, true));
+    assert(!RadiantExportResult::Complete(false, true, Editable, true));
+    Editable["editable_workflow"]["placement_values_verified"] = false;
+    assert(!RadiantExportResult::Complete(true, true, Editable, true));
     std::cout << "Radiant completion requires producer success and verified report\n";
 }

@@ -131,12 +131,14 @@ bool CaptureBO4ModelCollisionReferences(const PoolList& Pools, const std::string
                                         Entry["kind"]="brush"; Entry["header"]=PhysicsRegion(Brush,64);
                                         if (Entry["header"]["status"]=="captured_stable") {
                                             const auto Off=Entry["header"]["byte_offset"].get<uint64_t>();
-                                            uint64_t Vertices=0,Sides=0;uint16_t Nv=0,Ns=0;
+                                            uint64_t Vertices=0,Sides=0;uint16_t Nv=0;uint8_t Ns=0,Raw3B=0;
                                             std::memcpy(&Sides,PhysicsData.data()+Off,8);
                                             std::memcpy(&Vertices,PhysicsData.data()+Off+8,8);
                                             std::memcpy(&Nv,PhysicsData.data()+Off+56,2);
-                                            std::memcpy(&Ns,PhysicsData.data()+Off+58,2);
-                                            Entry["vertex_count"]=Nv; Entry["side_count"]=Ns;
+                                            // Native traces read u8 at +0x3A; +0x3B is a separate field.
+                                            std::memcpy(&Ns,PhysicsData.data()+Off+58,1);
+                                            std::memcpy(&Raw3B,PhysicsData.data()+Off+59,1);
+                                            Entry["vertex_count"]=Nv; Entry["side_count"]=Ns; Entry["field_0x3B_raw"]=Raw3B;
                                             Entry["vertices"]=PhysicsRegion(Vertices,uint64_t(Nv)*12);
                                             Entry["sides"]=PhysicsRegion(Sides,uint64_t(Ns)*20);
                                         }

@@ -33,6 +33,22 @@ def verify(bundle):
         files = manifest['files']
         required = {'shared/runtime/export_brushes.py', 'shared/runtime/verify_runtime.py', 'shared/runtime/verify_saved_export.py', 'black_ops_3/reference/bo3_reference.json',
                     'black_ops_4/brushes/bo4_brush_export.py',
+                    'black_ops_4/brushes/bo4_material_review.py',
+                    'black_ops_4/brushes/bo4_inline_placements.py',
+                    'black_ops_4/brushes/bo4_connected_surfaces.py',
+                    'black_ops_4/brushes/bo4_connected_export.py',
+                    'black_ops_4/brushes/bo4_connected_verifier.py',
+                    'black_ops_4/materials/bo3_material_generator.py',
+                    'black_ops_4/materials/bo4_material_source.py',
+                    'black_ops_4/materials/bo4_model_material_source.py',
+                    'black_ops_4/materials/bo3_port_materials.py',
+                    'black_ops_4/materials/bo3_material_constants.py',
+                    'black_ops_4/materials/bo3_constant_rules.json',
+                    'black_ops_4/materials/bo3_material_profiles.json',
+                    'black_ops_3/materials/bo3_gdt_catalogue.py',
+                    'black_ops_4/placements/publish_bo4_editable_workflow.py',
+                    'black_ops_4/placements/bo4_additional_placements.py',
+                    'black_ops_4/placements/verify_bo4_static_placements.py',
                     'black_ops_4/decals/export_bo3.py',
                     'black_ops_4/capture/export_terrain.py',
                     'black_ops_4/capture/export_baked_terrain.py',
@@ -67,7 +83,10 @@ def verify(bundle):
                  'exact_cw_brush_halfspaces', 'cw_canonical_map_planes', 'cw_brush_reconstruction', 'cw_collision_role_policy', 'stock_material_metadata', 'export_cw_render_surfaces', 'export_cw_radiant_brushes', 'export_cw_model_collmaps',
                  'export_cw_bo3_trigger_entities', 'export_cw_bo3_navigation', 'export_cw_navigation_tools', 'export_cw_volume_connections', 'bo4_brush_export',
                  'certified_brush_partition', 'bo4_brush_geometry', 'verify_bo4_brush_geometry', 'bo4_brush_visual_materials',
-                 'decode_cw_float_collision_triangles', 'decode_bo4_model_collision'):
+                 'bo4_inline_placements', 'bo4_connected_surfaces', 'bo4_connected_export', 'bo4_connected_verifier',
+                 'bo3_material_generator', 'bo4_material_source', 'bo3_gdt_catalogue',
+                 'bo4_model_material_source', 'bo3_port_materials', 'bo3_material_constants',
+                 'decode_cw_float_collision_triangles', 'decode_bo4_model_collision', 'publish_bo4_editable_workflow', 'bo4_additional_placements'):
         check(name, lambda name=name: str(importlib.import_module(name).__file__))
 
     def catalogue():
@@ -79,11 +98,25 @@ def verify(bundle):
         return dict(materials=len(names))
 
     check('bo3_material_catalogue', catalogue)
+
+    def material_profiles():
+        data = json.loads((TOOLS_ROOT / 'black_ops_4/materials/bo3_material_profiles.json').read_text(encoding='utf-8'))
+        profiles = data['profiles']
+        if not profiles or len({p['id'] for p in profiles}) != len(profiles):
+            raise ValueError('Material profiles are missing or ambiguous')
+        for profile in profiles:
+            if not profile.get('evidence') or not profile.get('source_match') or not profile.get('target'):
+                raise ValueError('Material profile lacks source or target evidence: ' + profile['id'])
+        return dict(version=data.get('version'), profiles=len(profiles))
+
+    check('bo3_material_generator_profiles', material_profiles)
     # These are the entry points actually launched by the native terrain exporter.
     for helper in ('shared/capture/organize_export.py', 'shared/capture/finalize_research_capture.py',
                    'black_ops_4/decals/export_bo3.py',
                    'black_ops_4/capture/export_terrain.py',
                     'black_ops_4/capture/export_baked_terrain.py',
+                   'black_ops_4/materials/bo3_material_generator.py',
+                   'black_ops_4/materials/bo3_port_materials.py',
                    'cold_war/terrain/bake.py', 'cold_war/terrain/finalize.py'):
         def help_check(helper=helper):
             path = bundle / helper

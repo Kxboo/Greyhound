@@ -13,6 +13,7 @@
 // We need the following games for streamed lod support
 #include "games/black_ops_3/reader/GameBlackOps3.h"
 #include "games/black_ops_4/reader/GameBlackOps4.h"
+#include "games/black_ops_4/offline/BO4Offline.h"
 #include "games/cold_war/reader/GameBlackOpsCW.h"
 #include "games/world_war_2/reader/GameWorldWar2.h"
 #include "games/modern_warfare_4/reader/GameModernWarfare4.h"
@@ -38,6 +39,10 @@ struct QSGfxVertexBuffer
 
 std::unique_ptr<WraithModel> CoDXModelTranslator::TranslateXModel(const std::unique_ptr<XModel_t>& Model, uint32_t LodIndex, bool JustBones)
 {
+    // A map read from the game's files keeps its geometry in the offline reader, already decoded
+    if (CoDAssets::GameID == SupportedGames::BlackOps4Offline)
+        return BO4Offline::Translate(Model, LodIndex, JustBones);
+
     // Check if we want Vertex Colors
     bool ExportColors = CoDAssets::LoadVertexColors();
     // Prepare to generate a WraithModel
@@ -292,7 +297,13 @@ std::unique_ptr<WraithModel> CoDXModelTranslator::TranslateXModel(const std::uni
         switch (CurrentGame)
         {
         case SupportedGames::BlackOps3:             GameBlackOps3::LoadXModel(LodReference, ModelResult); break;
-        case SupportedGames::BlackOps4:             GameBlackOps4::LoadXModel(LodReference, ModelResult); break;
+        case SupportedGames::BlackOps4:
+            GameBlackOps4::LoadXModel(LodReference, ModelResult);
+            // Missing mesh buffers must fail instead of exporting a skeleton
+            // and material list under a successful model-export result.
+            if (ModelResult->SubmeshCount() != LodReference.Submeshes.size())
+                return nullptr;
+            break;
         case SupportedGames::BlackOpsCW:            GameBlackOpsCW::LoadXModel(LodReference, ModelResult); break;
         case SupportedGames::WorldWar2:             GameWorldWar2::LoadXModel(Model, LodReference, ModelResult); break;
         case SupportedGames::ModernWarfare4:        GameModernWarfare4::LoadXModel(LodReference, ModelResult); break;

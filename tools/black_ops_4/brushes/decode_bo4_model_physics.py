@@ -1,6 +1,6 @@
 """Decode Greyhound's standalone BO4 model physics export, offline.
 
-Uses only files in this capture. Brush topology comes from captured vertices;
+Uses only files in this capture. Collision comes from native side planes and bounds;
 primitive records retain their bytes until their type/layout is established.
 Instance bounds are diagnostic, never a reason to alter the captured shape.
 """
@@ -21,7 +21,7 @@ from pathlib import Path
 import struct
 
 import numpy as np
-from exact_geometry import checked_hull
+from bo4_native_planes import native_equations, partition_native
 
 
 def decode(root):
@@ -85,7 +85,8 @@ def decode(root):
                 if brush_ptr and not primitive_ptr:
                     bh = span(entry['header'], brush_ptr, 64)
                     sp, vp = struct.unpack_from('<2Q', bh)
-                    nv, ns = struct.unpack_from('<2H', bh, 56)
+                    nv = struct.unpack_from('<H', bh, 56)[0]
+                    ns, raw_3b = bh[58], bh[59]
                     if nv != entry['vertex_count'] or ns != entry['side_count']:
                         raise ValueError('Brush count mismatch')
                     vr = span(entry['vertices'], vp, nv*12)
@@ -104,13 +105,18 @@ def decode(root):
                         side_outside = float(max(0., (points @ planes[:, :3].T - planes[:, 3]).max()))
                     item.update(pointer=hex(brush_ptr), source_header_hex=bh.hex(),
                                 points=points.tolist(), sides=sides, bounds=bounds.tolist(),
-                                vertex_count=nv, side_count=ns,
+                                vertex_count=nv, side_count=ns, raw_byte_3B=raw_3b,
                                 contents_raw=hex(struct.unpack_from('<I', bh, 28)[0]),
                                 axial_materials_raw=struct.unpack_from('<6H', bh, 44),
                                 source_bounds_error=bound_error,
                                 max_source_vertex_outside_side=side_outside)
-                    faces, _, checks = checked_hull(points)
-                    item.update(status='decoded_checked_hull', faces=faces.tolist(), hull_checks=checks)
+                    equations = native_equations(bounds, [s['plane'] for s in sides])
+                    pieces, certificate = partition_native(equations)
+                    # Keep the historical status for saved-data consumers.
+                    item.update(status='decoded_checked_hull', native_equations=equations.tolist(),
+                        native_pieces=[dict(points=p.tolist(), equations=e.tolist()) for p, e in pieces],
+                        native_certificate=certificate,
+                        hull_checks={'max_source_point_outside_hull': side_outside})
                 elif primitive_ptr and not brush_ptr:
                     raw = span(entry['record'], primitive_ptr, 64)
                     item.update(pointer=hex(primitive_ptr), status='raw_type_unresolved',

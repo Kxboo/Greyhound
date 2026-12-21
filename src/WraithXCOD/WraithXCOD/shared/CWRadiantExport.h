@@ -1,6 +1,7 @@
 #pragma once
 #include <fstream>
 #include <functional>
+#include <filesystem>
 #include <vector>
 #include "FileSystems.h"
 #include "Strings.h"
@@ -84,9 +85,69 @@ namespace CWRadiantExport
             return false;
         }
     }
+    // The CLI prints one result object; warnings/findings are successful reviews.
+    // A process exit alone cannot establish that a review was produced.
+    inline bool PortReviewComplete(DWORD Code, const nlohmann::json& Result)
+    {
+        if(Code!=0 || !Result.is_object())return false;
+        const auto Status=Result.find("status");
+        if(Status==Result.end() || !Status->is_string())return false;
+        const auto Value=Status->get<std::string>();
+        if(Value!="staged_for_review" && Value!="reviewed" && Value!="reviewed_with_findings" && Value!="completed" && Value!="completed_with_review")return false;
+        for(const auto* Key:{"report","review"})
+            if(!Result.contains(Key) || !Result[Key].is_string() || Result[Key].get<std::string>().empty())return false;
+        return Result.contains("counts") && Result["counts"].is_object();
+    }
+    inline bool ReviewPortMaterials(const std::string& Log, const std::string& Directory, std::string& Error)
+    {
+        const auto Script="black_ops_4/materials/bo3_port_materials.py";
+        // Require this entry point to be covered by the verified package manifest.
+        try {
+            std::ifstream Input(FileSystems::CombinePath(Bundle(),"manifest.json"));nlohmann::json Manifest;Input>>Manifest;
+            if(!Manifest.at("files").contains(Script)) {Error="Material review is missing from the packaged tools manifest. Repackage tools.";return false;}
+        } catch(const std::exception&) {Error="Cannot read the packaged tools manifest.";return false;}
+        if(!VerifyRuntime(Directory)) {Error="Packaged runtime checks failed. See runtime_check.json.";return false;}
+        const auto Python=Strings::ToUnicodeString(FileSystems::CombinePath(Bundle(),"runtime/python.exe"));
+        std::wstring Command=Quote(Python)+L" -B -I "+Quote(Strings::ToUnicodeString(FileSystems::CombinePath(Bundle(),Script)))+
+            L" review --log "+Quote(Strings::ToUnicodeString(Log))+L" --output "+Quote(Strings::ToUnicodeString(FileSystems::CombinePath(Directory,"materials")));
+        SECURITY_ATTRIBUTES Security{sizeof(SECURITY_ATTRIBUTES),nullptr,TRUE};
+        const auto Output=CreateFileW(Strings::ToUnicodeString(FileSystems::CombinePath(Directory,"review_result.json")).c_str(),
+            GENERIC_WRITE,FILE_SHARE_READ,&Security,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,nullptr);
+        const auto Errors=CreateFileW(Strings::ToUnicodeString(FileSystems::CombinePath(Directory,"review_stderr.txt")).c_str(),
+            GENERIC_WRITE,FILE_SHARE_READ,&Security,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,nullptr);
+        if(Output==INVALID_HANDLE_VALUE || Errors==INVALID_HANDLE_VALUE) {
+            if(Output!=INVALID_HANDLE_VALUE)CloseHandle(Output);if(Errors!=INVALID_HANDLE_VALUE)CloseHandle(Errors);
+            Error="Cannot create material review result files.";return false;
+        }
+        const auto Input=CreateFileW(L"NUL",GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE,&Security,OPEN_EXISTING,0,nullptr);
+        STARTUPINFOW Start{};Start.cb=sizeof(Start);Start.dwFlags=STARTF_USESTDHANDLES;
+        Start.hStdOutput=Output;Start.hStdError=Errors;Start.hStdInput=Input;
+        PROCESS_INFORMATION Process{};std::vector<wchar_t> Buffer(Command.begin(),Command.end());Buffer.push_back(0);
+        const auto Started=CreateProcessW(Python.c_str(),Buffer.data(),nullptr,nullptr,TRUE,CREATE_NO_WINDOW,nullptr,nullptr,&Start,&Process);
+        CloseHandle(Output);CloseHandle(Errors);if(Input!=INVALID_HANDLE_VALUE)CloseHandle(Input);
+        if(!Started) {Error="Could not launch packaged material review.";return false;}
+        CloseHandle(Process.hThread);
+        const auto Wait=WaitForSingleObject(Process.hProcess,INFINITE);
+        DWORD Code=1;if(Wait==WAIT_OBJECT_0)GetExitCodeProcess(Process.hProcess,&Code);
+        else TerminateProcess(Process.hProcess,1);
+        CloseHandle(Process.hProcess);
+        try {
+            std::ifstream Stream(FileSystems::CombinePath(Directory,"review_result.json"));nlohmann::json Result;Stream>>Result;
+            if(!PortReviewComplete(Code,Result)) {
+                Error="Material review failed or returned an incomplete result. See review_result.json and review_stderr.txt.";return false;
+            }
+            for(const auto* Key:{"report","review"}) {
+                const auto Path=std::filesystem::u8path(Result[Key].get<std::string>());
+                if(!Path.is_absolute() || !std::filesystem::is_regular_file(Path)) {
+                    Error="Material review did not produce its report and review files.";return false;
+                }
+            }
+            return true;
+        } catch(const std::exception&) {Error="Material review returned no readable result. See review_stderr.txt.";return false;}
+    }
     inline bool Run(const std::string& Capture,const std::string& Output,const std::string& MapPath,const Progress& Notify,
         bool AutoTypes=true,const std::string& TriggerCapture="",const std::string& MapName="",bool BO4=false,
-        bool FloatTriangles=false,bool ModelTriangles=false)
+        bool FloatTriangles=false,bool ModelTriangles=false,bool EditableBo3=false)
     {
         const auto Python=Strings::ToUnicodeString(FileSystems::CombinePath(Bundle(),"runtime/python.exe"));
         std::wstring Command=Quote(Python)+L" -I "+Quote(Strings::ToUnicodeString(FileSystems::CombinePath(Bundle(),"shared/runtime/export_brushes.py")))+
@@ -98,6 +159,7 @@ namespace CWRadiantExport
         if(!MapName.empty())Command+=L" --map-name "+Quote(Strings::ToUnicodeString(MapName));
         if(FloatTriangles)Command+=L" --float-triangles";
         if(ModelTriangles)Command+=L" --model-triangles";
+        if(EditableBo3)Command+=L" --profile bo3_editable";
         std::vector<wchar_t> Buffer(Command.begin(),Command.end());Buffer.push_back(0);
         STARTUPINFOW Start{};Start.cb=sizeof(Start);PROCESS_INFORMATION Process{};
         if(!CreateProcessW(Python.c_str(),Buffer.data(),nullptr,nullptr,FALSE,CREATE_NO_WINDOW,nullptr,nullptr,&Start,&Process)) {
@@ -129,7 +191,8 @@ namespace CWRadiantExport
         }
         try {
             std::ifstream Input(FileSystems::CombinePath(Output,"metadata/export_report.json"));nlohmann::json Report;Input>>Report;
-            if(BO4)return Report.value("status",std::string())=="exported_with_review" && Report.value("prefab_geometry_verified",false);
+            if(BO4)return Report.value("status",std::string())=="exported_with_review" && Report.value("prefab_geometry_verified",false) &&
+                (!EditableBo3 || (Report.contains("editable_workflow") && Report["editable_workflow"].value("status",std::string())=="exported_with_review"));
             return Report.value("status",std::string())=="exported" && Report.value("all_placed_brushes_present",false);
         } catch(const std::exception&) {return false;}
     }

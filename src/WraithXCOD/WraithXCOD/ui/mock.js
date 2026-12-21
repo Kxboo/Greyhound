@@ -10,7 +10,7 @@
 
   let saved = {}; try { saved = JSON.parse(localStorage.getItem("greyhound-mock-settings") || "{}"); } catch (_) {}
   const settings = { exportroot: "", ...saved };
-  const appDir = "C:\\SuperTerrain\\repos\\Greyhound\\src\\WraithXCOD\\x64\\Release";
+  const appDir = "C:\\Tools\\Greyhound";
   const exportRoot = () => settings.exportroot || appDir + "\\exported_files";
 
   // deterministic fake asset table
@@ -136,6 +136,21 @@
       return true;
     },
     "game.loadFile": () => { emit("toast", { text: "File dialog opens here in the app" }); return true; },
+    "offline.maps": () => ({ ok: true, install: "D:\\Games\\Call of Duty Black Ops 4", message: "", maps: { zm: ["zm_red", "zm_white", "zm_zodt8"], mp: ["mp_urban"], wz: ["wz_escape"] },
+      names: { zm_red: "Ancient Evil", zm_white: "Alpha Omega", zm_zodt8: "Voyage of Despair" } }),
+    "offline.chooseInstall": () => { emit("toast", { text: "Folder dialog opens here in the app" }); return false; },
+    "offline.load": a => {
+      emit("state", { ...state(), loading: true, loadingText: `Reading ${a.map} from the Black Ops 4 files (about a minute)…` });
+      clearPreview();
+      setTimeout(() => {
+        loaded = true; generation++; view = assets.map((_, i) => i);
+        const st = state({ reset: true });
+        st.game = { ...st.game, id: "black_ops_4", name: "Black Ops 4: " + a.map + " (offline)",
+          offline: { map: a.map, title: a.map, seconds: 58, models: view.length, placements: 31974, rigged: 12, zones: [{ zone: a.map, why: "the map" }, { zone: "zm_common", why: "needed by " + a.map }] } };
+        emit("state", st);
+      }, 900);
+      return true;
+    },
     "game.clear": () => { clearPreview(); generation++; loaded = false; view = []; emit("state", state({ reset: true })); return true; },
     "assets.query": a => {
       clearPreview(); generation++;
@@ -176,10 +191,31 @@
       return true;
     },
     "job.cancel": () => { job = null; return true; },
-    "dialog.folder": () => "D:\\_superterrain\\greyhound_exports",
+    "dialog.folder": () => "D:\\greyhound_exports",
     "shell.openExportRoot": () => { emit("toast", { text: "Opens " + exportRoot() }); return true; },
     "shell.openPath": a => { emit("toast", { text: "Opens " + a.path }); return true; },
     "shell.url": () => true,
+    "plugins.list": () => [{ id: "cold-war-mapkit", name: "Cold War Map Kit", version: "0.1.0", description: "Caches a Cold War map's models, terrain and collision (no images) for a fast viewer.", games: ["black_ops_cw"], runtime: "python", valid: true, error: "", folder: "C:\Tools\Greyhound\plugins\cold-war-mapkit", menu: { label: "Map Kit...", command: "serve" }, commands: [{ name: "serve", description: "", args: ["serve"], detached: true }, { name: "offline", description: "Prepare Cold War maps for offline use.", args: ["offline"], detached: true }, { name: "export-bo3", description: "", args: ["export-bo3"], detached: true }, { name: "open-exports", description: "", args: ["open-exports"], detached: true }, { name: "doctor", description: "", args: ["doctor"], detached: false }],
+        provides: ["greyhound.server"], notes: [], also_found: [],
+        // (2026-12-21) the Map Kit brings its own Map export side and offline card (its ui\ files) and declares the settings it keeps
+        manifest: { cards: [{ where: "map-export", label: "Cold War", card: "ui/export_card.js", style: "ui/export_card.css" }, { where: "plugins", card: "ui/offline_card.js" }],
+          app_settings: { cwinstallroot: "", cwofflinetoolkit: "", cwbo3exportkind: "", cwbo3mapname: "", cwbo3mapnamefor: "", cwbo3dest: "", cwbo3work: "", cwbo3resumefolder: "", cwbo3experimental: "", cwbo3template: "", cwbo3pkgaction: "", cwbo3pkgfolder: "", cwbo3pkgpart: "", cwofflinemaps: "all", cwbo3skywidth: "2048", cwbo3playarea: "auto" } } },
+      { id: "greyhound-updater", name: "Greyhound Updater", version: "0.1.0", description: "Diagnostics > Check for updates: the newest Greyhound release on GitHub.", games: [], runtime: "python", valid: true, error: "", folder: "C:\\Tools\\Greyhound\\plugins\\greyhound-updater",
+        commands: [{ name: "update-check", description: "", args: ["update-check"], detached: false }, { name: "update", description: "", args: ["update"], detached: true }, { name: "doctor", description: "", args: ["doctor"], detached: false }], provides: ["greyhound.update"], notes: [], also_found: [] }, { id: "mock-two-games", name: "Mock plugin for two games", version: "0.0.1", description: "Only in this mock page: shows the game filter.", games: ["black_ops_4", "black_ops_cw"], runtime: "python", valid: true, error: "", folder: "plugins/mock-two-games", commands: [] }],
+    // (2026-12-17) plugin pages: the card file is fetched from a "plugins" folder beside this page's folder (window.GREYHOUND_MOCK_PLUGINS overrides)
+    "plugins.file": a => fetch(new URL((window.GREYHOUND_MOCK_PLUGINS || "../plugins/") + a.id + "/" + a.path, location.href)).then(r => r.ok ? r.text().then(text => ({ ok: true, text })) : { ok: false, message: "HTTP " + r.status }),
+    "plugins.settings": a => { const k = "greyhound-mock-plugin-" + a.id; let v = {}; try { v = JSON.parse(localStorage.getItem(k) || "{}"); } catch (_) {} if (a.values) { Object.assign(v, a.values); localStorage.setItem(k, JSON.stringify(v)); } return { ok: true, values: v }; },
+    // (2026-12-21) a doctor answer: what the Check button on a plugin card shows
+    "plugins.query": a => a.command === "doctor" ? { ok: true, result: { schema: "greyhound-plugin-doctor-v1", ok: false, rows: [
+        { name: "numpy", ok: true, detail: "2.1.3", fix: "" }, { name: "cold-war-bo3-materials", ok: true, detail: "0.4.0", fix: "" },
+        { name: "bin\\cw_view.exe", ok: false, detail: "not found", fix: "Extract the release zip again (a source checkout: cargo build --release in viewer)" }] } }
+      : ({ ok: true, result: { game_running: true, map_id: "cw_1139c7bf798a62b4", label: "map 1139c7bf", default_name: "mp_map_1139c7bf",
+      map_templates: {"bo3": "C:\\Games\\Call of Duty Black Ops III", "templates": [{"name": "MP Mod Level", "kind": "mp", "default": true, "entities": 11, "extra_files": 0, "about": "the game's own; its starting map holds 11 entities"}, {"name": "ZM Mod Level", "kind": "zm", "default": true, "entities": 33, "extra_files": 0, "lighting": {"start_state": 2, "later_states": [], "read_from": "Black Ops III's shared zm_usermap.gsc"}, "about": "the game's own; its starting map holds 33 entities; starts in lighting State 2"}, {"name": "ZM Advanced Level", "kind": "zm", "default": false, "entities": 754, "extra_files": 5, "lighting": {"start_state": 1, "later_states": [3], "read_from": "its own zm_usermap.gsc"}, "about": "from a template pack on this PC: whoever installs the package needs it too, or gets ZM Mod Level; its starting map holds 754 entities (a whole example level: the Cold War map is placed into it); brings 5 more file(s) (sounds, music ...); starts in lighting State 1; its script switches to State 3 later"}, {"name": "ZM Basic Level", "kind": "zm", "default": false, "entities": 38, "extra_files": 3, "lighting": {"start_state": 2, "later_states": [3], "read_from": "its own zm_usermap.gsc"}, "about": "from a template pack on this PC: whoever installs the package needs it too, or gets ZM Mod Level; its starting map holds 38 entities; brings 3 more file(s) (sounds, music ...); starts in lighting State 2; its script switches to State 3 later"}], "default": {"zm": "ZM Mod Level", "mp": "MP Mod Level"}},          // (2026-12-05) the Map template row: as read on the PC it was made on (bo3 path made up)
+      unfinished: { folder: "D:\\exports\\map_kit\\exports\\map_1139c7bf\\20261126_063340_bo3_map", name: "mp_gameshow", parts_made: ["models"], parts_left: ["world", "splines", "terrain"] },
+      exports: [{ map: "map_1139c7bf", name: "mp_gameshow", kind: "map", state: "partly done", parts_made: ["models"], parts_left: ["world", "splines", "terrain"], folder: "D:\\exports\\map_kit\\exports\\map_1139c7bf\\20261126_063340_bo3_map", package: "", this_map: true, installed: "no package" },
+                { map: "ubahn", name: "zm_ubahn", kind: "map", state: "done", parts_made: ["models", "world", "splines", "terrain"], parts_left: [], folder: "D:\\exports\\map_kit\\exports\\ubahn\\20261125_bo3_map", package: "D:\\exports\\map_kit\\exports\\ubahn\\20261125_bo3_map\\zm_ubahn_bo3_package", this_map: false, installed: "installed", collision: true },
+                { map: "map_74e4b466", name: "mp_nuketown_cw", kind: "map", state: "done", parts_made: ["models", "world", "splines", "terrain"], parts_left: [], folder: "D:\\exports\\map_kit\\exports\\map_74e4b466\\20261203_bo3_map", package: "D:\\exports\\map_kit\\exports\\map_74e4b466\\20261203_bo3_map\\mp_nuketown_cw_bo3_package", this_map: false, installed: "not installed" }] } }),
+    "plugins.run": a => { emit("toast", { text: "Would run plugin " + a.id + " " + a.command }); return { ok: true, message: "" }; },
     "tools.run": a => { runJob({ placements: "Placements", brushes: "Radiant brushes" }[a.tool] || a.tool, 40, "Saved to placements\\run_01"); return true; },
     "tools.bo4Modes": () => ({ selected: 0, overridden: false, modes: [{ label: "Off", hint: "Pick a capture mode." }, { label: "World probe", hint: "Captures world headers." }] }),
     "names.download": () => { settings.salukinamefolder = "C:\\Users\\you\\AppData\\Local\\Greyhound\\cod-name-db\\2026-09-20"; settings.salukiautoupdate = "true"; emit("settings", { ...settings }); return true; },
@@ -198,7 +234,7 @@
       calls.push({ cmd: msg.cmd, args: msg.args });
       const h = handlers[msg.cmd];
       if (!h) return reply(msg.id, null, "Mock has no handler for " + msg.cmd);
-      try { reply(msg.id, h(msg.args || {})); } catch (e) { reply(msg.id, null, e.message); }
+      try { Promise.resolve(h(msg.args || {})).then(v => reply(msg.id, v), e => reply(msg.id, null, e.message)); } catch (e) { reply(msg.id, null, e.message); }
     },
     dropFiles(files) { emit("toast", { text: "Would open " + files[0].name }); },
   };

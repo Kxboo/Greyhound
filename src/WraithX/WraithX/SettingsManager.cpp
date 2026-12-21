@@ -116,6 +116,12 @@ std::string SettingsManager::GetSetting(const std::string& Key, const std::strin
     return Default;
 }
 
+std::string SettingsManager::PeekSetting(const std::string& Key)
+{
+    const auto Entry = SettingsCache.find(Key);
+    return Entry != SettingsCache.end() ? ModifyValue(Key, Entry->second) : std::string();
+}
+
 void SettingsManager::SetSetting(const std::string& Key, const std::string& Value)
 {
     auto NewValue = UnModifyValue(Key, Value);

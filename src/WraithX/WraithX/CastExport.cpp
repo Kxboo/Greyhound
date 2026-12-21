@@ -76,7 +76,17 @@ void Cast::ExportCastModel(const WraithModel& Model, const std::string& FileName
 	}
 
 	auto BoneCount = Model.BoneCount();
-	auto BoneIndexType = BoneCount <= 0xFFFF ? BoneCount <= 0xFF ? CastPropertyId::Byte : CastPropertyId::Short : CastPropertyId::Integer32;
+	// The width of the weight bone indices comes from the LARGEST INDEX a weight uses, not only from the bone list (2026-12-02): a Cold War siege
+	// model (_smod) has one fake bone but its weights name up to N-1 animation nodes (mp_sm_market pennants: 597). Sized from the bone count they were
+	// written as bytes and every node above 255 lost its high byte - the cloth tore. For an ordinary model no index reaches its bone count, so the
+	// width (and the file) is exactly what it was before.
+	size_t LargestBoneIndex = BoneCount > 0 ? (size_t)BoneCount - 1 : 0;
+	for (auto& Mesh : Model.Submeshes)
+		for (auto& Vertex : Mesh.Verticies)
+			for (uint32_t i = 0; i < Vertex.WeightCount(); i++)
+				if ((size_t)Vertex.Weights[i].BoneIndex > LargestBoneIndex)
+					LargestBoneIndex = (size_t)Vertex.Weights[i].BoneIndex;
+	auto BoneIndexType = LargestBoneIndex < 0xFFFF ? LargestBoneIndex < 0xFF ? CastPropertyId::Byte : CastPropertyId::Short : CastPropertyId::Integer32;
 
 	std::vector<uint64_t> MaterialHashes;
 

@@ -41,6 +41,9 @@ public:
 
     // Gets a setting from the cache
     static std::string GetSetting(const std::string& Key, const std::string& Default = "");
+    // Reads a setting WITHOUT storing anything when it is missing ("" then). GetSetting stores
+    // its default, so reading with "" would change what later readers see.
+    static std::string PeekSetting(const std::string& Key);
     // Sets a setting from the cache
     static void SetSetting(const std::string& Key, const std::string& Value);
 };

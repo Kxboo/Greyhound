@@ -1,26 +1,35 @@
 #include "stdafx.h"
 
 #include "cli/AssetCli.h"
+#include "exporters/CWMaterialExport.h"
+#include "cli/AssetBatchInput.h"
 #include "assets/SalukiNameDatabase.h"
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cctype>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <map>
 #include <set>
 #include <sstream>
+#include <mutex>
 #include <string>
+#include <thread>
 #include <vector>
 
 #include "assets/CoDAssets.h"
+#include "games/black_ops_4/offline/BO4Offline.h"
 #include "assets/preview/PreviewData.h"
 #include "FileSystems.h"
 #include "SettingsManager.h"
 #include "Strings.h"
 #include "json.hpp"
 #include "exporters/ModelExportNaming.h"
+#include "exporters/ModelImageCache.h"
+#include "exporters/ExportJobs.h"
 
 namespace
 {
@@ -37,17 +46,31 @@ namespace
     {
         std::string Action;
         std::string PreviewFile;
+        // assets preview --out FILE: the preview packet (metadata + buffer) is written there. --max-texture N: longest picture side.
+        std::string PreviewOut;
+        uint32_t PreviewMaxTexture = 0;
+    // --offline-map: a Black Ops 4 map read from the install's files instead of a running game
+    std::string OfflineMap;
+    // --offline-placements: write that map's static_models.json into this folder and stop
+    std::string OfflinePlacements;
         std::string ModelBatchRoot;
+        uint32_t Jobs = 1; // --jobs N: export models on N threads inside this one process (one game attach)
         std::string SplinePlacements, SplineControls, SplineOutput;
         OutputMode Output = OutputMode::Human;
         bool JsonRequested = false;
         bool JsonLinesRequested = false;
         std::set<std::string> Types;
         std::vector<std::string> Names;
+        std::string NamesFile;
+        std::set<std::string> FileNames;
         std::vector<std::string> Globs;
+        // (2026-12-06) sounds picked by the game's hash: every --name / names-file entry written xsound_<hex> or #<hex> (filled on first use)
+        mutable std::set<uint64_t> SoundHashes;
+        mutable bool SoundHashesReady = false;
         bool All = false;
         bool DryRun = false;
         bool TerrainSource = false;
+        bool MapSourceOnly = false;
         bool TerrainBakeDecals = false;
         std::string TerrainVersion;
         bool TerrainAreaExplicit = false;
@@ -94,6 +117,7 @@ namespace
         bool ReverseLods = false;
         bool Hitbox = false;
         bool VertexColors = false;
+        bool MaterialMetadataOnly = false;
         bool ModelImages = true;
         bool ImageNames = false;
         bool MaterialFolders = true;
@@ -127,6 +151,28 @@ namespace
         std::transform(Value.begin(), Value.end(), Value.begin(),
             [](unsigned char Character) { return (char)std::tolower(Character); });
         return Value;
+    }
+
+    // (2026-12-06) "xsound_<hex>" or "#<hex>" (1-16 hex digits) -> the sound's hash, masked to 60 bits as the readers keep it
+    bool SoundHashSelector(const std::string& Value, uint64_t& Hash)
+    {
+        std::string Hex;
+        if (Value.rfind("xsound_", 0) == 0) Hex = Value.substr(7);
+        else if (Value.rfind("#", 0) == 0) Hex = Value.substr(1);
+        else return false;
+        if (Hex.empty() || Hex.size() > 16) return false;
+        uint64_t Result = 0;
+        for (const char C : Hex)
+        {
+            int Digit;
+            if (C >= '0' && C <= '9') Digit = C - '0';
+            else if (C >= 'a' && C <= 'f') Digit = C - 'a' + 10;
+            else if (C >= 'A' && C <= 'F') Digit = C - 'A' + 10;
+            else return false;
+            Result = (Result << 4) | (uint64_t)Digit;
+        }
+        Hash = Result & 0xFFFFFFFFFFFFFFFull;
+        return true;
     }
 
     bool WriteHandle(DWORD HandleId, const std::string& Text)
@@ -373,7 +419,7 @@ namespace
             return true;
         }
         if (Options.Action != "capabilities" && Options.Action != "list" && Options.Action != "preview" &&
-            Options.Action != "export" && Options.Action != "export-splines")
+            Options.Action != "export" && Options.Action != "export-splines" && Options.Action != "export-map")
         {
             Error = "unknown assets action '" + Options.Action + "'";
             return false;
@@ -383,13 +429,42 @@ namespace
         {
             const std::string Argument = Lower(argv[Index]);
             const char* Value = nullptr;
+            if (Options.Action == "export-map" && Argument != "--json" && Argument != "--jsonl" &&
+                Argument != "--help" && Argument != "-h" && Argument != "--export-root" &&
+                Argument != "--bo4-name-database" && Argument != "--name-db-folder" && Argument != "--source-only")
+            {
+                Error = "export-map accepts output/name-database options and --source-only";
+                return false;
+            }
             if (Argument == "--json") { Options.Output = OutputMode::Json; Options.JsonRequested = true; }
             else if (Argument == "--jsonl") { Options.Output = OutputMode::JsonLines; Options.JsonLinesRequested = true; }
+            else if (Argument == "--source-only")
+            {
+                if (Options.Action != "export-map") { Error = "--source-only requires assets export-map"; return false; }
+                Options.MapSourceOnly = true;
+            }
             else if (Argument == "--help" || Argument == "-h") Options.Action = "help";
             else if (Argument == "--file")
             {
                 Value = NeedValue(Index, argc, argv, Error); if (!Value) return false;
                 Options.PreviewFile = Value;
+            }
+            else if (Argument == "--out")
+            {
+                Value = NeedValue(Index, argc, argv, Error); if (!Value) return false;
+                Options.PreviewOut = Value;
+            }
+            else if (Argument == "--max-texture")
+            {
+                Value = NeedValue(Index, argc, argv, Error); if (!Value) return false;
+                const long Side = std::strtol(Value, nullptr, 10);
+                if (Side < 16 || Side > 2048) { Error = "--max-texture expects a number from 16 to 2048"; return false; }
+                Options.PreviewMaxTexture = static_cast<uint32_t>(Side);
+            }
+            else if (Argument == "--offline-map" || Argument == "--offline-placements")
+            {
+                Value = NeedValue(Index, argc, argv, Error); if (!Value) return false;
+                (Argument == "--offline-map" ? Options.OfflineMap : Options.OfflinePlacements) = Value;
             }
             else if (Argument == "--placements" || Argument == "--spline-controls" || Argument == "--output")
             {
@@ -409,6 +484,13 @@ namespace
             {
                 Value = NeedValue(Index, argc, argv, Error); if (!Value) return false;
                 Options.Names.push_back(Value);
+            }
+            else if (Argument == "--names-file")
+            {
+                Value = NeedValue(Index, argc, argv, Error); if (!Value) return false;
+                if (!Options.NamesFile.empty() || !*Value)
+                { Error = "--names-file requires one nonempty path and cannot be repeated"; return false; }
+                Options.NamesFile = Value;
             }
             else if (Argument == "--glob")
             {
@@ -500,6 +582,13 @@ namespace
                 if (!ParseUnsigned(Value, Options.Limit) || Options.Limit == 0)
                 { Error = "--limit must be a positive integer"; return false; }
             }
+            else if (Argument == "--jobs")
+            {
+                Value = NeedValue(Index, argc, argv, Error); if (!Value) return false;
+                if (!ParseUnsigned(Value, Options.Jobs) || Options.Jobs == 0 || Options.Jobs > 64)
+                { Error = "--jobs must be an integer from 1 to 64"; return false; }
+                Options.ExportOptionsUsed = true;
+            }
             else if (Argument == "--model-batch-root")
             {
                 Value = NeedValue(Index, argc, argv, Error); if (!Value) return false;
@@ -537,6 +626,7 @@ namespace
             else if (Argument == "--no-hitbox") { Options.Hitbox = false; Options.ExportOptionsUsed = true; }
             else if (Argument == "--vertex-colors") { Options.VertexColors = true; Options.ExportOptionsUsed = true; }
             else if (Argument == "--no-vertex-colors") { Options.VertexColors = false; Options.ExportOptionsUsed = true; }
+            else if (Argument == "--material-metadata-only") { Options.MaterialMetadataOnly = true; Options.ExportOptionsUsed = true; }
             else if (Argument == "--model-images") { Options.ModelImages = true; Options.ExportOptionsUsed = true; }
             else if (Argument == "--no-model-images") { Options.ModelImages = false; Options.ExportOptionsUsed = true; }
             else if (Argument == "--image-names") { Options.ImageNames = true; Options.ExportOptionsUsed = true; }
@@ -566,8 +656,20 @@ namespace
 
     bool Validate(AssetOptions& Options, std::string& Error)
     {
+        try
+        {
+            AssetBatchInput::ValidateSelector(Options.Action, !Options.NamesFile.empty(), Options.All);
+            if (!Options.NamesFile.empty())
+            {
+                const auto Names = AssetBatchInput::ReadNamesFile(Options.NamesFile);
+                Options.FileNames.insert(Names.begin(), Names.end());
+            }
+        }
+        catch (const std::exception& E) { Error = E.what(); return false; }
         if (!Options.PreviewFile.empty() && Options.Action != "preview")
         { Error = "--file is supported by assets preview only"; return false; }
+        if ((!Options.PreviewOut.empty() || Options.PreviewMaxTexture) && Options.Action != "preview")
+        { Error = "--out and --max-texture are supported by assets preview only"; return false; }
         if (Options.Action == "preview")
         {
             if (Options.Types.size() != 1 || (!Options.Types.count("model") && !Options.Types.count("image") &&
@@ -617,9 +719,9 @@ namespace
                 Error = "export requires at least one --type";
                 return false;
             }
-            if (!Options.All && Options.Names.empty() && Options.Globs.empty())
+            if (!Options.All && Options.Names.empty() && Options.FileNames.empty() && Options.Globs.empty())
             {
-                Error = "export requires --name, --glob, or explicit --all";
+                Error = "export requires --name, --names-file, --glob, or explicit --all";
                 return false;
             }
             if (Options.All && (!Options.Names.empty() || !Options.Globs.empty()))
@@ -628,6 +730,9 @@ namespace
                 return false;
             }
         }
+
+        if (Options.MaterialMetadataOnly && (Options.Action != "export" || Options.Types.size() != 1 || !Options.Types.count("material")))
+        { Error = "--material-metadata-only requires assets export --type material"; return false; }
 
         static const std::set<std::string> ModelFormats{
             "semodel", "gltf", "glb", "obj", "smd", "ma", "xna",
@@ -692,10 +797,12 @@ namespace
     {
         return {
             {"schema", "greyhound-cli-capabilities-v1"},
-            {"commands", {"assets capabilities", "assets list", "assets preview", "assets export", "assets export-splines", "superterrain", "placements"}},
+            {"commands", {"assets capabilities", "assets list", "assets preview", "assets export", "assets export-splines", "assets export-map", "superterrain", "placements", "plugin list", "plugin info", "plugin check", "plugin run", "plugin path"}},
+            {"editable_map", {{"command", "assets export-map"}, {"game", "black_ops_4"}, {"profile", "bo3_editable"},
+                {"exports_model_meshes", false}, {"automatic_merging", false}}},
             {"preview_command", {
-                {"syntax", "assets preview --type model|image|terrain --name EXACT [--file PACKAGE] [--json]"},
-                {"writes_export_files", false}, {"output", "preview metadata and binary buffer size"}
+                {"syntax", "assets preview --type model|image|terrain --name EXACT [--file PACKAGE] [--out FILE] [--max-texture N] [--json]"},
+                {"writes_export_files", false}, {"output", "preview metadata and binary buffer size; with --out FILE the packet itself (GHPREV1: metadata + buffer) is written to FILE"}
             }},
             {"placement_command", {
                 {"syntax", "placements [--name-db bundled|echo000] [--export-root PATH] [--non-static|--static-only] [--verify] [--organize]"},
@@ -705,6 +812,14 @@ namespace
                 {"output_mode", "human"}, {"exports_meshes", false}
             }},
             {"output_modes", {"human", "json", "jsonl"}},
+            {"names_file", {{"option", "--names-file"}, {"actions", {"export", "list"}},
+                {"format", "JSON array of nonempty exact-name strings; case-sensitive; duplicates coalesced"},
+                {"max_bytes", AssetBatchInput::MaxFileBytes}, {"max_entries", AssetBatchInput::MaxNames},
+                {"max_name_bytes", AssetBatchInput::MaxNameBytes}, {"combines_with", {"--name", "--glob"}},
+                {"conflicts_with", {"--all"}}}},
+            {"model_batch", {{"option", "--model-batch-root"}, {"duplicate_policy", "ModelBatchSelection; one usable record per exact runtime name"},
+                {"snapshot_scope", "per_model_directory"}, {"generated_files_relative_to", "output_directory"},
+                {"root_shared_files", {"model_identities.json"}}}},
             {"source_research", {
                 {"mode", "source_data_only"}, {"new_session_per_export", true}, {"preview_mesh", false},
                 {"manifest", "_source/research_capture.report.json"},
@@ -749,12 +864,13 @@ namespace
                 {"template", "bundled"}, {"requires_bo3_installation", false}}},
                 {"black_ops_cw", {{"native_bo3", false}}}}},
             {"options", {
-                {"selection", {"--type", "--name", "--glob", "--all", "--limit", "--dry-run"}},
+                {"selection", {"--type", "--name", "--names-file", "--glob", "--all", "--limit", "--dry-run"}},
                 {"existing_files", {"--skip-existing", "--overwrite"}},
                 {"model", {"--all-lods", "--largest-lod", "--reverse-lod-numbering", "--no-reverse-lod-numbering", "--hitbox", "--no-hitbox",
                     "--vertex-colors", "--no-vertex-colors", "--model-images", "--no-model-images",
                     "--image-names", "--no-image-names", "--material-folders", "--flat-materials",
                     "--global-images", "--local-images"}},
+                {"material", {"--material-metadata-only"}},
                 {"image", {"--patch-normals", "--no-patch-normals", "--patch-color", "--no-patch-color"}},
                 {"sound", {"--keep-sound-path", "--flat-sound-path", "--skip-blank-audio", "--include-blank-audio"}},
                 {"terrain", {"--terrain-source", "--terrain-version", "--terrain-bake-decals", "--terrain-area", "--terrain-output"}},
@@ -785,10 +901,17 @@ namespace
         return
             "Greyhound agent asset CLI\r\n\r\n"
             "  Greyhound-cli.exe assets capabilities [--json|--jsonl]\r\n"
-            "  Greyhound-cli.exe assets list [--type TYPE] [--name EXACT] [--glob PATTERN] [--limit N] [--json|--jsonl]\r\n"
-            "  Greyhound-cli.exe assets preview --type model|image|terrain --name EXACT [--file PACKAGE] [--json]\r\n"
+            "  Greyhound-cli.exe assets list [--type TYPE] [--name EXACT] [--names-file PATH] [--glob PATTERN] [--limit N] [--json|--jsonl]\r\n"
+            "  Greyhound-cli.exe assets preview --type model|image|terrain --name EXACT [--file PACKAGE] [--out FILE] [--max-texture N] [--json]\r\n"
             "      Builds the viewer's in-memory data and reports metadata; creates no export files.\r\n"
-            "  Greyhound-cli.exe assets export --type TYPE (--name EXACT|--glob PATTERN|--all) [options]\r\n\r\n"
+            "  Greyhound-cli.exe assets export --type TYPE (--name EXACT|--names-file PATH|--glob PATTERN|--all) [options]\r\n"
+            "      --names-file: JSON array of 1..65536 nonempty exact names, case-sensitive; max 8 MiB, 4096 bytes/name.\r\n"
+            "      Export/list only; combines with --name/--glob, rejects --all and repeated files. Duplicate entries coalesce.\r\n"
+            "      Sounds: a name xsound_<hash> or #<hash> picks the one file with that hash even when its short name is shared\r\n"
+            "      (Cold War); the list gives every sound's hash and folder. Two picked files with the same folder and name get _<hash>.\r\n\r\n"
+            "  Greyhound-cli.exe assets export-map [--source-only] [--export-root PATH] [--name-db-folder PATH] [--json]\r\n"
+            "      Loaded BO4 map; same editable profile and completion checks as Map export in the UI.\r\n\r\n"
+            "      --source-only saves world/material/placement evidence for later offline conversion.\r\n"
             "  Greyhound-cli.exe assets export-splines --placements JSON --spline-controls splined_models.json --output NEW_FOLDER [--model-format FORMAT ...]\r\n"
             "      CW only; default CAST. Per-instance folders include _images and _mat_info. No GDT.\r\n\r\n"
             "  Greyhound-cli.exe placements [--name-db bundled|echo000] [--export-root PATH]\r\n"
@@ -798,6 +921,7 @@ namespace
             "Formats (repeat model/animation options to emit more than one):\r\n"
             "  --model-format semodel|gltf|glb|obj|smd|ma|xna|xmodel-export|xmodel-bin|cast\r\n"
             "  --model-batch-root PATH (CW / BO4 CAST; model-name folders with _images and _mat_info)\r\n"
+            "  --jobs N (models without --model-batch-root: export on N threads in this one process, one game attach)\r\n"
             "  --animation-format seanim|xanim-v17|xanim-v19|cast\r\n"
             "  --image-format png|dds|tga|tiff   --sound-format wav|flac\r\n\r\n"
             "Controls:\r\n"
@@ -831,6 +955,8 @@ namespace
             "      2 model collision, 3 model physics, 4 placements, 5 Radiant brushes,\r\n"
             "      6 collision handlers, 7 surface-flag declarations)\r\n"
             "  --hitbox --vertex-colors --model-images|--no-model-images --image-names\r\n"
+            "  --material-metadata-only  Material TXT with images/settings references only;\r\n"
+            "      requires assets export --type material; exports no image pixels or meshes.\r\n"
             "  --material-folders|--flat-materials --global-images|--local-images\r\n"
             "  --patch-normals|--no-patch-normals --patch-color|--no-patch-color\r\n"
             "  --keep-sound-path|--flat-sound-path --skip-blank-audio|--include-blank-audio\r\n\r\n"
@@ -845,6 +971,7 @@ namespace
     {
         return {
             {"types", Options.Types}, {"names", Options.Names}, {"globs", Options.Globs},
+            {"names_file", Options.NamesFile}, {"names_file_exact_names", Options.FileNames},
             {"all", Options.All}, {"dry_run", Options.DryRun},
             {"cw_probe", Options.CWProbe}, {"cw_deep_probe", Options.CWDeepProbe},
             {"cw_map_data", Options.CWMapData}, {"cw_radiant_brushes", Options.CWRadiantBrushes},
@@ -869,6 +996,7 @@ namespace
             {"image_format", Options.ImageFormat}, {"sound_format", Options.SoundFormat},
             {"all_lods", Options.AllLods}, {"reverse_lod_numbering", Options.ReverseLods}, {"hitbox", Options.Hitbox},
             {"vertex_colors", Options.VertexColors}, {"model_images", Options.ModelImages},
+            {"material_metadata_only", Options.MaterialMetadataOnly},
             {"image_names", Options.ImageNames}, {"material_folders", Options.MaterialFolders},
             {"model_batch_root",Options.ModelBatchRoot},
             {"global_images", Options.GlobalImages}, {"patch_normals", Options.PatchNormals},
@@ -890,6 +1018,7 @@ namespace
         for (const auto& Name : Options.Names) Names.push_back(Lower(Name));
         for (const auto& Glob : Options.Globs) Globs.push_back(Lower(Glob));
         return { {"types", Options.Types}, {"exact_names", Names}, {"globs", Globs},
+            {"names_file", Options.NamesFile}, {"names_file_exact_names", Options.FileNames},
             {"all", Options.All},
             {"limit", Options.Limit == 0 ? json(nullptr) : json(Options.Limit)} };
     }
@@ -941,6 +1070,7 @@ namespace
         SetBool("reverse_lod_numbering", Options.ReverseLods);
         SetBool("exporthitbox", Options.Hitbox);
         SetBool("exportvtxcolor", Options.VertexColors);
+        SetBool("materialmetadataonly", Options.MaterialMetadataOnly);
         SetBool("exportmodelimg", Options.ModelImages);
         SetBool("exportimgnames", Options.ImageNames);
         SetBool("mdlmtlfolders", Options.MaterialFolders);
@@ -969,17 +1099,28 @@ namespace
         const std::string Type = TypeName(Asset);
         if (!Options.Types.empty() && !Options.Types.count(Type))
             return false;
-        if (Options.All || (Options.Names.empty() && Options.Globs.empty()))
+        if (Options.All || (Options.Names.empty() && Options.FileNames.empty() && Options.Globs.empty()))
             return true;
+        if (Options.FileNames.count(Asset->AssetName)) return true;
         const std::string Name = Lower(Asset->AssetName);
         for (const auto& Exact : Options.Names)
             if (Name == Lower(Exact)) return true;
         for (const auto& Glob : Options.Globs)
             if (WildcardMatch(Glob, Asset->AssetName)) return true;
+        if (Asset->AssetType == WraithAssetType::Sound && static_cast<const CoDSound_t*>(Asset)->SourceHash != 0)
+        {
+            if (!Options.SoundHashesReady)
+            {
+                for (const auto& Exact : Options.Names) { uint64_t H = 0; if (SoundHashSelector(Exact, H)) Options.SoundHashes.insert(H); }
+                for (const auto& Exact : Options.FileNames) { uint64_t H = 0; if (SoundHashSelector(Exact, H)) Options.SoundHashes.insert(H); }
+                Options.SoundHashesReady = true;
+            }
+            if (Options.SoundHashes.count(static_cast<const CoDSound_t*>(Asset)->SourceHash & 0xFFFFFFFFFFFFFFFull)) return true;
+        }
         return false;
     }
 
-    std::vector<CoDAsset_t*> SelectAssets(const AssetOptions& Options)
+    std::vector<CoDAsset_t*> SelectAssets(const AssetOptions& Options, json& BatchSelection)
     {
         std::vector<CoDAsset_t*> Result;
         if (CoDAssets::GameAssets != nullptr)
@@ -997,6 +1138,54 @@ namespace
             if (LeftName != RightName) return LeftName < RightName;
             return Left->AssetPointer < Right->AssetPointer;
         });
+        // One record per model name for EVERY model export, not only batch roots: the game lists some models twice (loaded from two zones),
+        // and both copies write the same folder. With --jobs two threads then wrote it at once and one "failed" on the other's open files
+        // (mp_sm_amsterdam, 2026-11-27: 26 names twice, 24 reported failed although their twin had written every file). The same choice
+        // as batches: a usable, loaded record wins, and the choice is in the result ("batch_selection").
+        const bool AllModels = !Result.empty() && std::all_of(Result.begin(), Result.end(), [](const CoDAsset_t* A) { return A->AssetType == WraithAssetType::Model; });
+        if (!Options.ModelBatchRoot.empty() || AllModels)
+        {
+            std::vector<AssetBatchInput::NamedCandidate> Candidates;
+            for (size_t Index = 0; Index < Result.size(); ++Index)
+            {
+                const auto Asset = Result[Index];
+                const auto State = Asset->AssetStatus;
+                Candidates.push_back({Asset->AssetName, {Asset->AssetPointer, Index,
+                    State != WraithAssetStatus::Placeholder && State != WraithAssetStatus::NotLoaded && State != WraithAssetStatus::Processing,
+                    State == WraithAssetStatus::Exported, State == WraithAssetStatus::Loaded}});
+            }
+            std::vector<CoDAsset_t*> Unique;
+            for (const auto& Group : AssetBatchInput::SelectModels(Candidates))
+            {
+                const bool Usable = Group.Selected < Result.size();
+                json Evidence = {{"policy", "ModelBatchSelection"}, {"candidate_count", Group.Candidates.size()},
+                    {"duplicate_count", Group.Candidates.size() - 1}, {"usable", Usable},
+                    {"selected_source_index", Usable ? json(Group.Selected) : json(nullptr)},
+                    {"selected_address", Usable ? json(Result[Group.Selected]->AssetPointer) : json(nullptr)},
+                    {"candidates", json::array()}};
+                for (const auto& Candidate : Group.Candidates)
+                    Evidence["candidates"].push_back({{"source_index", Candidate.SourceIndex}, {"address", Candidate.Address},
+                        {"usable", Candidate.Usable}, {"previously_exported", Candidate.PreviouslyExported},
+                        {"loaded", Candidate.Loaded}, {"loaded_status", AssetStatusName(Result[Candidate.SourceIndex]->AssetStatus)}});
+                BatchSelection[Group.Name] = Evidence;
+                // Keep one failed result when all records are unavailable; never export it.
+                Unique.push_back(Result[Usable ? Group.Selected : Group.Candidates.front().SourceIndex]);
+            }
+            Result.swap(Unique);
+        }
+        // (2026-12-06) two picked sound files with the same folder and short name would write one file: every one after the first gets
+        // _<hash> on its name (Cold War: 745 short names are shared; its "hash" in the result says which file it is)
+        {
+            std::set<std::string> Seen;
+            for (auto Asset : Result)
+            {
+                if (Asset->AssetType != WraithAssetType::Sound) continue;
+                auto Sound = static_cast<CoDSound_t*>(Asset);
+                const std::string Key = Lower(Sound->FullPath) + "/" + Lower(Sound->AssetName);
+                if (!Seen.insert(Key).second && Sound->SourceHash != 0)
+                    Sound->AssetName += Strings::Format("_%llx", Sound->SourceHash);
+            }
+        }
         if (Options.Limit > 0 && Result.size() > Options.Limit)
             Result.resize(Options.Limit);
         return Result;
@@ -1005,13 +1194,26 @@ namespace
     json AssetDescription(const CoDAsset_t* Asset)
     {
         const std::string Type = TypeName(Asset);
-        return {
+        json Record = {
             {"id", Type + ":" + Asset->AssetName}, {"type", Type},
             {"name", Asset->AssetName}, {"exportable", IsExportable(Asset->AssetType)},
             {"loaded_status", AssetStatusName(Asset->AssetStatus)},
             {"size", Asset->AssetSize < 0 ? json(nullptr) : json(Asset->AssetSize)},
             {"streamed", Asset->Streamed}
         };
+        if (Asset->AssetType == WraithAssetType::Model)
+            Record["source_lod_count"] = static_cast<const CoDModel_t*>(Asset)->LodCount;
+        if (Asset->AssetType == WraithAssetType::Sound)
+        {
+            // (2026-12-06) the file's own hash and folder: short names are shared, so pick by hash (--name xsound_<hash>)
+            const auto Sound = static_cast<const CoDSound_t*>(Asset);
+            if (Sound->SourceHash != 0) Record["hash"] = Strings::Format("%llx", Sound->SourceHash);
+            Record["path"] = Sound->FullPath;
+            Record["frames"] = Sound->FrameCount;
+            Record["frame_rate"] = Sound->FrameRate;
+            Record["channels"] = Sound->ChannelsCount;
+        }
+        return Record;
     }
 
     uint64_t FileTimeValue(const FILETIME& Value)
@@ -1184,6 +1386,7 @@ int AssetCli::Run(int argc, char** argv)
     if ((Options.Action == "export" || Options.Action == "export-splines") && !ApplyExportSettings(Options, Error))
         return EmitError(Options, Error, 1);
 
+    SetBool("cli_bo4_material_metadata_only", Options.MaterialMetadataOnly);
     EnableAllAssetDiscovery();
     SetBool("cwprobepayloads", Options.CWProbe);
     SetBool("cwdeepProbe", Options.CWDeepProbe);
@@ -1204,6 +1407,7 @@ int AssetCli::Run(int argc, char** argv)
     SetBool("cwmodeltriangles", Options.CWModelTriangles);
     SettingsManager::SetSetting("bo4namedatabase", Options.BO4NameDatabase);
     SettingsManager::SetSetting("bo4capturemode", Options.BO4CaptureMode);
+    CoDAssets::TerrainCommandLine = true;          // the window's two-choice Terrain setting does not apply here
     SettingsManager::SetSetting("terrainarea", Options.TerrainArea);
     SettingsManager::SetSetting("terrainoutputroot", Options.TerrainOutput);
     SettingsManager::SetSetting("terrainmodelformats", Options.ModelFormatExplicit ? "selected" : "cast");
@@ -1217,11 +1421,31 @@ int AssetCli::Run(int argc, char** argv)
     }
     catch (const std::exception& E) { return EmitError(Options, E.what(), 1); }
 
-    if (Options.PreviewFile.empty())
+    if (!Options.OfflineMap.empty() || !Options.PreviewFile.empty())
+        CliGame::ForceRelease();          // not the live game: a kept attach is not used for (nor kept after) these
+    if (!Options.OfflineMap.empty())
+    {
+        Diagnostic("reading " + Options.OfflineMap + " from the Black Ops 4 files (about a minute)");
+        try { BO4Offline::Load(Options.OfflineMap); }
+        catch (const std::exception& E) { CliGame::Release(); return EmitError(Options, E.what(), 2); }
+        if (!Options.OfflinePlacements.empty())
+        {
+            FileSystems::CreateDirectory(Options.OfflinePlacements);
+            const auto Status = BO4Offline::ExportModelPlacements(Options.OfflinePlacements, [](uint32_t) {});
+            std::cout << nlohmann::json({ {"status", Status}, {"folder", Options.OfflinePlacements}, {"read", BO4Offline::Summary()} }).dump(1) << std::endl;
+            CliGame::Release();
+            return 0;
+        }
+    }
+    else if (Options.PreviewFile.empty())
     {
         Diagnostic("attaching to a supported game");
-        if (CoDAssets::BeginGameMode() != FindGameResult::Success)
+        if (CliGame::Attach() != FindGameResult::Success)
             return EmitError(Options, "could not attach to a supported running game", 2);
+        if (CliGame::LastAttachReused())
+            Diagnostic("using the game attach kept by `Greyhound.exe serve` (no new attach, names and asset list as loaded)");
+        else
+            Diagnostic(Strings::Format("attach_seconds %.1f (attach to the game, name database, asset list)", CliGame::LastAttachSeconds()));
     }
     else
     {
@@ -1231,8 +1455,25 @@ int AssetCli::Run(int argc, char** argv)
     }
     if (Options.BO4CaptureModeExplicit && CoDAssets::GameID != SupportedGames::BlackOps4)
     {
-        CoDAssets::CleanUpGame();
+        CliGame::Release();
         return EmitError(Options, "--bo4-capture-mode requires a loaded Black Ops 4 map", 1);
+    }
+    if (Options.Action == "export-map")
+    {
+        struct CliMapSink final : JobSink
+        {
+            std::string Previous;
+            void Status(const std::string& Text) override
+            { if (Text != Previous) { Diagnostic(Text); Previous = Text; } }
+            void Progress(uint32_t) override {}
+            int Ask(const std::string&, const std::string&) override { return IDCANCEL; }
+        } Sink;
+        const auto Result = Options.MapSourceOnly ? ExportJobs::CaptureBo4Map(Sink) : ExportJobs::EditableBo4Map(Sink);
+        CliGame::Release();
+        Stdout(json({{"schema", "greyhound-cli-map-export-v1"}, {"command", "assets export-map"},
+            {"profile", Options.MapSourceOnly ? "source_capture" : "bo3_editable"}, {"complete", Result.Ok}, {"status", Result.Status},
+            {"output_directory", Result.Path}, {"exit_code", Result.Ok ? 0 : 4}}).dump(2)+"\r\n");
+        return Result.Ok ? 0 : 4;
     }
     if (Options.Action == "export-splines")
     {
@@ -1241,8 +1482,8 @@ int AssetCli::Run(int argc, char** argv)
             if (FileSystems::DirectoryExists(Options.SplineOutput)) throw std::runtime_error("Spline output must be a new directory");
             Okay = CoDAssets::ExportSplineModels(Options.SplinePlacements, Options.SplineControls, Options.SplineOutput,
                 [](uint32_t, const std::string& Stage) { Diagnostic(Stage); });
-        } catch (const std::exception& E) { CoDAssets::CleanUpGame(); return EmitError(Options, E.what(), 4); }
-        CoDAssets::CleanUpGame();
+        } catch (const std::exception& E) { CliGame::Release(); return EmitError(Options, E.what(), 4); }
+        CliGame::Release();
         Stdout(json({{"command","assets export-splines"},{"complete",Okay},{"output_directory",Options.SplineOutput},
             {"report",FileSystems::CombinePath(Options.SplineOutput,"spline_export_report.json")}}).dump(2)+"\r\n");
         return Okay ? 0 : 4;
@@ -1255,10 +1496,11 @@ int AssetCli::Run(int argc, char** argv)
         {"selectors", SelectorsJson(Options)},
         {"effective_options", OptionsJson(Options)}, {"assets", json::array()}
     };
-    auto Selected = SelectAssets(Options);
+    json BatchSelection = json::object();
+    auto Selected = SelectAssets(Options, BatchSelection);
     if (Selected.empty())
     {
-        CoDAssets::CleanUpGame();
+        CliGame::Release();
         return EmitError(Options, "no loaded assets matched the selection", 3);
     }
 
@@ -1266,33 +1508,89 @@ int AssetCli::Run(int argc, char** argv)
     {
         if (Selected.size() != 1)
         {
-            CoDAssets::CleanUpGame();
+            CliGame::Release();
             return EmitError(Options, "preview requires exactly one matching asset; the name is ambiguous", 3);
         }
         const HRESULT ComResult = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
         const auto Started = std::chrono::steady_clock::now();
         try
         {
-            const auto Preview = PreviewData::Build(Selected.front());
+            PreviewData::Options PreviewOptions;
+            if (Options.PreviewMaxTexture) PreviewOptions.maxTextureDimension = Options.PreviewMaxTexture;
+            if (!Options.PreviewOut.empty())
+            {
+                // A file for another program: every material gets its picture. (The preview in Greyhound's own
+                // window stops at 64 pictures and 24 MB.)
+                PreviewOptions.maxBytes = 256ull * 1024 * 1024;
+                PreviewOptions.maxTextureBytes = 200ull * 1024 * 1024;
+                PreviewOptions.maxTextures = 4096;
+            }
+            auto Preview = PreviewData::Build(Selected.front(), PreviewOptions);
+            // ...and the file stays small: a model whose pictures add up to more than this is read again with
+            // pictures of half the size (a vehicle with 130 materials at 512 pixels is 130 MB; at 256 it is 33 MB).
+            const uint64_t PictureBudget = 48ull * 1024 * 1024;
+            while (!Options.PreviewOut.empty() && Preview.error.empty() && !Preview.cancelled && Preview.metadata.is_object() &&
+                Preview.metadata.value("textureBytes", uint64_t(0)) > PictureBudget && PreviewOptions.maxTextureDimension > 128)
+            {
+                PreviewOptions.maxTextureDimension /= 2;
+                Preview = PreviewData::Build(Selected.front(), PreviewOptions);
+            }
             if (!Preview.error.empty() || Preview.cancelled || Preview.bytes.empty() || !Preview.metadata.is_object())
                 throw std::runtime_error(Preview.error.empty() ? "Preview returned no usable data" : Preview.error);
             VerifyPreviewPacket(Preview);
+            json PreviewFiles = json::array();
+            if (!Options.PreviewOut.empty())
+            {
+                // One file: "GHPREV1\n", u32 metadata length, the metadata (JSON, UTF-8), zeros up to a multiple of 4,
+                // u64 buffer length, the buffer. Offsets in the metadata count from the start of the buffer.
+                json Meta = Preview.metadata;
+                Meta["assetName"] = Selected.front()->AssetName;
+                Meta["game"] = GameName(CoDAssets::GameID);
+                Meta["textureLimit"] = PreviewOptions.maxTextureDimension;
+                const std::string MetaText = Meta.dump();
+                const std::string Temporary = Options.PreviewOut + ".part";
+                {
+                    std::ofstream Out(Temporary, std::ios::binary | std::ios::trunc);
+                    if (!Out) throw std::runtime_error("could not create the preview file: " + Options.PreviewOut);
+                    const uint32_t MetaLength = static_cast<uint32_t>(MetaText.size());
+                    const uint64_t BufferLength = Preview.bytes.size();
+                    Out.write("GHPREV1\n", 8);
+                    Out.write(reinterpret_cast<const char*>(&MetaLength), sizeof MetaLength);
+                    Out.write(MetaText.data(), MetaText.size());
+                    const size_t Written = 8 + sizeof MetaLength + MetaText.size();
+                    const char Zeros[4] = {};
+                    Out.write(Zeros, (4 - Written % 4) % 4);
+                    Out.write(reinterpret_cast<const char*>(&BufferLength), sizeof BufferLength);
+                    Out.write(reinterpret_cast<const char*>(Preview.bytes.data()), Preview.bytes.size());
+                    Out.flush();
+                    if (!Out) throw std::runtime_error("could not write the preview file: " + Options.PreviewOut);
+                }
+                std::error_code Moved;
+                std::filesystem::rename(Temporary, Options.PreviewOut, Moved);
+                if (Moved)
+                {
+                    std::filesystem::remove(Options.PreviewOut, Moved);
+                    std::filesystem::rename(Temporary, Options.PreviewOut, Moved);
+                    if (Moved) throw std::runtime_error("could not finish the preview file: " + Options.PreviewOut);
+                }
+                PreviewFiles.push_back(Options.PreviewOut);
+            }
             const json PreviewResult = {
                 {"schema", "greyhound-cli-preview-v1"}, {"command", "assets preview"},
                 {"game", GameName(CoDAssets::GameID)}, {"asset", AssetDescription(Selected.front())},
                 {"preview", Preview.metadata}, {"buffer_bytes", Preview.bytes.size()},
                 {"duration_ms", std::chrono::duration_cast<std::chrono::milliseconds>(
                     std::chrono::steady_clock::now() - Started).count()},
-                {"generated_files", json::array()}, {"packet_verified", true}, {"complete", true}
+                {"generated_files", PreviewFiles}, {"packet_verified", true}, {"complete", true}
             };
-            CoDAssets::CleanUpGame();
+            CliGame::Release();
             if (SUCCEEDED(ComResult)) CoUninitialize();
             Stdout(PreviewResult.dump(Options.Output == OutputMode::Human ? 2 : -1) + "\r\n");
             return 0;
         }
         catch (const std::exception& Exception)
         {
-            CoDAssets::CleanUpGame();
+            CliGame::Release();
             if (SUCCEEDED(ComResult)) CoUninitialize();
             return EmitError(Options, Exception.what(), 4);
         }
@@ -1309,10 +1607,86 @@ int AssetCli::Run(int argc, char** argv)
     }
 
     int Exported = 0, Planned = 0, Skipped = 0, Failed = 0, Unsupported = 0;
+    std::vector<std::string> CwFolders;   // exported Cold War models and materials, for the BO3 material step
     bool TerrainPostProcessFailed = false;
-    for (auto Asset : Selected)
+    // One bounded cache for this exporting thread and this attached game only.
+    // Destroy it before CleanUpGame invalidates the package/source identity.
+    std::unique_ptr<ModelImageCache::Session> ImageCache;
+    if (!Options.ModelBatchRoot.empty() && !Options.DryRun)
+        ImageCache = std::make_unique<ModelImageCache::Session>();
+    // --jobs N: plain model exports on a small thread pool. The attach to the game (about 6 s) is paid once instead of once
+    // per process, and the models are read and written concurrently. Everything shared (counts, result list, log) is guarded.
+    const bool ParallelModels = Options.Jobs > 1 && Options.Action == "export" && Options.ModelBatchRoot.empty() && !Options.DryRun &&
+        std::all_of(Selected.begin(), Selected.end(), [](const auto* A) { return A->AssetType == WraithAssetType::Model; });
+    if (ParallelModels)
+    {
+        std::mutex Guard;
+        std::atomic<size_t> Next{ 0 };
+        const auto Work = [&]()
+        {
+            const HRESULT Com = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+            for (;;)
+            {
+                const size_t Index = Next.fetch_add(1);
+                if (Index >= Selected.size()) break;
+                const auto* Asset = Selected[Index];
+                json Record;
+                std::string OutputPath;
+                {
+                    std::lock_guard<std::mutex> Lock(Guard);
+                    Record = AssetDescription(Asset);
+                    OutputPath = CoDAssets::GetExportPath(Asset);
+                    Record["output_directory"] = OutputPath;
+                    Diagnostic("exporting " + TypeName(Asset) + ":" + Asset->AssetName);
+                }
+                const auto Before = Snapshot(OutputPath);
+                const auto Started = std::chrono::steady_clock::now();
+                auto ExportResult = ExportGameResult::UnknownError;
+                try { ExportResult = CoDAssets::ExportAsset(Asset, nullptr, 0, 100, false); }
+                catch (const std::exception& E) { Record["error"] = E.what(); }
+                const auto Milliseconds = std::chrono::duration_cast<std::chrono::milliseconds>(
+                    std::chrono::steady_clock::now() - Started).count();
+                const auto After = Snapshot(OutputPath);
+                Record["duration_ms"] = Milliseconds;
+                Record["generated_files"] = FilesJson(After);
+                std::lock_guard<std::mutex> Lock(Guard);
+                if (ExportResult == ExportGameResult::Success)
+                {
+                    if (!Options.Overwrite && !After.empty() && Before == After) { Record["status"] = "skipped"; Skipped++; }
+                    else { Record["status"] = "exported"; Exported++; }
+                }
+                else
+                {
+                    Record["status"] = "failed";
+                    if (!Record.contains("error")) Record["error"] = ExportResult == ExportGameResult::Placeholder ?
+                        "asset is a placeholder" : "asset exporter returned an error";
+                    Failed++;
+                }
+                AppendAssetResult(Result, Options, Record);
+            }
+            if (SUCCEEDED(Com)) CoUninitialize();
+        };
+        std::vector<std::thread> Pool;
+        const size_t Threads = std::min<size_t>(Options.Jobs, Selected.size());
+        for (size_t T = 0; T < Threads; T++) Pool.emplace_back(Work);
+        for (auto& T : Pool) T.join();
+    }
+    for (auto Asset : (ParallelModels ? decltype(Selected){} : Selected))
     {
         json Record = AssetDescription(Asset);
+        if (!Options.ModelBatchRoot.empty())
+        {
+            Record["batch_selection"] = BatchSelection.at(Asset->AssetName);
+            if (!Record["batch_selection"]["usable"].get<bool>())
+            {
+                Record["status"] = "failed";
+                Record["error"] = "no usable runtime record for this exact model name";
+                Record["generated_files"] = json::array();
+                Failed++;
+                AppendAssetResult(Result, Options, Record);
+                continue;
+            }
+        }
         if (Options.Action == "list")
         {
             Record["status"] = IsExportable(Asset->AssetType) ? "loaded" : "unsupported";
@@ -1357,7 +1731,21 @@ int AssetCli::Run(int argc, char** argv)
                 continue;
             }
         }
-        const std::string OutputPath = !Options.ModelBatchRoot.empty() ? Options.ModelBatchRoot :
+        std::string BatchDirectory;
+        if (!Options.ModelBatchRoot.empty())
+        {
+            try { BatchDirectory = AssetBatchInput::ModelDirectory(Asset->AssetName); }
+            catch (const std::exception& E)
+            {
+                Record["status"] = "failed"; Record["error"] = E.what();
+                Record["generated_files"] = json::array(); Failed++;
+                AppendAssetResult(Result, Options, Record); continue;
+            }
+            Record["batch_root"] = Options.ModelBatchRoot;
+            Record["generated_files_relative_to"] = "output_directory";
+            Record["batch_shared_files"] = {{"relative_to", "batch_root"}, {"paths", {"model_identities.json"}}};
+        }
+        const std::string OutputPath = !Options.ModelBatchRoot.empty() ? FileSystems::CombinePath(Options.ModelBatchRoot, BatchDirectory) :
             (Asset->AssetType == WraithAssetType::Terrain && Options.TerrainSource ?
                 FileSystems::CombinePath(Options.TerrainOutput.empty() ? CoDAssets::BuildMapExportPath("dev_tools/terrain_sources") : FileSystems::CombinePath(Options.TerrainOutput,"dev_tools/terrain_sources"), ModelExportNaming::FileStem(Asset->AssetName)) : CoDAssets::GetExportPath(Asset));
         Record["output_directory"] = OutputPath;
@@ -1379,6 +1767,9 @@ int AssetCli::Run(int argc, char** argv)
         }
 
         Diagnostic("exporting " + TypeName(Asset) + ":" + Asset->AssetName);
+        if (Options.Output == OutputMode::JsonLines)
+            EmitJsonLine({{"schema", "greyhound-cli-event-v1"}, {"event", "asset_start"},
+                {"asset", Record}, {"completed", Result["assets"].size()}, {"total", Selected.size()}});
         const auto Before = Snapshot(OutputPath);
         const auto Started = std::chrono::steady_clock::now();
         auto ExportResult = ExportGameResult::UnknownError;
@@ -1390,7 +1781,9 @@ int AssetCli::Run(int argc, char** argv)
         catch (const std::exception& E) { Record["error"] = E.what(); Diagnostic(E.what()); }
         const auto Milliseconds = std::chrono::duration_cast<std::chrono::milliseconds>(
             std::chrono::steady_clock::now() - Started).count();
-        const auto ActualPath = CoDAssets::LatestExportPath.empty() ? OutputPath : CoDAssets::LatestExportPath;
+        // ExportJsonBatchModel exposes the shared root via LatestExportPath. Its
+        // owned files live only under this model's folder; never enumerate siblings.
+        const auto ActualPath = !Options.ModelBatchRoot.empty() || CoDAssets::LatestExportPath.empty() ? OutputPath : CoDAssets::LatestExportPath;
         Record["output_directory"] = ActualPath;
         const auto After = Snapshot(ActualPath);
         Record["duration_ms"] = Milliseconds;
@@ -1406,6 +1799,10 @@ int AssetCli::Run(int argc, char** argv)
             {
                 Record["status"] = "exported";
                 Exported++;
+                // Map batches (--model-batch-root) convert with `plugin run cold-war-bo3-materials convert`.
+                if (CoDAssets::GameID == SupportedGames::BlackOpsCW && Options.ModelBatchRoot.empty() &&
+                    (Asset->AssetType == WraithAssetType::Model || Asset->AssetType == WraithAssetType::Material))
+                    CwFolders.push_back(ActualPath);
             }
         }
         else
@@ -1421,7 +1818,29 @@ int AssetCli::Run(int argc, char** argv)
         AppendAssetResult(Result, Options, Record);
     }
 
-    CoDAssets::CleanUpGame();
+    if (ImageCache)
+    {
+        const auto& Counts = ImageCache->Stats;
+        Result["model_image_cache"] = {{"enabled", ImageCache->IsEnabled()},
+            {"hits", Counts.Hits}, {"misses", Counts.Misses}, {"conversions", Counts.Conversions},
+            {"invalidations", Counts.Invalidations}, {"copy_failures", Counts.CopyFailures},
+            {"admissions", Counts.Admissions}, {"retained_bytes", ImageCache->BytesUsed()},
+            {"retained_entries", ImageCache->EntryCount()}};
+        ImageCache.reset();
+    }
+    if (!CwFolders.empty() && SettingsManager::GetSetting("exportgdt_bo3", "true") == "true")
+    {
+        std::vector<std::string> ImageRoots;
+        if (SettingsManager::GetSetting("global_images", "true") == "true")
+            for (const auto& Folder : CwFolders)
+                ImageRoots.push_back(FileSystems::CombinePath(FileSystems::GetDirectoryName(Folder), "_images"));
+        std::sort(ImageRoots.begin(), ImageRoots.end());
+        ImageRoots.erase(std::unique(ImageRoots.begin(), ImageRoots.end()), ImageRoots.end());
+        const auto Problem = CWMaterialExport::Run(CwFolders, ImageRoots, true);   // detached: its output must not mix with --json
+        Result["bo3_materials"] = Problem.empty() ? "started" : Problem;
+        if (!Problem.empty() && Problem != "skipped") Diagnostic("BO3 materials: " + Problem);
+    }
+    CliGame::Release();
     Result["counts"] = { {"matched", Selected.size()}, {"exported", Exported},
         {"planned", Planned}, {"skipped", Skipped}, {"failed", Failed},
         {"unsupported", Unsupported} };
@@ -1439,11 +1858,92 @@ int AssetCli::Run(int argc, char** argv)
     }
     if (Options.Output == OutputMode::JsonLines)
     {
-        EmitJsonLine({ {"schema", "greyhound-cli-event-v1"}, {"event", "summary"},
+        json Summary = { {"schema", "greyhound-cli-event-v1"}, {"event", "summary"},
             {"counts", Result["counts"]}, {"manifest", Result["manifest"]},
-            {"exit_code", ExitCode} });
+            {"exit_code", ExitCode} };
+        if (Result.contains("model_image_cache")) Summary["model_image_cache"] = Result["model_image_cache"];
+        EmitJsonLine(Summary);
     }
     else
         Emit(Options, Result);
     return ExitCode;
+}
+
+// ------------------------------------------------------------------ the kept game attach of `Greyhound.exe serve` (AssetCli.h)
+namespace
+{
+    bool GServing = false;
+    bool GAttached = false;          // a live game attach made by CliGame::Attach is in place
+    bool GReused = false;
+    std::string GKey;
+    uint32_t GPid = 0;
+    double GSeconds = 0.0;
+    int GCount = 0;
+}
+
+namespace CliGame
+{
+    std::string LoadKey()
+    {
+        // Everything GameBlackOpsCW::LoadAssets / PerformInitialSetup (and the other readers' loads) read from the settings:
+        // which pools are listed, which research pool rows exist, and which name database names them.
+        static const char* Keys[] = { "showxanim", "showxmodel", "showximage", "showxrawfiles", "showxmtl", "showxsounds", "showxterrain",
+            "showxdecals", "showefx", "showcwcollision", "showcwworld", "showcwnav", "showcwfx", "showcwentities", "showcwtriggers", "showcwai",
+            "needsextinfo", "cwradiantbrushes", "bo4namedatabase", "salukinamefolder", "bo4capturemode" };
+        std::string Key;
+        for (const auto* K : Keys)
+            // PeekSetting, never GetSetting(K, ""): that stored "" for every missing key, which turned
+            // terrain listing off and made the name database "unknown" (terrain captures exited 0xE06D7363).
+            Key += std::string(K) + "=" + SettingsManager::PeekSetting(K) + ";";
+        Key += CoDAssets::VerifiedHashes ? "verified;" : "";
+        return Key;
+    }
+
+    FindGameResult Attach()
+    {
+        GReused = false;
+        const auto Key = LoadKey();
+        if (GServing && GAttached && Key == GKey && CoDAssets::GameAssets != nullptr && CoDAssets::GameInstance != nullptr &&
+            CoDAssets::GameInstance->IsRunning() && CoDAssets::GameInstance->GetProcessID() == GPid)
+        {
+            GReused = true;
+            GSeconds = 0.0;
+            return FindGameResult::Success;
+        }
+        if (GAttached)
+            CoDAssets::CleanUpGame();          // another setting, or the game is gone: start again
+        GAttached = false;
+        const auto T0 = std::chrono::steady_clock::now();
+        const auto Result = CoDAssets::BeginGameMode();
+        GSeconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - T0).count();
+        GCount++;
+        if (Result == FindGameResult::Success && CoDAssets::GameInstance != nullptr)
+        {
+            GAttached = true;
+            GKey = Key;
+            GPid = CoDAssets::GameInstance->GetProcessID();
+        }
+        return Result;
+    }
+
+    void Release()
+    {
+        if (GServing && GAttached)
+            return;          // kept for the next command
+        ForceRelease();
+    }
+
+    void ForceRelease()
+    {
+        CoDAssets::CleanUpGame();
+        GAttached = false;
+        GKey.clear();
+        GPid = 0;
+    }
+
+    void SetServing(bool Serving) { GServing = Serving; }
+    bool Serving() { return GServing; }
+    bool LastAttachReused() { return GReused; }
+    double LastAttachSeconds() { return GSeconds; }
+    int AttachCount() { return GCount; }
 }

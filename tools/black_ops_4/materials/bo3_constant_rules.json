@@ -1,0 +1,2262 @@
+{
+  "schema": "greyhound-bo4-bo3-constant-rules",
+  "version": 1,
+  "status": "candidate",
+  "contract": {
+    "target": "Exact recorded stable BO3 materialType and complete include closure hashes; no inferred targets or source/target shader parity.",
+    "source": "Captured native named constants only; source names are input roles, never globally copied to GDT names.",
+    "expressions": "Only unconditional srgb_to_linear(Color) and direct component assignments are approved; other equations/conditionals have no rule.",
+    "conflicts": "Competing source representations reject the whole source constant. Differences from effective GDT values are proposed corrections; the caller owns authored-field overrides. Preserve effective target alpha for float3 colors.",
+    "missing": "Missing captured controls are listed without writing target defaults. Alpha=1 is an explicitly traced extension of a present float3 color only."
+  },
+  "files": {
+    "share/raw/techsetdefs_stable/geometry/fxanim_vegetation.techsetdef": {
+      "sha256": "32f4487ce272955cc0ca948bc57f6ce465d5c1753da0eb94cfafa922c2c46e19",
+      "lines": 131
+    },
+    "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef": {
+      "sha256": "7a39e6e7c83698b5fc1e3f9e13b8929e59f290b8cb0e2f96e45fc6bbb581b845",
+      "lines": 3
+    },
+    "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef": {
+      "sha256": "6c62a6619fba72edb126eb7171379aeafd3896e664c090a18126409abd4dbecb",
+      "lines": 22
+    },
+    "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef": {
+      "sha256": "35e3f5eb703e4383b7b0e0e5db75091aea31e3d555a474b1475a3b8b899a0a95",
+      "lines": 24
+    },
+    "share/raw/techsetdefs_stable/state.techsetdef": {
+      "sha256": "9bc7938dddb6816685f95b2df22aa8e945f07bcf202bdb14236ec41cde8032fd",
+      "lines": 732
+    },
+    "share/raw/techsetdefs_stable/renderFlags.techsetdef": {
+      "sha256": "86a4f4249beeb04e89c949e3cd86000dfba45ad3841037aff713e1c1a7abeb53",
+      "lines": 198
+    },
+    "share/raw/techsetdefs_stable/usage.techsetdef": {
+      "sha256": "cf4f7e7707c8e64565cadac1a93029ea312b0cb49b45519b6bf606669c2abe7c",
+      "lines": 74
+    },
+    "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef": {
+      "sha256": "23d5542d3e4675781e4f00bdd20a69506e5ab9f4e0b2e87ce32e0d8d9b4ef7ad",
+      "lines": 57
+    },
+    "share/raw/techsetdefs_stable/include/color_base.techsetdef": {
+      "sha256": "d7ae87014e7206663f90ac4d439a7315758455daeae608a6b20fe322f520ae33",
+      "lines": 38
+    },
+    "share/raw/techsetdefs_stable/include/normal_base.techsetdef": {
+      "sha256": "7dcdbedc64d0af31ec6308ac11c0e68106d8d71c396885fa12488fc8ccd7b19f",
+      "lines": 36
+    },
+    "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef": {
+      "sha256": "758c6a8b9c3c4cc010fccc624a5c9f32f24158a3c69a678036c47d25a148f0ff",
+      "lines": 145
+    },
+    "share/raw/techsetdefs_stable/include/thermal_base.techsetdef": {
+      "sha256": "4f961b5382f989f901ce9b6d1ae98f7acf875d9b21dc6b7317a56733d999553f",
+      "lines": 42
+    },
+    "share/raw/techsetdefs_stable/geometry/glass.techsetdef": {
+      "sha256": "98238903360da47ab20eb13f48406d9fa8d04d15a86e948c11f65d4b2588df6f",
+      "lines": 27
+    },
+    "share/raw/techsetdefs_stable/include/glass_base.techsetdef": {
+      "sha256": "7277c70330a03771ed9838547386a0b50c3a9ec6141ae6bb7308081bf75ffb65",
+      "lines": 41
+    },
+    "share/raw/techsetdefs_stable/include/transparent_shadow_base.techsetdef": {
+      "sha256": "e2366565f4dde3347a4ac62f7929fdca7d365e8812f765be01a34375d01e5c09",
+      "lines": 20
+    },
+    "share/raw/techsetdefs_stable/include/gloss_base.techsetdef": {
+      "sha256": "3c04498af9247b0301a059273b1f1f327b95ee7e3cddbfa29b1744bd1bbaa0cf",
+      "lines": 23
+    },
+    "share/raw/techsetdefs_stable/include/transparent_base.techsetdef": {
+      "sha256": "84bf1320f44af73e4397777b5b2272f2f021db896bd6dbc01ac297ab6bd1cd2b",
+      "lines": 12
+    },
+    "share/raw/techsetdefs_stable/geometry/hair.techsetdef": {
+      "sha256": "45628b16bc499eaf71b36b698cbea83d8a8a99444f34849461b70d32e4f47491",
+      "lines": 92
+    },
+    "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef": {
+      "sha256": "1243c4e8fe5cc640bea85183677914e460e17e8a2ba7b3006b2bdb469db54092",
+      "lines": 3
+    },
+    "share/raw/techsetdefs_stable/include/ao_base.techsetdef": {
+      "sha256": "5c653cb6f04e7bf328c27b1dd856aaa499f2a9912f9157a02c3aaa3bf498587b",
+      "lines": 23
+    },
+    "share/raw/techsetdefs_stable/include/effects_alpha_base.techsetdef": {
+      "sha256": "351bed27365efa70d9c37d613379fd3f698540a6277bc8f3dd7b37f2e6a34822",
+      "lines": 43
+    },
+    "share/raw/techsetdefs_stable/geometry/lit.techsetdef": {
+      "sha256": "8f284a70f28801b4f7530dd7d259467fd9b62692ccc7cb3644217399cb289404",
+      "lines": 55
+    },
+    "share/raw/techsetdefs_stable/geometry_advanced/lit_advanced.techsetdef": {
+      "sha256": "b5479af5cd775e6187a2911a42302fe9b5342ca02301b4ea7d6b263860689b7b",
+      "lines": 55
+    },
+    "share/raw/techsetdefs_stable/include/lit_base.techsetdef": {
+      "sha256": "1c3eae5c8346c986683f8397ed21a7441b797dc295b1c8e2a773e862734a3e1c",
+      "lines": 2
+    },
+    "share/raw/techsetdefs_stable/include/specular_base.techsetdef": {
+      "sha256": "fd64cede3f15c2575053bd14be44fa5d47b2976cc8a4746f4b893a64d4ff6534",
+      "lines": 24
+    },
+    "share/raw/techsetdefs_stable/geometry_advanced/lit_advanced_fullspec.techsetdef": {
+      "sha256": "b07133709575d336aa062b1a5f09642064a29c9bd0d1a0196b2e24d58a71f0e8",
+      "lines": 69
+    },
+    "share/raw/techsetdefs_stable/geometry/lit_alphatest.techsetdef": {
+      "sha256": "e34b107063a05c18d1d21c28ef27a26f45dd0e7f91bdcba4063d2c57578746e1",
+      "lines": 77
+    },
+    "share/raw/techsetdefs_stable/geometry_advanced/lit_alphatest_advanced.techsetdef": {
+      "sha256": "b3fea7f394e757ab10a7dedcfaf87161e853a3227f1fee62305d99a38058d22f",
+      "lines": 76
+    },
+    "share/raw/techsetdefs_stable/geometry_advanced/lit_alphatest_advanced_fullspec.techsetdef": {
+      "sha256": "eb63dad4f12d25eb5a1c82c2b749bbb49f401bc5c34b0d3d32397ea5bcec88bb",
+      "lines": 97
+    },
+    "share/raw/techsetdefs_stable/geometry_plus/lit_alphatest_plus.techsetdef": {
+      "sha256": "cd8e8099c22a366b1e9ee2e05929a4286ffcf993d5f7c63d191571f553a86d6a",
+      "lines": 76
+    },
+    "share/raw/techsetdefs_stable/decal/lit_decal.techsetdef": {
+      "sha256": "9a6cafebbc4f7873ed5f2b1aaf1ad12cab676c3ad146204ae3bfe0cb0046ece6",
+      "lines": 48
+    },
+    "share/raw/techsetdefs_stable/include/lit_decal_base.inc.techsetdef": {
+      "sha256": "0aa88f3410013523191959966cbcd5062dd349119fc7ac060fe54dad39f1951b",
+      "lines": 223
+    },
+    "share/raw/techsetdefs_stable/decal/lit_decal_advanced.techsetdef": {
+      "sha256": "5ec87e0b40e45deb00565967ba05fca8e3dead1d9e55a0485d2581d2ef8e9c19",
+      "lines": 49
+    },
+    "share/raw/techsetdefs_stable/decal/lit_decal_advanced_fullspec.techsetdef": {
+      "sha256": "a6bd3ca9e27f0f39ae100a8fa667e33bf327f364d1abb712dac61de622ee27c0",
+      "lines": 60
+    },
+    "share/raw/techsetdefs_stable/decal/lit_decal_normal.techsetdef": {
+      "sha256": "e2ae096ef86040bade7e26e0e7059e34b15cea842a95799e5549a1c51d77c95a",
+      "lines": 89
+    },
+    "share/raw/techsetdefs_stable/decal/lit_decal_plus.techsetdef": {
+      "sha256": "bb7a029bd8ed5092230013727294c5d63a48fcb10893c51aa01d5e7f0edb2298",
+      "lines": 48
+    },
+    "share/raw/techsetdefs_stable/decal/lit_decal_reveal.techsetdef": {
+      "sha256": "0904f5f0b61118d1521afa871f553c50ac8c85e65b349e9f804a9640603a6d58",
+      "lines": 50
+    },
+    "share/raw/techsetdefs_stable/include/reveal_base.techsetdef": {
+      "sha256": "e48a93f3a6143b5dd4ad505326b8241de696799ab9359d1620083fc23e9d5a58",
+      "lines": 67
+    },
+    "share/raw/techsetdefs_stable/decal/lit_decal_reveal_advanced.techsetdef": {
+      "sha256": "f6a02a27927cc5ce8bd44c60ef1bf121850c943ac706a01744d3f9a37ddb938f",
+      "lines": 50
+    },
+    "share/raw/techsetdefs_stable/decal/lit_decal_reveal_plus.techsetdef": {
+      "sha256": "5a7f81630fdc6a623a304d78c06312547b0fb15784329df0fe3207d539a07b53",
+      "lines": 50
+    },
+    "share/raw/techsetdefs_stable/geometry/lit_detail.techsetdef": {
+      "sha256": "fcc9bb6c650670d684b1afe5be460ac22ab4db2d1582e602715780e121fc2580",
+      "lines": 56
+    },
+    "share/raw/techsetdefs_stable/include/lit_detail_base_basic.techsetdef": {
+      "sha256": "3df7490338c1f3c73d280c116a1c43979f48efb0019bea785db9ae69dcc9ee41",
+      "lines": 2
+    },
+    "share/raw/techsetdefs_stable/include/detail_normal_base.techsetdef": {
+      "sha256": "b9c4f35f3d7b10f6577fe1d2447841bc0898148228d8eceecc3cfc089d00a5bf",
+      "lines": 35
+    },
+    "share/raw/techsetdefs_stable/geometry_advanced/lit_detail_advanced.techsetdef": {
+      "sha256": "36a10a5726f851300830f6fd32f817cfb92fa5514f3fc8197c0794de3c4a4b22",
+      "lines": 55
+    },
+    "share/raw/techsetdefs_stable/include/lit_detail_base.techsetdef": {
+      "sha256": "b6ef78ce6de1b3860cb8007dd2ed006364c44afcade6c86a55ebc99a83f6a89f",
+      "lines": 2
+    },
+    "share/raw/techsetdefs_stable/geometry_advanced/lit_detail_advanced_fullspec.techsetdef": {
+      "sha256": "bc97eca3ee8e02993e94572a977672d34f3803e557105e4c8bb724c603204e8c",
+      "lines": 69
+    },
+    "share/raw/techsetdefs_stable/include/lit_detail_base_mid.techsetdef": {
+      "sha256": "132f32df20758aba9a621bbd083daf3af3b9a1018ec8a401633a10a1d0578b97",
+      "lines": 2
+    },
+    "share/raw/techsetdefs_stable/geometry/lit_detail_alphatest.techsetdef": {
+      "sha256": "3db122157bed55ced8e3e82e59b4892d50fba7cdcbff4d0c171ffd6c8d413b5e",
+      "lines": 73
+    },
+    "share/raw/techsetdefs_stable/geometry_plus/lit_detail_alphatest_plus.techsetdef": {
+      "sha256": "d6dfa22c1f9ee1cf31ddcf7ce7425b28bf54e774f75e8131bcdbec9ed33ab174",
+      "lines": 73
+    },
+    "share/raw/techsetdefs_stable/decal/lit_detail_decal.techsetdef": {
+      "sha256": "869cc78a1fb18156fec22591af029d1e25559badbfac0f2617b9242915750352",
+      "lines": 48
+    },
+    "share/raw/techsetdefs_stable/decal/lit_detail_decal_reveal.techsetdef": {
+      "sha256": "c316b6e28e3f730624f9c2bc46a75399087c8536c34d1ccff58d23d64f228b8c",
+      "lines": 50
+    },
+    "share/raw/techsetdefs_stable/decal/lit_detail_decal_reveal_plus.techsetdef": {
+      "sha256": "6758f50fb8c5760dea6b724e9ce6295c1f4e7e435a905de61764d9ceafa82cc4",
+      "lines": 50
+    },
+    "share/raw/techsetdefs_stable/geometry_plus/lit_detail_plus.techsetdef": {
+      "sha256": "f9ca2e1a2ce36e1606ce6d9b2d7b5a9b22bc9d29a3badf3796dfedc6ba82b918",
+      "lines": 56
+    },
+    "share/raw/techsetdefs_stable/geometry/lit_detail_transparent.techsetdef": {
+      "sha256": "fd6d255db88627aeb52ff6684e0b4b28307af70d78091e15908875b9f9a1be6f",
+      "lines": 65
+    },
+    "share/raw/techsetdefs_stable/geometry_plus/lit_detail_transparent_plus.techsetdef": {
+      "sha256": "d74c0a6f0f462d37a7c98017ec39f31ba308eb294da5371d54ba2d7a7be6bf6a",
+      "lines": 65
+    },
+    "share/raw/techsetdefs_stable/geometry/lit_emissive.techsetdef": {
+      "sha256": "465283bc87d136d3cffb074bd8c4e11fc0d6bbe93ca950604f1eff82d206f688",
+      "lines": 78
+    },
+    "share/raw/techsetdefs_stable/include/emissive_base.techsetdef": {
+      "sha256": "6023ad85c2dc031a208d3f43868d0da47867f1183fee9cfeb9623b6d2968a839",
+      "lines": 43
+    },
+    "share/raw/techsetdefs_stable/include/camo_base.techsetdef": {
+      "sha256": "45b3c3b5fa8274f0da3b5df9d927f3ac227055256a2c0f8ab75bc1bb90014e43",
+      "lines": 36
+    },
+    "share/raw/techsetdefs_stable/geometry_plus/lit_emissive_plus.techsetdef": {
+      "sha256": "5a13d4eb33f9b22e39f639800b44070c2df7d97965fdbce4df0fd344f6acfb9e",
+      "lines": 78
+    },
+    "share/raw/techsetdefs_stable/geometry/lit_emissive_transparent.techsetdef": {
+      "sha256": "bffcf711f5a06758471b7f9d13fb3e7478c50672584809d57d95c72241729b1b",
+      "lines": 80
+    },
+    "share/raw/techsetdefs_stable/geometry_plus/lit_emissive_transparent_plus.techsetdef": {
+      "sha256": "b070db85d50dd858565332e9b164b2bde555d5b1c601d2027f6169b02ec5b546",
+      "lines": 80
+    },
+    "share/raw/techsetdefs_stable/geometry/lit_micro_tile_blend.techsetdef": {
+      "sha256": "5c57a002de1c1550b7760bf6ddce01ff34ae82d3d2b0959410f9a61ab8ec0945",
+      "lines": 62
+    },
+    "share/raw/techsetdefs_stable/include/micro_tile_mix_base.techsetdef": {
+      "sha256": "35ee3611d13ef75a7a867501598a0d4d1f9776ca82c1ea05c01a880ba2390e69",
+      "lines": 210
+    },
+    "share/raw/techsetdefs_stable/geometry_advanced/lit_micro_tile_blend_advanced.techsetdef": {
+      "sha256": "c06c0872f1579d323e192a0ed5f752c327363ad1e5cc45e7a49992569994d8ec",
+      "lines": 58
+    },
+    "share/raw/techsetdefs_stable/include/micro_tile_mix_advanced_base.techsetdef": {
+      "sha256": "c95788ca4fb4ffd555dfbbdbe3e2316588c3b3e8183b8dece0cb5a68568261a5",
+      "lines": 38
+    },
+    "share/raw/techsetdefs_stable/include/micro_tile_mix_plus_base.techsetdef": {
+      "sha256": "81f7d6154aab63e5f8a6b0643614df813da867a5af044bcc2d038c848eb39e4a",
+      "lines": 26
+    },
+    "share/raw/techsetdefs_stable/geometry_plus/lit_micro_tile_blend_plus.techsetdef": {
+      "sha256": "f37512423dd87b5f0bba49d53df9b807f5c06d22313a195aef208895eb54f395",
+      "lines": 62
+    },
+    "share/raw/techsetdefs_stable/geometry_advanced/lit_micro_tile_triple_mix_advanced.techsetdef": {
+      "sha256": "21a481a6d46f43b90127c3509fe32a5e86ce2ef23773850aae6c20c64f09bee7",
+      "lines": 185
+    },
+    "share/raw/techsetdefs_stable/include/micro_tile_mix_multi_advanced_base.techsetdef": {
+      "sha256": "e0693ab9700b7441c46225a9b2fa3a73f943e2ee1c7e54df7857d956f2528a17",
+      "lines": 4
+    },
+    "share/raw/techsetdefs_stable/character_customization/lit_multidetail_plus_cc.techsetdef": {
+      "sha256": "17123f204d019ce2114ac57c9a304a853e85168358055ba8d913d2e7669e19ba",
+      "lines": 54
+    },
+    "share/raw/techsetdefs_stable/include/lit_base_multi_detail_mid.techsetdef": {
+      "sha256": "7950dd5d07792b33072bfe33df992c2988d9d2fb4c68612c0495b444c68f9153",
+      "lines": 2
+    },
+    "share/raw/techsetdefs_stable/include/multi_detail_normal_base.techsetdef": {
+      "sha256": "7f3d53b1445ca9384f31482f9c966623da0e0d258a73e993eb0d8fa4ca92ff49",
+      "lines": 159
+    },
+    "share/raw/techsetdefs_stable/include/lit_base_cc.techsetdef": {
+      "sha256": "67ab0168f61bdda69be25e575f71b257bcc3bdfc6925630d4d98698691e1d8b3",
+      "lines": 13
+    },
+    "share/raw/techsetdefs_stable/geometry_plus/lit_plus.techsetdef": {
+      "sha256": "4d6bf001c14774325c01b1269922f5f73d2946bb539fc0dc7f76a594bc265a16",
+      "lines": 55
+    },
+    "share/raw/techsetdefs_stable/geometry/lit_transparent.techsetdef": {
+      "sha256": "000bf577a05fac5e0e74154a4de431ad3b2e69fd1e6df7ea1c67958f0084a0ab",
+      "lines": 65
+    },
+    "share/raw/techsetdefs_stable/geometry_advanced/lit_transparent_advanced.techsetdef": {
+      "sha256": "e4e0b578dcda720167db2ef2568e5c11f720d0294783dd5530be7417ef7439c9",
+      "lines": 65
+    },
+    "share/raw/techsetdefs_stable/geometry_advanced/lit_transparent_advanced_fullspec.techsetdef": {
+      "sha256": "3904cfa702b3ade7bccc8f34b3743f96dcee4753750ea7531ddbbec4acfd0524",
+      "lines": 77
+    },
+    "share/raw/techsetdefs_stable/geometry_plus/lit_transparent_plus.techsetdef": {
+      "sha256": "88d1595af6897cb46aeea33da530beff6c97b8fbe95a250d39f6fac370b6baee",
+      "lines": 64
+    },
+    "share/raw/techsetdefs_stable/geometry/skin.techsetdef": {
+      "sha256": "39bf2d5ef98afd7c7293ef1a6b78996df874f2b03c8d03462acc34eb66151d6e",
+      "lines": 33
+    },
+    "share/raw/techsetdefs_stable/include/skin_base.techsetdef": {
+      "sha256": "343f400e4d54ce1d01ecb5ba5b8b1e9dafa2ce85a136fe274ce5775a233d2788",
+      "lines": 75
+    },
+    "share/raw/techsetdefs_stable/geometry/vegetation.techsetdef": {
+      "sha256": "9b59057c7a6564f979afa787a38818788da8498d5e83462cf406c43acc65fcbb",
+      "lines": 115
+    },
+    "share/raw/techsetdefs_stable/geometry_plus/vegetation_plus.techsetdef": {
+      "sha256": "bb1c161d1cdf8207b370e9d899294e649925d673b30190cebd591cc25b44b8b2",
+      "lines": 115
+    },
+    "deffiles/material.awi": {
+      "sha256": "8756e0a899e7c75f768301c8ebdba502f718c71690d0cb5fe90394afa787c57a",
+      "lines": 1584
+    }
+  },
+  "fields": {
+    "colorTint": {
+      "width": 4,
+      "default": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "evidence": {
+        "file": "deffiles/material.awi",
+        "line": 787,
+        "expression": "Asset.AddEntry_Color( \"colorTint\", 1, 1, 1, 1 ).SetTitle( \"Tint\" ).Show( false );"
+      }
+    },
+    "colorTint1": {
+      "width": 4,
+      "default": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "evidence": {
+        "file": "deffiles/material.awi",
+        "line": 788,
+        "expression": "Asset.AddEntry_Color( \"colorTint1\", 1, 1, 1, 1 ).SetTitle( \"Tint1\" ).Show( false );"
+      }
+    },
+    "colorTint2": {
+      "width": 4,
+      "default": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "evidence": {
+        "file": "deffiles/material.awi",
+        "line": 789,
+        "expression": "Asset.AddEntry_Color( \"colorTint2\", 1, 1, 1, 1 ).SetTitle( \"Tint2\" ).Show( false );"
+      }
+    },
+    "colorTint3": {
+      "width": 4,
+      "default": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "evidence": {
+        "file": "deffiles/material.awi",
+        "line": 790,
+        "expression": "Asset.AddEntry_Color( \"colorTint3\", 1, 1, 1, 1 ).SetTitle( \"Tint3\" ).Show( false );"
+      }
+    },
+    "alphaRevealSoftEdge": {
+      "width": 1,
+      "range": [
+        0.01,
+        1.0
+      ],
+      "default": [
+        0.01
+      ],
+      "evidence": {
+        "file": "deffiles/material.awi",
+        "line": 795,
+        "expression": "Asset.AddEntry_Float( \"alphaRevealSoftEdge\", 0.01, 0.01, 1.0 ).SetTitle( \"Reveal Soft Edge\" ).SetLiveMapping( \"alphaRevealParms.x\" ).Show( false );"
+      }
+    },
+    "alphaRevealRamp": {
+      "width": 1,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "default": [
+        0.5
+      ],
+      "evidence": {
+        "file": "deffiles/material.awi",
+        "line": 796,
+        "expression": "Asset.AddEntry_Float( \"alphaRevealRamp\", 0.5, 0.0, 1.0 ).SetTitle( \"Reveal Ramp\" ).SetLiveMapping( \"alphaRevealParms.y\" ).Show( false );"
+      }
+    },
+    "specColorTint": {
+      "width": 4,
+      "default": [
+        0.760757446,
+        0.764663696,
+        0.764663696,
+        1.0
+      ],
+      "evidence": {
+        "file": "deffiles/material.awi",
+        "line": 888,
+        "expression": "Asset.AddEntry_Color( \"specColorTint\", 0.760757446, 0.764663696, 0.764663696, 1.0 ).SetTitle( \"Specular Color\" ).SetToolTip( \"sRGB color for metallic parts of spec map.\" ).Show( false ).SetPalette(SpecularColors);"
+      }
+    },
+    "specColorTint1": {
+      "width": 4,
+      "default": [
+        0.760757446,
+        0.764663696,
+        0.764663696,
+        1.0
+      ],
+      "evidence": {
+        "file": "deffiles/material.awi",
+        "line": 889,
+        "expression": "Asset.AddEntry_Color( \"specColorTint1\", 0.760757446, 0.764663696, 0.764663696, 1.0 ).SetTitle( \"Specular Color\" ).SetToolTip( \"sRGB color for metallic parts of spec map.\" ).Show( false ).SetPalette(SpecularColors);"
+      }
+    },
+    "glossRangeMin": {
+      "width": 1,
+      "range": [
+        0.0,
+        17.0
+      ],
+      "default": [
+        0.0
+      ],
+      "evidence": {
+        "file": "deffiles/material.awi",
+        "line": 904,
+        "expression": "Asset.AddEntry_Vector2( \"glossRangeMin\", \"glossRangeMax\", 0.0, 13.0, 0.0, 17.0 ).SetStep( 0.1 ).SetTitle( \"Gloss Range\" ).SetToolTip( \"Maps relative gloss (from the gloss map) to absolute gloss range.\" ).Show( false );"
+      }
+    },
+    "glossRangeMax": {
+      "width": 1,
+      "range": [
+        0.0,
+        17.0
+      ],
+      "default": [
+        13.0
+      ],
+      "evidence": {
+        "file": "deffiles/material.awi",
+        "line": 904,
+        "expression": "Asset.AddEntry_Vector2( \"glossRangeMin\", \"glossRangeMax\", 0.0, 13.0, 0.0, 17.0 ).SetStep( 0.1 ).SetTitle( \"Gloss Range\" ).SetToolTip( \"Maps relative gloss (from the gloss map) to absolute gloss range.\" ).Show( false );"
+      }
+    },
+    "glossRangeMin2": {
+      "width": 1,
+      "range": [
+        0.0,
+        17.0
+      ],
+      "default": [
+        0.0
+      ],
+      "evidence": {
+        "file": "deffiles/material.awi",
+        "line": 906,
+        "expression": "Asset.AddEntry_Vector2( \"glossRangeMin2\", \"glossRangeMax2\", 0.0, 17.0, 0.0, 17.0 ).SetStep( 0.1 ).SetTitle( \"Gloss Range\" ).SetToolTip( \"Maps relative gloss (from the gloss map) to absolute gloss range.\" ).Show( false );"
+      }
+    },
+    "glossRangeMax2": {
+      "width": 1,
+      "range": [
+        0.0,
+        17.0
+      ],
+      "default": [
+        17.0
+      ],
+      "evidence": {
+        "file": "deffiles/material.awi",
+        "line": 906,
+        "expression": "Asset.AddEntry_Vector2( \"glossRangeMin2\", \"glossRangeMax2\", 0.0, 17.0, 0.0, 17.0 ).SetStep( 0.1 ).SetTitle( \"Gloss Range\" ).SetToolTip( \"Maps relative gloss (from the gloss map) to absolute gloss range.\" ).Show( false );"
+      }
+    },
+    "glossRangeMin3": {
+      "width": 1,
+      "range": [
+        0.0,
+        17.0
+      ],
+      "default": [
+        0.0
+      ],
+      "evidence": {
+        "file": "deffiles/material.awi",
+        "line": 907,
+        "expression": "Asset.AddEntry_Vector2( \"glossRangeMin3\", \"glossRangeMax3\", 0.0, 17.0, 0.0, 17.0 ).SetStep( 0.1 ).SetTitle( \"Gloss Range\" ).SetToolTip( \"Maps relative gloss (from the gloss map) to absolute gloss range.\" ).Show( false );"
+      }
+    },
+    "glossRangeMax3": {
+      "width": 1,
+      "range": [
+        0.0,
+        17.0
+      ],
+      "default": [
+        17.0
+      ],
+      "evidence": {
+        "file": "deffiles/material.awi",
+        "line": 907,
+        "expression": "Asset.AddEntry_Vector2( \"glossRangeMin3\", \"glossRangeMax3\", 0.0, 17.0, 0.0, 17.0 ).SetStep( 0.1 ).SetTitle( \"Gloss Range\" ).SetToolTip( \"Maps relative gloss (from the gloss map) to absolute gloss range.\" ).Show( false );"
+      }
+    }
+  },
+  "rules": {
+    "lit_base_stub:glossRange": {
+      "source_name": "glossRange",
+      "target_parameter": "glossRange",
+      "source_types": [
+        "float2"
+      ],
+      "conversion": "identity",
+      "outputs": [
+        {
+          "target_field": "glossRangeMin",
+          "component": 0,
+          "evidence": {
+            "file": "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+            "line": 9,
+            "expression": "x = <glossRangeMin>",
+            "declaration_line": 7
+          }
+        },
+        {
+          "target_field": "glossRangeMax",
+          "component": 1,
+          "evidence": {
+            "file": "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+            "line": 10,
+            "expression": "y = <glossRangeMax>",
+            "declaration_line": 7
+          }
+        }
+      ]
+    },
+    "color_base:colorTint": {
+      "source_name": "colorTint",
+      "target_parameter": "colorTint",
+      "source_types": [
+        "float3",
+        "float4"
+      ],
+      "conversion": "linear_to_srgb",
+      "outputs": [
+        {
+          "target_field": "colorTint",
+          "component": null,
+          "evidence": {
+            "file": "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+            "line": 30,
+            "expression": "value = \"srgb_to_linear( <colorTint> )\"",
+            "declaration_line": 28
+          }
+        }
+      ],
+      "alpha_policy": {
+        "existing": "preserve",
+        "absent": "explicit_default",
+        "value": 1,
+        "reason": "BO3 material.awi declares RGBA; preserve the supplied target alpha for float3, otherwise use its traced alpha=1 default. Never use CSV padding."
+      }
+    },
+    "hair:specColorTint": {
+      "source_name": "specColorTint",
+      "target_parameter": "specColorTint",
+      "source_types": [
+        "float3",
+        "float4"
+      ],
+      "conversion": "linear_to_srgb",
+      "outputs": [
+        {
+          "target_field": "specColorTint",
+          "component": null,
+          "evidence": {
+            "file": "share/raw/techsetdefs_stable/geometry/hair.techsetdef",
+            "line": 42,
+            "expression": "value = \"srgb_to_linear( <specColorTint> )\"",
+            "declaration_line": 40
+          }
+        }
+      ],
+      "alpha_policy": {
+        "existing": "preserve",
+        "absent": "explicit_default",
+        "value": 1,
+        "reason": "BO3 material.awi declares RGBA; preserve the supplied target alpha for float3, otherwise use its traced alpha=1 default. Never use CSV padding."
+      }
+    },
+    "specular_base:specColorTint": {
+      "source_name": "specColorTint",
+      "target_parameter": "specColorTint",
+      "source_types": [
+        "float3",
+        "float4"
+      ],
+      "conversion": "linear_to_srgb",
+      "outputs": [
+        {
+          "target_field": "specColorTint",
+          "component": null,
+          "evidence": {
+            "file": "share/raw/techsetdefs_stable/include/specular_base.techsetdef",
+            "line": 16,
+            "expression": "value = \"srgb_to_linear( <specColorTint> )\"",
+            "declaration_line": 14
+          }
+        }
+      ],
+      "alpha_policy": {
+        "existing": "preserve",
+        "absent": "explicit_default",
+        "value": 1,
+        "reason": "BO3 material.awi declares RGBA; preserve the supplied target alpha for float3, otherwise use its traced alpha=1 default. Never use CSV padding."
+      }
+    },
+    "reveal_base:alphaRevealSoftEdge": {
+      "source_name": "alphaRevealSoftEdge",
+      "target_parameter": "alphaRevealSoftEdge",
+      "source_types": [
+        "float1",
+        "float"
+      ],
+      "conversion": "identity",
+      "outputs": [
+        {
+          "target_field": "alphaRevealSoftEdge",
+          "component": 0,
+          "evidence": {
+            "file": "share/raw/techsetdefs_stable/include/reveal_base.techsetdef",
+            "line": 43,
+            "expression": "x = <alphaRevealSoftEdge>",
+            "declaration_line": 41
+          }
+        }
+      ]
+    },
+    "reveal_base:alphaRevealRamp": {
+      "source_name": "alphaRevealRamp",
+      "target_parameter": "alphaRevealRamp",
+      "source_types": [
+        "float1",
+        "float"
+      ],
+      "conversion": "identity",
+      "outputs": [
+        {
+          "target_field": "alphaRevealRamp",
+          "component": 0,
+          "evidence": {
+            "file": "share/raw/techsetdefs_stable/include/reveal_base.techsetdef",
+            "line": 54,
+            "expression": "x = <alphaRevealRamp>",
+            "declaration_line": 52
+          }
+        }
+      ]
+    },
+    "reveal_base:alphaRevealParms": {
+      "source_name": "alphaRevealParms",
+      "target_parameter": "alphaRevealParms",
+      "source_types": [
+        "float2"
+      ],
+      "conversion": "identity",
+      "outputs": [
+        {
+          "target_field": "alphaRevealSoftEdge",
+          "component": 0,
+          "evidence": {
+            "file": "share/raw/techsetdefs_stable/include/reveal_base.techsetdef",
+            "line": 65,
+            "expression": "x = <alphaRevealSoftEdge>",
+            "declaration_line": 63
+          }
+        },
+        {
+          "target_field": "alphaRevealRamp",
+          "component": 1,
+          "evidence": {
+            "file": "share/raw/techsetdefs_stable/include/reveal_base.techsetdef",
+            "line": 66,
+            "expression": "y = <alphaRevealRamp>",
+            "declaration_line": 63
+          }
+        }
+      ]
+    },
+    "emissive_base:emissiveTint1": {
+      "source_name": "emissiveTint1",
+      "target_parameter": "emissiveTint1",
+      "source_types": [
+        "float3",
+        "float4"
+      ],
+      "conversion": "linear_to_srgb",
+      "outputs": [
+        {
+          "target_field": "colorTint1",
+          "component": null,
+          "evidence": {
+            "file": "share/raw/techsetdefs_stable/include/emissive_base.techsetdef",
+            "line": 11,
+            "expression": "value = \"srgb_to_linear( <colorTint1> )\"",
+            "declaration_line": 9
+          }
+        }
+      ],
+      "alpha_policy": {
+        "existing": "preserve",
+        "absent": "explicit_default",
+        "value": 1,
+        "reason": "BO3 material.awi declares RGBA; preserve the supplied target alpha for float3, otherwise use its traced alpha=1 default. Never use CSV padding."
+      }
+    },
+    "micro_tile_mix_base:colorTint1": {
+      "source_name": "colorTint1",
+      "target_parameter": "colorTint1",
+      "source_types": [
+        "float3",
+        "float4"
+      ],
+      "conversion": "linear_to_srgb",
+      "outputs": [
+        {
+          "target_field": "colorTint1",
+          "component": null,
+          "evidence": {
+            "file": "share/raw/techsetdefs_stable/include/micro_tile_mix_base.techsetdef",
+            "line": 94,
+            "expression": "value = \"srgb_to_linear( <colorTint1> )\"",
+            "declaration_line": 92
+          }
+        }
+      ],
+      "alpha_policy": {
+        "existing": "preserve",
+        "absent": "explicit_default",
+        "value": 1,
+        "reason": "BO3 material.awi declares RGBA; preserve the supplied target alpha for float3, otherwise use its traced alpha=1 default. Never use CSV padding."
+      }
+    },
+    "micro_tile_mix_base:glossRange2": {
+      "source_name": "glossRange2",
+      "target_parameter": "glossRange2",
+      "source_types": [
+        "float2"
+      ],
+      "conversion": "identity",
+      "outputs": [
+        {
+          "target_field": "glossRangeMin2",
+          "component": 0,
+          "evidence": {
+            "file": "share/raw/techsetdefs_stable/include/micro_tile_mix_base.techsetdef",
+            "line": 158,
+            "expression": "x = <glossRangeMin2>",
+            "declaration_line": 156
+          }
+        },
+        {
+          "target_field": "glossRangeMax2",
+          "component": 1,
+          "evidence": {
+            "file": "share/raw/techsetdefs_stable/include/micro_tile_mix_base.techsetdef",
+            "line": 159,
+            "expression": "y = <glossRangeMax2>",
+            "declaration_line": 156
+          }
+        }
+      ]
+    },
+    "micro_tile_mix_advanced_base:specColorTint1": {
+      "source_name": "specColorTint1",
+      "target_parameter": "specColorTint1",
+      "source_types": [
+        "float3",
+        "float4"
+      ],
+      "conversion": "linear_to_srgb",
+      "outputs": [
+        {
+          "target_field": "specColorTint1",
+          "component": null,
+          "evidence": {
+            "file": "share/raw/techsetdefs_stable/include/micro_tile_mix_advanced_base.techsetdef",
+            "line": 30,
+            "expression": "value = \"srgb_to_linear( <specColorTint1> )\"",
+            "declaration_line": 28
+          }
+        }
+      ],
+      "alpha_policy": {
+        "existing": "preserve",
+        "absent": "explicit_default",
+        "value": 1,
+        "reason": "BO3 material.awi declares RGBA; preserve the supplied target alpha for float3, otherwise use its traced alpha=1 default. Never use CSV padding."
+      }
+    },
+    "lit_micro_tile_triple_mix_advanced:colorTint2": {
+      "source_name": "colorTint2",
+      "target_parameter": "colorTint2",
+      "source_types": [
+        "float3",
+        "float4"
+      ],
+      "conversion": "linear_to_srgb",
+      "outputs": [
+        {
+          "target_field": "colorTint2",
+          "component": null,
+          "evidence": {
+            "file": "share/raw/techsetdefs_stable/geometry_advanced/lit_micro_tile_triple_mix_advanced.techsetdef",
+            "line": 62,
+            "expression": "value = \"srgb_to_linear( <colorTint2> )\"",
+            "declaration_line": 60
+          }
+        }
+      ],
+      "alpha_policy": {
+        "existing": "preserve",
+        "absent": "explicit_default",
+        "value": 1,
+        "reason": "BO3 material.awi declares RGBA; preserve the supplied target alpha for float3, otherwise use its traced alpha=1 default. Never use CSV padding."
+      }
+    },
+    "lit_micro_tile_triple_mix_advanced:specColorTint2": {
+      "source_name": "specColorTint2",
+      "target_parameter": "specColorTint2",
+      "source_types": [
+        "float3",
+        "float4"
+      ],
+      "conversion": "linear_to_srgb",
+      "outputs": [
+        {
+          "target_field": "colorTint3",
+          "component": null,
+          "evidence": {
+            "file": "share/raw/techsetdefs_stable/geometry_advanced/lit_micro_tile_triple_mix_advanced.techsetdef",
+            "line": 73,
+            "expression": "value = \"srgb_to_linear( <colorTint3> )\"",
+            "declaration_line": 71
+          }
+        }
+      ],
+      "alpha_policy": {
+        "existing": "preserve",
+        "absent": "explicit_default",
+        "value": 1,
+        "reason": "BO3 material.awi declares RGBA; preserve the supplied target alpha for float3, otherwise use its traced alpha=1 default. Never use CSV padding."
+      }
+    },
+    "lit_micro_tile_triple_mix_advanced:glossRange3": {
+      "source_name": "glossRange3",
+      "target_parameter": "glossRange3",
+      "source_types": [
+        "float2"
+      ],
+      "conversion": "identity",
+      "outputs": [
+        {
+          "target_field": "glossRangeMin3",
+          "component": 0,
+          "evidence": {
+            "file": "share/raw/techsetdefs_stable/geometry_advanced/lit_micro_tile_triple_mix_advanced.techsetdef",
+            "line": 106,
+            "expression": "x = <glossRangeMin3>",
+            "declaration_line": 104
+          }
+        },
+        {
+          "target_field": "glossRangeMax3",
+          "component": 1,
+          "evidence": {
+            "file": "share/raw/techsetdefs_stable/geometry_advanced/lit_micro_tile_triple_mix_advanced.techsetdef",
+            "line": 107,
+            "expression": "y = <glossRangeMax3>",
+            "declaration_line": 104
+          }
+        }
+      ]
+    }
+  },
+  "targets": {
+    "fxanim_vegetation": {
+      "root": "share/raw/techsetdefs_stable/geometry/fxanim_vegetation.techsetdef",
+      "category": "Geometry",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry/fxanim_vegetation.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint"
+      ],
+      "corroboration_locator": "fxanim_vegetation/Settings"
+    },
+    "glass": {
+      "root": "share/raw/techsetdefs_stable/geometry/glass.techsetdef",
+      "category": "Geometry",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry/glass.techsetdef",
+        "share/raw/techsetdefs_stable/include/glass_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/transparent_shadow_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/transparent_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint"
+      ],
+      "corroboration_locator": "glass/Settings"
+    },
+    "hair": {
+      "root": "share/raw/techsetdefs_stable/geometry/hair.techsetdef",
+      "category": "Geometry",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry/hair.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/transparent_shadow_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/effects_alpha_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "hair:specColorTint",
+        "lit_base_stub:glossRange",
+        "color_base:colorTint"
+      ],
+      "corroboration_locator": "hair/Settings"
+    },
+    "lit": {
+      "root": "share/raw/techsetdefs_stable/geometry/lit.techsetdef",
+      "category": "Geometry",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry/lit.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint"
+      ],
+      "corroboration_locator": "lit/Settings"
+    },
+    "lit_advanced": {
+      "root": "share/raw/techsetdefs_stable/geometry_advanced/lit_advanced.techsetdef",
+      "category": "Geometry Advanced",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry_advanced/lit_advanced.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/specular_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint",
+        "specular_base:specColorTint"
+      ],
+      "corroboration_locator": "lit_advanced/Settings"
+    },
+    "lit_advanced_fullspec": {
+      "root": "share/raw/techsetdefs_stable/geometry_advanced/lit_advanced_fullspec.techsetdef",
+      "category": "Geometry Advanced",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry_advanced/lit_advanced_fullspec.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint"
+      ],
+      "corroboration_locator": "lit_advanced_fullspec/Settings"
+    },
+    "lit_alphatest": {
+      "root": "share/raw/techsetdefs_stable/geometry/lit_alphatest.techsetdef",
+      "category": "Geometry",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry/lit_alphatest.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint"
+      ],
+      "corroboration_locator": "lit_alphatest/Settings"
+    },
+    "lit_alphatest_advanced": {
+      "root": "share/raw/techsetdefs_stable/geometry_advanced/lit_alphatest_advanced.techsetdef",
+      "category": "Geometry Advanced",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry_advanced/lit_alphatest_advanced.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/specular_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint",
+        "specular_base:specColorTint"
+      ],
+      "corroboration_locator": "lit_alphatest_advanced/Settings"
+    },
+    "lit_alphatest_advanced_fullspec": {
+      "root": "share/raw/techsetdefs_stable/geometry_advanced/lit_alphatest_advanced_fullspec.techsetdef",
+      "category": "Geometry Advanced",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry_advanced/lit_alphatest_advanced_fullspec.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint"
+      ],
+      "corroboration_locator": "lit_alphatest_advanced_fullspec/Settings"
+    },
+    "lit_alphatest_plus": {
+      "root": "share/raw/techsetdefs_stable/geometry_plus/lit_alphatest_plus.techsetdef",
+      "category": "Geometry Plus",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry_plus/lit_alphatest_plus.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint"
+      ],
+      "corroboration_locator": "lit_alphatest_plus/Settings"
+    },
+    "lit_decal": {
+      "root": "share/raw/techsetdefs_stable/decal/lit_decal.techsetdef",
+      "category": "Decal",
+      "files": [
+        "share/raw/techsetdefs_stable/decal/lit_decal.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_decal_base.inc.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint"
+      ],
+      "corroboration_locator": "lit_decal/Settings"
+    },
+    "lit_decal_advanced": {
+      "root": "share/raw/techsetdefs_stable/decal/lit_decal_advanced.techsetdef",
+      "category": "Decal",
+      "files": [
+        "share/raw/techsetdefs_stable/decal/lit_decal_advanced.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/specular_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_decal_base.inc.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint",
+        "specular_base:specColorTint"
+      ],
+      "corroboration_locator": "lit_decal_advanced/Settings"
+    },
+    "lit_decal_advanced_fullspec": {
+      "root": "share/raw/techsetdefs_stable/decal/lit_decal_advanced_fullspec.techsetdef",
+      "category": "Decal",
+      "files": [
+        "share/raw/techsetdefs_stable/decal/lit_decal_advanced_fullspec.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_decal_base.inc.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint"
+      ],
+      "corroboration_locator": "lit_decal_advanced_fullspec/Settings"
+    },
+    "lit_decal_normal": {
+      "root": "share/raw/techsetdefs_stable/decal/lit_decal_normal.techsetdef",
+      "category": "Decal",
+      "files": [
+        "share/raw/techsetdefs_stable/decal/lit_decal_normal.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_decal_base.inc.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [],
+      "corroboration_locator": "lit_decal_normal/Settings"
+    },
+    "lit_decal_plus": {
+      "root": "share/raw/techsetdefs_stable/decal/lit_decal_plus.techsetdef",
+      "category": "Decal",
+      "files": [
+        "share/raw/techsetdefs_stable/decal/lit_decal_plus.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_decal_base.inc.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint"
+      ],
+      "corroboration_locator": "lit_decal_plus/Settings"
+    },
+    "lit_decal_reveal": {
+      "root": "share/raw/techsetdefs_stable/decal/lit_decal_reveal.techsetdef",
+      "category": "Decal",
+      "files": [
+        "share/raw/techsetdefs_stable/decal/lit_decal_reveal.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_decal_base.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/reveal_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint",
+        "reveal_base:alphaRevealSoftEdge",
+        "reveal_base:alphaRevealRamp",
+        "reveal_base:alphaRevealParms"
+      ],
+      "corroboration_locator": "lit_decal_reveal/Settings"
+    },
+    "lit_decal_reveal_advanced": {
+      "root": "share/raw/techsetdefs_stable/decal/lit_decal_reveal_advanced.techsetdef",
+      "category": "Decal",
+      "files": [
+        "share/raw/techsetdefs_stable/decal/lit_decal_reveal_advanced.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/specular_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_decal_base.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/reveal_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint",
+        "specular_base:specColorTint",
+        "reveal_base:alphaRevealSoftEdge",
+        "reveal_base:alphaRevealRamp",
+        "reveal_base:alphaRevealParms"
+      ],
+      "corroboration_locator": "lit_decal_reveal_advanced/Settings"
+    },
+    "lit_decal_reveal_plus": {
+      "root": "share/raw/techsetdefs_stable/decal/lit_decal_reveal_plus.techsetdef",
+      "category": "Decal",
+      "files": [
+        "share/raw/techsetdefs_stable/decal/lit_decal_reveal_plus.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_decal_base.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/reveal_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint",
+        "reveal_base:alphaRevealSoftEdge",
+        "reveal_base:alphaRevealRamp",
+        "reveal_base:alphaRevealParms"
+      ],
+      "corroboration_locator": "lit_decal_reveal_plus/Settings"
+    },
+    "lit_detail": {
+      "root": "share/raw/techsetdefs_stable/geometry/lit_detail.techsetdef",
+      "category": "Geometry",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry/lit_detail.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_detail_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/detail_normal_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint"
+      ],
+      "corroboration_locator": "lit_detail/Settings"
+    },
+    "lit_detail_advanced": {
+      "root": "share/raw/techsetdefs_stable/geometry_advanced/lit_detail_advanced.techsetdef",
+      "category": "Geometry Advanced",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry_advanced/lit_detail_advanced.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_detail_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/specular_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/detail_normal_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint",
+        "specular_base:specColorTint"
+      ],
+      "corroboration_locator": "lit_detail_advanced/Settings"
+    },
+    "lit_detail_advanced_fullspec": {
+      "root": "share/raw/techsetdefs_stable/geometry_advanced/lit_detail_advanced_fullspec.techsetdef",
+      "category": "Geometry Advanced",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry_advanced/lit_detail_advanced_fullspec.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_detail_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/detail_normal_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint"
+      ],
+      "corroboration_locator": "lit_detail_advanced_fullspec/Settings"
+    },
+    "lit_detail_alphatest": {
+      "root": "share/raw/techsetdefs_stable/geometry/lit_detail_alphatest.techsetdef",
+      "category": "Geometry",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry/lit_detail_alphatest.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_detail_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/detail_normal_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint"
+      ],
+      "corroboration_locator": "lit_detail_alphatest/Settings"
+    },
+    "lit_detail_alphatest_plus": {
+      "root": "share/raw/techsetdefs_stable/geometry_plus/lit_detail_alphatest_plus.techsetdef",
+      "category": "Geometry Plus",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry_plus/lit_detail_alphatest_plus.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_detail_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/detail_normal_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint"
+      ],
+      "corroboration_locator": "lit_detail_alphatest_plus/Settings"
+    },
+    "lit_detail_decal": {
+      "root": "share/raw/techsetdefs_stable/decal/lit_detail_decal.techsetdef",
+      "category": "Decal",
+      "files": [
+        "share/raw/techsetdefs_stable/decal/lit_detail_decal.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_detail_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/detail_normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_decal_base.inc.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint"
+      ],
+      "corroboration_locator": "lit_detail_decal/Settings"
+    },
+    "lit_detail_decal_reveal": {
+      "root": "share/raw/techsetdefs_stable/decal/lit_detail_decal_reveal.techsetdef",
+      "category": "Decal",
+      "files": [
+        "share/raw/techsetdefs_stable/decal/lit_detail_decal_reveal.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_detail_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/detail_normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_decal_base.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/reveal_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint",
+        "reveal_base:alphaRevealSoftEdge",
+        "reveal_base:alphaRevealRamp",
+        "reveal_base:alphaRevealParms"
+      ],
+      "corroboration_locator": "lit_detail_decal_reveal/Settings"
+    },
+    "lit_detail_decal_reveal_plus": {
+      "root": "share/raw/techsetdefs_stable/decal/lit_detail_decal_reveal_plus.techsetdef",
+      "category": "Decal",
+      "files": [
+        "share/raw/techsetdefs_stable/decal/lit_detail_decal_reveal_plus.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_detail_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/detail_normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_decal_base.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/reveal_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint",
+        "reveal_base:alphaRevealSoftEdge",
+        "reveal_base:alphaRevealRamp",
+        "reveal_base:alphaRevealParms"
+      ],
+      "corroboration_locator": "lit_detail_decal_reveal_plus/Settings"
+    },
+    "lit_detail_plus": {
+      "root": "share/raw/techsetdefs_stable/geometry_plus/lit_detail_plus.techsetdef",
+      "category": "Geometry Plus",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry_plus/lit_detail_plus.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_detail_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/detail_normal_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint"
+      ],
+      "corroboration_locator": "lit_detail_plus/Settings"
+    },
+    "lit_detail_transparent": {
+      "root": "share/raw/techsetdefs_stable/geometry/lit_detail_transparent.techsetdef",
+      "category": "Geometry",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry/lit_detail_transparent.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_detail_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/detail_normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/transparent_shadow_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/transparent_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint"
+      ],
+      "corroboration_locator": "lit_detail_transparent/Settings"
+    },
+    "lit_detail_transparent_plus": {
+      "root": "share/raw/techsetdefs_stable/geometry_plus/lit_detail_transparent_plus.techsetdef",
+      "category": "Geometry Plus",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry_plus/lit_detail_transparent_plus.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_detail_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/detail_normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/transparent_shadow_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/transparent_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint"
+      ],
+      "corroboration_locator": "lit_detail_transparent_plus/Settings"
+    },
+    "lit_emissive": {
+      "root": "share/raw/techsetdefs_stable/geometry/lit_emissive.techsetdef",
+      "category": "Geometry",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry/lit_emissive.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/emissive_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/camo_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint",
+        "emissive_base:emissiveTint1"
+      ],
+      "corroboration_locator": "lit_emissive/Settings"
+    },
+    "lit_emissive_plus": {
+      "root": "share/raw/techsetdefs_stable/geometry_plus/lit_emissive_plus.techsetdef",
+      "category": "Geometry Plus",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry_plus/lit_emissive_plus.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/emissive_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/camo_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint",
+        "emissive_base:emissiveTint1"
+      ],
+      "corroboration_locator": "lit_emissive_plus/Settings"
+    },
+    "lit_emissive_transparent": {
+      "root": "share/raw/techsetdefs_stable/geometry/lit_emissive_transparent.techsetdef",
+      "category": "Geometry",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry/lit_emissive_transparent.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/transparent_shadow_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/emissive_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/transparent_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/camo_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint",
+        "emissive_base:emissiveTint1"
+      ],
+      "corroboration_locator": "lit_emissive_transparent/Settings"
+    },
+    "lit_emissive_transparent_plus": {
+      "root": "share/raw/techsetdefs_stable/geometry_plus/lit_emissive_transparent_plus.techsetdef",
+      "category": "Geometry Plus",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry_plus/lit_emissive_transparent_plus.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/transparent_shadow_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/emissive_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/transparent_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/camo_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint",
+        "emissive_base:emissiveTint1"
+      ],
+      "corroboration_locator": "lit_emissive_transparent_plus/Settings"
+    },
+    "lit_micro_tile_blend": {
+      "root": "share/raw/techsetdefs_stable/geometry/lit_micro_tile_blend.techsetdef",
+      "category": "Geometry",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry/lit_micro_tile_blend.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/micro_tile_mix_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint",
+        "micro_tile_mix_base:colorTint1",
+        "micro_tile_mix_base:glossRange2"
+      ],
+      "corroboration_locator": "lit_micro_tile_blend/Settings"
+    },
+    "lit_micro_tile_blend_advanced": {
+      "root": "share/raw/techsetdefs_stable/geometry_advanced/lit_micro_tile_blend_advanced.techsetdef",
+      "category": "Geometry Advanced",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry_advanced/lit_micro_tile_blend_advanced.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/specular_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/micro_tile_mix_advanced_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/micro_tile_mix_plus_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/micro_tile_mix_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint",
+        "specular_base:specColorTint",
+        "micro_tile_mix_advanced_base:specColorTint1",
+        "micro_tile_mix_base:colorTint1",
+        "micro_tile_mix_base:glossRange2"
+      ],
+      "corroboration_locator": "lit_micro_tile_blend_advanced/Settings"
+    },
+    "lit_micro_tile_blend_plus": {
+      "root": "share/raw/techsetdefs_stable/geometry_plus/lit_micro_tile_blend_plus.techsetdef",
+      "category": "Geometry Plus",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry_plus/lit_micro_tile_blend_plus.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/micro_tile_mix_plus_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/micro_tile_mix_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint",
+        "micro_tile_mix_base:colorTint1",
+        "micro_tile_mix_base:glossRange2"
+      ],
+      "corroboration_locator": "lit_micro_tile_blend_plus/Settings"
+    },
+    "lit_micro_tile_triple_mix_advanced": {
+      "root": "share/raw/techsetdefs_stable/geometry_advanced/lit_micro_tile_triple_mix_advanced.techsetdef",
+      "category": "Geometry Advanced",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry_advanced/lit_micro_tile_triple_mix_advanced.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/specular_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/micro_tile_mix_multi_advanced_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/micro_tile_mix_advanced_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/micro_tile_mix_plus_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/micro_tile_mix_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_micro_tile_triple_mix_advanced:colorTint2",
+        "lit_micro_tile_triple_mix_advanced:specColorTint2",
+        "lit_micro_tile_triple_mix_advanced:glossRange3",
+        "lit_base_stub:glossRange",
+        "color_base:colorTint",
+        "specular_base:specColorTint",
+        "micro_tile_mix_advanced_base:specColorTint1",
+        "micro_tile_mix_base:colorTint1",
+        "micro_tile_mix_base:glossRange2"
+      ],
+      "corroboration_locator": "lit_micro_tile_triple_mix_advanced/Settings"
+    },
+    "lit_multidetail_plus_cc": {
+      "root": "share/raw/techsetdefs_stable/character_customization/lit_multidetail_plus_cc.techsetdef",
+      "category": "Character Customization",
+      "files": [
+        "share/raw/techsetdefs_stable/character_customization/lit_multidetail_plus_cc.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_multi_detail_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/multi_detail_normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_cc.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint"
+      ],
+      "corroboration_locator": "lit_multidetail_plus_cc/Settings"
+    },
+    "lit_plus": {
+      "root": "share/raw/techsetdefs_stable/geometry_plus/lit_plus.techsetdef",
+      "category": "Geometry Plus",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry_plus/lit_plus.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint"
+      ],
+      "corroboration_locator": "lit_plus/Settings"
+    },
+    "lit_transparent": {
+      "root": "share/raw/techsetdefs_stable/geometry/lit_transparent.techsetdef",
+      "category": "Geometry",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry/lit_transparent.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/transparent_shadow_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/transparent_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint"
+      ],
+      "corroboration_locator": "lit_transparent/Settings"
+    },
+    "lit_transparent_advanced": {
+      "root": "share/raw/techsetdefs_stable/geometry_advanced/lit_transparent_advanced.techsetdef",
+      "category": "Geometry Advanced",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry_advanced/lit_transparent_advanced.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/specular_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/transparent_shadow_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/transparent_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint",
+        "specular_base:specColorTint"
+      ],
+      "corroboration_locator": "lit_transparent_advanced/Settings"
+    },
+    "lit_transparent_advanced_fullspec": {
+      "root": "share/raw/techsetdefs_stable/geometry_advanced/lit_transparent_advanced_fullspec.techsetdef",
+      "category": "Geometry Advanced",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry_advanced/lit_transparent_advanced_fullspec.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/transparent_shadow_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/transparent_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint"
+      ],
+      "corroboration_locator": "lit_transparent_advanced_fullspec/Settings"
+    },
+    "lit_transparent_plus": {
+      "root": "share/raw/techsetdefs_stable/geometry_plus/lit_transparent_plus.techsetdef",
+      "category": "Geometry Plus",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry_plus/lit_transparent_plus.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/transparent_shadow_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/transparent_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint"
+      ],
+      "corroboration_locator": "lit_transparent_plus/Settings"
+    },
+    "skin": {
+      "root": "share/raw/techsetdefs_stable/geometry/skin.techsetdef",
+      "category": "Geometry",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry/skin.techsetdef",
+        "share/raw/techsetdefs_stable/include/skin_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_detail_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/detail_normal_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint"
+      ],
+      "corroboration_locator": "skin/Settings"
+    },
+    "vegetation": {
+      "root": "share/raw/techsetdefs_stable/geometry/vegetation.techsetdef",
+      "category": "Geometry",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry/vegetation.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint"
+      ],
+      "corroboration_locator": "vegetation/Settings"
+    },
+    "vegetation_plus": {
+      "root": "share/raw/techsetdefs_stable/geometry_plus/vegetation_plus.techsetdef",
+      "category": "Geometry Plus",
+      "files": [
+        "share/raw/techsetdefs_stable/geometry_plus/vegetation_plus.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_mid.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_basic.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_stub.techsetdef",
+        "share/raw/techsetdefs_stable/include/lit_base_shaders.techsetdef",
+        "share/raw/techsetdefs_stable/state.techsetdef",
+        "share/raw/techsetdefs_stable/renderFlags.techsetdef",
+        "share/raw/techsetdefs_stable/usage.techsetdef",
+        "share/raw/techsetdefs_stable/include/debug_shared.inc.techsetdef",
+        "share/raw/techsetdefs_stable/include/color_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/normal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/shadowmap_technique_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/thermal_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/ao_base.techsetdef",
+        "share/raw/techsetdefs_stable/include/gloss_base.techsetdef",
+        "deffiles/material.awi"
+      ],
+      "rules": [
+        "lit_base_stub:glossRange",
+        "color_base:colorTint"
+      ],
+      "corroboration_locator": "vegetation_plus/Settings"
+    }
+  },
+  "corroboration": {
+    "path": "<author>\\_hydrax\\src\\HydraX\\Data\\TechsetCache.json",
+    "sha256": "2eecb79da96bb48d14ddf9cd575140d67ddd85078cd39e52e284c38bf229a4f2",
+    "role": "BO3-only HydraX cache corroborates GDT slots; not required at runtime and not BO4 parity evidence."
+  }
+}

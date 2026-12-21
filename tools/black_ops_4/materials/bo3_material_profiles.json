@@ -1,0 +1,1735 @@
+{
+  "schema": "greyhound-bo4-bo3-material-profiles",
+  "version": 1,
+  "source_game": "black_ops_4",
+  "target_game": "black_ops_3",
+  "matching_contract": {
+    "identity": "Exact techset name OR exact techset hash, AND all required semantics, AND no forbidden semantics. Case-normalize numeric hashes; preserve material identities.",
+    "semantics": "Hex strings identify source bindings. Reject unaccounted semantics even outside the recorded forbidden universe; do not guess roles from filenames.",
+    "ambiguity": "Zero matches -> unsupported. Multiple matches -> review. Never select first or generic lit.",
+    "category": "target uses actual BO3 GDT field names: materialCategory and template.",
+    "constants": "source_component selects an actual-width source vector component before conversion; padding in TXT is never a value. linear_to_srgb transforms RGB only, keeps actual alpha unchanged; float3 uses target color default alpha 1 explicitly as a default. Missing constants are omitted.",
+    "status": "candidate requires labeled needs_render_review output; verified_mapping is mapping evidence only and never asserts rendering parity."
+  },
+  "semantic_registry": {
+    "0x389dd40f": "thermalHeatmap",
+    "0x59d30d0f": "normalMap",
+    "0xa0ab1041": "colorMap",
+    "0x199a03d3": "tintMask",
+    "0x7176bf2": "aoMap",
+    "0x6d0a6c98": "glossMap",
+    "0xeb529b4d": "detailMap",
+    "0xe86f76d9": "specColorMapThick",
+    "0x338272bc": "alphaMaskMap",
+    "0x4429a80": "mixMap",
+    "0x55a604dc": "detailMap1",
+    "0x55a604df": "detailMap2",
+    "0x80951342": "colorMapDetail2",
+    "0x1aca7f0e": "normalMapHi0",
+    "0x73502222": "noiseMap",
+    "0xec443804": "specColorMap",
+    "0x4ed66430": "specularMapDetail2",
+    "0x56b697bb": "glossMapDetail2",
+    "0x34614347": "emissiveMap",
+    "0x53a3fce2": "flickerLookupMap",
+    "0x55a604de": "detailMap3",
+    "0x56b697ba": "glossMapDetail3",
+    "0x80951343": "colorMapDetail3",
+    "0x34d849d5": "revealMap",
+    "0x2335512a": "thicknessMap",
+    "0x4a1bc6df": "unk_semantic_0x4a1bc6df",
+    "0x4cda7e02": "tintMask1",
+    "0x6592a6e": "flowMap",
+    "0x4e82bd61": "rColorRamp",
+    "0xd8bd9cd3": "decalMap",
+    "0x8875ee6": "breakUpMap",
+    "0x2be9af4": "BaseColorMap",
+    "0xba68f89f": "unk_semantic_0xba68f89f",
+    "0x52bd8ca8": "baseColor",
+    "0x6fb66f22": "velveteenMask",
+    "0x4ed66431": "specularMapDetail3",
+    "0xa301628": "alphaMap",
+    "0xc089ac14": "emissiveMap3",
+    "0xc089ac15": "emissiveMap2",
+    "0xc089ac16": "emissiveMap1",
+    "0x77b02241": "colorMap00",
+    "0xccf4c850": "foamBase",
+    "0x95df2a70": "detailNormal2",
+    "0x95df2a71": "detailNormal3",
+    "0x95df2a73": "detailNormal1",
+    "0x95df2a76": "detailNormal4",
+    "0xd4a24996": "detailNormalMask",
+    "0xb60d1853": "colorMap2"
+  },
+  "evidence": {
+    "hydrax_cache": {
+      "path": "<author>\\_hydrax\\src\\HydraX\\Data\\TechsetCache.json",
+      "locator": "JSON target material key / ImageSlots and Settings; BO3 mapping reference only",
+      "sha256": "2eecb79da96bb48d14ddf9cd575140d67ddd85078cd39e52e284c38bf229a4f2"
+    },
+    "image_enums": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty Black Ops III\\deffiles\\image.awi",
+      "locator": "lines 10-25, 60, 139-179: semantic/coreSemantic/compression enum meanings",
+      "sha256": "251be139c238d4d9aa60d1e36b80d21679f078dfc06727266d109d21cdab3c1e"
+    },
+    "material_fields": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty Black Ops III\\deffiles\\material.awi",
+      "locator": "lines 330, 787-791, 904: materialCategory, RGBA default alpha 1, gloss range fields",
+      "sha256": "8756e0a899e7c75f768301c8ebdba502f718c71690d0cb5fe90394afa787c57a"
+    },
+    "color_transfer": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty Black Ops III\\share\\raw\\techsetdefs_stable\\include\\color_base.techsetdef",
+      "locator": "lines 12-30: colorMap/diffuseMap and srgb_to_linear(colorTint)",
+      "sha256": "d7ae87014e7206663f90ac4d439a7315758455daeae608a6b20fe322f520ae33"
+    },
+    "normal_slot": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty Black Ops III\\share\\raw\\techsetdefs_stable\\include\\normal_base.techsetdef",
+      "locator": "Texture(normalMap) and baseNormalHeight",
+      "sha256": "7dcdbedc64d0af31ec6308ac11c0e68106d8d71c396885fa12488fc8ccd7b19f"
+    },
+    "gloss_range": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty Black Ops III\\share\\raw\\techsetdefs_stable\\include\\lit_base_stub.techsetdef",
+      "locator": "lines 7-10: glossRange.x=glossRangeMin, .y=glossRangeMax",
+      "sha256": "6c62a6619fba72edb126eb7171379aeafd3896e664c090a18126409abd4dbecb"
+    },
+    "gloss_slot": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty Black Ops III\\share\\raw\\techsetdefs_stable\\include\\gloss_base.techsetdef",
+      "locator": "lines 14-18: glossMap to cosinePowerMap, semantic glossMap",
+      "sha256": "3c04498af9247b0301a059273b1f1f327b95ee7e3cddbfa29b1744bd1bbaa0cf"
+    },
+    "thermal_slot": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty Black Ops III\\share\\raw\\techsetdefs_stable\\include\\thermal_base.techsetdef",
+      "locator": "lines 1-4: thermalHeatmap to heatmap, semantic One Channel",
+      "sha256": "4f961b5382f989f901ce9b6d1ae98f7acf875d9b21dc6b7317a56733d999553f"
+    },
+    "alpha_shader": {
+      "path": "<author>\\_modtools\\zm_mansion\\materials\\techset_alphatest.json",
+      "locator": "exact mc/lit#ab224967 has discard at 0x38,0x40,0x48,0x50,0x80; cc85bc05 has none",
+      "sha256": "0bfb0345d408b8f8934d76b9325448d8c9b0638ce3f4b1ee585ffd2ef69fa2a5"
+    },
+    "mansion_source": {
+      "path": "<author>\\_modtools\\zm_mansion\\materials\\live\\capture_settings.json",
+      "locator": "materials selected by exact techset_hash; per-image semantic_name and settings native values",
+      "sha256": "6371926ef25fed3288e94e8d9f31ac15cb56ad02736913c444c73d72c9b6f7c0"
+    },
+    "orange_source": {
+      "path": "<author>\\_modtools\\greyhound_bo4_exports\\black_ops_4\\brushes\\zm_orange_2\\diagnostics\\render\\render_capture.json",
+      "locator": "materials selected by exact hash; image bindings and techset identity",
+      "sha256": "95c3527f390ff9578d89909e60e1c4831c22305f6521aabb525ce0c288cabd21"
+    },
+    "water_prior": {
+      "path": "<author>\\_modtools\\greyhound_bo4_workflow\\2026-10-18\\11_ancient_evil\\material_research\\REPORT.txt",
+      "locator": "FINDINGS and BO3 SCHEMA, WATER AND TINT EVIDENCE: candidate target, no tint, distinct hashes, near-normal conflict",
+      "sha256": "e0e979369a76db3841b8a613afaeb9feb949d8948e8e0a7546f6d2494cf521fb"
+    },
+    "water_pixels": {
+      "path": "<author>\\_modtools\\greyhound_bo4_workflow\\2026-10-18\\11_ancient_evil\\material_research\\offshore_pixel_comparisons.json",
+      "locator": "near-normal R/G equal but B/A differ; far normal and noise equal",
+      "sha256": "7ea4b33fc2bad0386d0cf4f72fab22b08ff2a6617fcd772199f880d0bc90943f"
+    },
+    "water_sources": {
+      "path": "<author>\\_modtools\\greyhound_bo4_workflow\\2026-10-18\\11_ancient_evil\\material_research\\two_water_source_examples.json",
+      "locator": "926df63398e554c and d747b1b9f174332 distinct hashes and saved source metadata paths",
+      "sha256": "89cc4e71691e162a06f39ee473a40184f846f6005fc4061f73bb9b5a4fcc5469"
+    },
+    "water_target": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty Black Ops III\\_custom\\<author>\\models\\t9\\p8_zm_man_fountain_lion_water\\p8_zm_man_fountain_lion_water.gdt",
+      "locator": "lines 38-93: t8_water_lake material and normal/noise image declarations",
+      "sha256": "5af5d6ad4b1783170e28ec95c87149bff194f3baadd3152e5f11830690adce73"
+    },
+    "water_shader": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty Black Ops III\\share\\raw\\techsetdefs_stable\\include\\water_shore_base.techsetdef",
+      "locator": "Texture(normalMap) is main normal; colorMap is Shore Map. Additional high normal and noise slots traced in water_shore_scroll_base; local target is candidate only",
+      "sha256": "46d9e135f0499bf13249f299b8e4f5418463020be00853a8df1972a75dac2f9d"
+    },
+    "water_scroll": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty Black Ops III\\share\\raw\\techsetdefs_stable\\include\\water_shore_scroll_base.techsetdef",
+      "locator": "lines 1-5: normalMapHi to detailMap/normalMap; lines 145-148 noiseMap to colorMap03/multipleMask",
+      "sha256": "1a0b4d325119bcf11444469892e0647d236cfc0c00c149097cff5ac56626e855"
+    },
+    "ao_slot": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty Black Ops III\\share\\raw\\techsetdefs_stable\\include\\ao_base.techsetdef",
+      "locator": "lines 14-18: aoMap to occMap/occlusionMap",
+      "sha256": "5c653cb6f04e7bf328c27b1dd856aaa499f2a9912f9157a02c3aaa3bf498587b"
+    },
+    "hydrax_material": {
+      "path": "<author>\\_hydrax\\src\\HydraX.Library\\Games\\BlackOps3\\AssetPools\\Material.cs",
+      "locator": "lines 362-425, 437-570, 580-644: BO3 cache mappings, width and postprocessor behavior; no BO4 shader inference",
+      "sha256": "8045de63fc68b4ddf75c01741bd4bada5c4775ab120b4fb004dc02c812b3650c"
+    },
+    "aperion_limits": {
+      "path": "<author>\\_modtools\\greyhound_bo4_workflow\\2026-10-18\\11_ancient_evil\\material_research\\log_examples.json",
+      "locator": "unclassified and filename-only observations are not verified mappings; reject unsupported inputs",
+      "sha256": "da7710655439ab303c7095aebcd60979737b5ff95622b7dda681ec0a10b56c07"
+    },
+    "glass_target": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty Black Ops III\\_custom\\<author>\\models\\t9\\p8_zm_man_telescope_base_component_cap_02\\p8_zm_man_telescope_base_component_cap_02.gdt",
+      "locator": "material mtl_p8_zm_man_telescope_base_light_glass_04 and its image declarations; source hash 0x9041c44c18c0b33",
+      "sha256": "c3fac8bf90f5daf30bf9b8a18d27f4947dab68219d310ce9c43d8d878cb11722"
+    },
+    "glass_mask": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty Black Ops III\\share\\raw\\techsetdefs_stable\\include\\glass_base.techsetdef",
+      "locator": "lines 9-16: tintMask to colorMap00, semantic revealMap",
+      "sha256": "7277c70330a03771ed9838547386a0b50c3a9ec6141ae6bb7308081bf75ffb65"
+    },
+    "emissive_slot": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty Black Ops III\\share\\raw\\techsetdefs_stable\\include\\emissive_base.techsetdef",
+      "locator": "lines 1-15: emissiveMap to colorMap00; emissiveTint1=srgb_to_linear(colorTint1)",
+      "sha256": "6023ad85c2dc031a208d3f43868d0da47867f1183fee9cfeb9623b6d2968a839"
+    },
+    "target_water_shore_nonflat": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty Black Ops III\\share\\raw\\techsetdefs_stable\\geometry\\water_shore_nonflat.techsetdef",
+      "locator": "Globals category/renderFlags, includes and Texture definitions",
+      "sha256": "a00bdebc6b761b1edb8e2a70f8c3be0a9745bc0f1f0912bdd479618fa951dfa7"
+    },
+    "target_glass": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty Black Ops III\\share\\raw\\techsetdefs_stable\\geometry\\glass.techsetdef",
+      "locator": "Globals category/renderFlags, includes and Texture definitions",
+      "sha256": "98238903360da47ab20eb13f48406d9fa8d04d15a86e948c11f65d4b2588df6f"
+    },
+    "target_lit": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty Black Ops III\\share\\raw\\techsetdefs_stable\\geometry\\lit.techsetdef",
+      "locator": "Globals category/renderFlags, includes and Texture definitions",
+      "sha256": "8f284a70f28801b4f7530dd7d259467fd9b62692ccc7cb3644217399cb289404"
+    },
+    "target_lit_plus": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty Black Ops III\\share\\raw\\techsetdefs_stable\\geometry_plus\\lit_plus.techsetdef",
+      "locator": "Globals category/renderFlags, includes and Texture definitions",
+      "sha256": "4d6bf001c14774325c01b1269922f5f73d2946bb539fc0dc7f76a594bc265a16"
+    },
+    "target_lit_alphatest": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty Black Ops III\\share\\raw\\techsetdefs_stable\\geometry\\lit_alphatest.techsetdef",
+      "locator": "Globals category/renderFlags, includes and Texture definitions",
+      "sha256": "e34b107063a05c18d1d21c28ef27a26f45dd0e7f91bdcba4063d2c57578746e1"
+    },
+    "decal_mask": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty Black Ops III\\share\\raw\\techsetdefs_stable\\decal\\lit_decal_normal.techsetdef",
+      "locator": "lines 25-50: normalMap and alphaMaskMap -> cosinePowerMap/revealMap; colorMap only for unlit modes",
+      "sha256": "e2ae096ef86040bade7e26e0e7059e34b15cea842a95799e5549a1c51d77c95a"
+    },
+    "target_lit_decal_normal": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty Black Ops III\\share\\raw\\techsetdefs_stable\\decal\\lit_decal_normal.techsetdef",
+      "locator": "Globals category/renderFlags, includes and Texture definitions",
+      "sha256": "e2ae096ef86040bade7e26e0e7059e34b15cea842a95799e5549a1c51d77c95a"
+    },
+    "target_lit_emissive": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty Black Ops III\\share\\raw\\techsetdefs_stable\\geometry\\lit_emissive.techsetdef",
+      "locator": "Globals category/renderFlags, includes and Texture definitions",
+      "sha256": "465283bc87d136d3cffb074bd8c4e11fc0d6bbe93ca950604f1eff82d206f688"
+    },
+    "fresh_source": {
+      "path": "<author>\\_modtools\\greyhound_bo4_exports\\material_generator_pilot_20261018\\black_ops_4\\brushes\\bo4_map_d2943ef6e41295b\\diagnostics\\render\\render_capture.json",
+      "locator": "map_hash d2943ef6e41295b; 501 source materials; exact hashes and semantic bindings",
+      "sha256": "848cb924fddfb5639816ad8bf8dee1dbc10dae21789c148a3575c897fe9f8fe3"
+    },
+    "water_sim_base": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty Black Ops III\\share\\raw\\techsetdefs_stable\\include\\lit_water_sim_base.techsetdef",
+      "locator": "lines 28-79: colorMap Backscatter Color Ramp, rColorRamp Refraction Color Ramp->colorMap01, normalMap",
+      "sha256": "10b6fb44515a2dc39e42b9eb3bfdab6b8e35b4697bfc8d868a4cea13ad7f6305"
+    },
+    "water_sim_flow": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty Black Ops III\\share\\raw\\techsetdefs_stable\\include\\flow_base.techsetdef",
+      "locator": "lines 1-7: flowMap->colorMap02; multipleMask is preferred semantic; diffuseMap is legacy compatibility only",
+      "sha256": "7100b16010a730106760b8b8cb1573146a9a6510203eca9d5fa69a187573cbba"
+    },
+    "target_lit_water_sim_flow_normal": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty Black Ops III\\share\\raw\\techsetdefs_stable\\geometry\\lit_water_sim_flow_normal.techsetdef",
+      "locator": "includes lit_water_sim_flow_base; Globals Geometry/isWater and USE_FLOW_ANY",
+      "sha256": "b7acc1b73907882db4ae13ecb195023f389a6735a0f9b2b389d4c86da6086711"
+    },
+    "compression_contextual_awi": {
+      "path": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Call of Duty Black Ops III\\deffiles\\image.awi",
+      "locator": "lines 10-11: compressed high color maps to BC7_SRGB; lines 62-64: compMethodSRGB differs from compMethodDefault; lines 143-144: diffuseMap/effectMap -> sRGB3chAlpha; lines 184-198: diffuseMap/effectMap select compMethodSRGB. Generic compressed is not in that branch. Static database._meta compressionMethod enum is incomplete for this context; contextual validation required.",
+      "sha256": "251be139c238d4d9aa60d1e36b80d21679f078dfc06727266d109d21cdab3c1e"
+    },
+    "compression_static_metadata": {
+      "path": "<author>\\_modtools\\greyhound_bo4_workflow\\2026-10-18\\12_material_generator\\catalogue\\schema_snapshot.json",
+      "locator": "image.compressionMethod static database._meta only lists compressed|uncompressed; this omits valid dynamic SRGB choices from image.awi and must not dictate the diffuse compression policy",
+      "sha256": "cbfa4751d6ec4fef2780455a156074c87edc9627cfeedf9616c1dbcf99bfa92d"
+    }
+  },
+  "profiles": [
+    {
+      "id": "orange_offshore_water_candidate",
+      "target": {
+        "materialType": "water_shore_nonflat",
+        "materialCategory": "Geometry",
+        "template": "material.template"
+      },
+      "source_match": {
+        "techset_names": [],
+        "techset_hashes": [
+          "0x4b0b1287b7c00170"
+        ],
+        "required_semantics": [
+          "0x59d30d0f",
+          "0x1aca7f0e",
+          "0x73502222"
+        ],
+        "forbidden_semantics": [
+          "0x199a03d3",
+          "0x2335512a",
+          "0x2be9af4",
+          "0x338272bc",
+          "0x34614347",
+          "0x34d849d5",
+          "0x389dd40f",
+          "0x4429a80",
+          "0x4a1bc6df",
+          "0x4cda7e02",
+          "0x4e82bd61",
+          "0x4ed66430",
+          "0x4ed66431",
+          "0x52bd8ca8",
+          "0x53a3fce2",
+          "0x55a604dc",
+          "0x55a604de",
+          "0x55a604df",
+          "0x56b697ba",
+          "0x56b697bb",
+          "0x6592a6e",
+          "0x6d0a6c98",
+          "0x6fb66f22",
+          "0x7176bf2",
+          "0x77b02241",
+          "0x80951342",
+          "0x80951343",
+          "0x8875ee6",
+          "0x95df2a70",
+          "0x95df2a71",
+          "0x95df2a73",
+          "0x95df2a76",
+          "0xa0ab1041",
+          "0xa301628",
+          "0xb60d1853",
+          "0xba68f89f",
+          "0xc089ac14",
+          "0xc089ac15",
+          "0xc089ac16",
+          "0xccf4c850",
+          "0xd4a24996",
+          "0xd8bd9cd3",
+          "0xe86f76d9",
+          "0xeb529b4d",
+          "0xec443804"
+        ],
+        "allowed_semantics": [
+          "0x59d30d0f",
+          "0x1aca7f0e",
+          "0x73502222"
+        ],
+        "ignored_semantics": []
+      },
+      "bindings": [
+        {
+          "source_semantic": "0x59d30d0f",
+          "target_slot": "normalMap",
+          "image_fields": {
+            "semantic": "normalMap",
+            "coreSemantic": "Normal",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed",
+            "streamable": "1"
+          }
+        },
+        {
+          "source_semantic": "0x1aca7f0e",
+          "target_slot": "detailMap",
+          "image_fields": {
+            "semantic": "normalMap",
+            "coreSemantic": "Normal",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed",
+            "streamable": "1"
+          }
+        },
+        {
+          "source_semantic": "0x73502222",
+          "target_slot": "colorMap03",
+          "image_fields": {
+            "semantic": "multipleMask",
+            "coreSemantic": "Linear4ch",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed",
+            "streamable": "1"
+          }
+        }
+      ],
+      "constants": [],
+      "status": "candidate",
+      "evidence": [
+        "hydrax_cache",
+        "hydrax_material",
+        "image_enums",
+        "material_fields",
+        "aperion_limits",
+        "water_prior",
+        "water_pixels",
+        "water_sources",
+        "water_target",
+        "water_shader",
+        "water_scroll",
+        "orange_source",
+        "target_water_shore_nonflat",
+        "compression_contextual_awi",
+        "compression_static_metadata"
+      ],
+      "unsupported": [
+        "Candidate GDT only; needs_render_review. No APE compile, Radiant inspection or rendering parity established.",
+        "Absent constants stay absent; named constants do not cover anonymous/static shader controls.",
+        "Reject ambiguous identities, duplicate semantic bindings and unaccounted image semantics; no generic-lit fallback.",
+        "Previous local t8_water_lake supplies a candidate only; source shader/state/UV/wave/foam/tint equivalence is unproven.",
+        "Preserve the two original source hashes independently. Near-normal B/A mismatch forbids installed image reuse by name.",
+        "0x1aca7f0e normalMapHi0 label is prior external resolution; not independently reverse engineered here.",
+        "No supported source named constants; do not author white water tint as recovered data."
+      ],
+      "review_notes": [
+        "needs_render_review"
+      ]
+    },
+    {
+      "id": "glass_textured_candidate",
+      "target": {
+        "materialType": "glass",
+        "materialCategory": "Geometry",
+        "template": "material.template"
+      },
+      "source_match": {
+        "techset_names": [
+          "mc/glass#3e01c5e0",
+          "wc/glass#47dce833"
+        ],
+        "techset_hashes": [
+          "0x48cc8966c9e80c9",
+          "0x78a5eeaad02ee002"
+        ],
+        "required_semantics": [
+          "0xa0ab1041",
+          "0x59d30d0f",
+          "0x6d0a6c98",
+          "0x199a03d3",
+          "0x389dd40f"
+        ],
+        "forbidden_semantics": [
+          "0x1aca7f0e",
+          "0x2335512a",
+          "0x2be9af4",
+          "0x338272bc",
+          "0x34614347",
+          "0x34d849d5",
+          "0x4429a80",
+          "0x4a1bc6df",
+          "0x4cda7e02",
+          "0x4e82bd61",
+          "0x4ed66430",
+          "0x4ed66431",
+          "0x52bd8ca8",
+          "0x53a3fce2",
+          "0x55a604dc",
+          "0x55a604de",
+          "0x55a604df",
+          "0x56b697ba",
+          "0x56b697bb",
+          "0x6592a6e",
+          "0x6fb66f22",
+          "0x7176bf2",
+          "0x73502222",
+          "0x77b02241",
+          "0x80951342",
+          "0x80951343",
+          "0x8875ee6",
+          "0x95df2a70",
+          "0x95df2a71",
+          "0x95df2a73",
+          "0x95df2a76",
+          "0xa301628",
+          "0xb60d1853",
+          "0xba68f89f",
+          "0xc089ac14",
+          "0xc089ac15",
+          "0xc089ac16",
+          "0xccf4c850",
+          "0xd4a24996",
+          "0xd8bd9cd3",
+          "0xe86f76d9",
+          "0xeb529b4d",
+          "0xec443804"
+        ],
+        "allowed_semantics": [
+          "0xa0ab1041",
+          "0x59d30d0f",
+          "0x6d0a6c98",
+          "0x199a03d3",
+          "0x389dd40f"
+        ],
+        "ignored_semantics": []
+      },
+      "bindings": [
+        {
+          "source_semantic": "0xa0ab1041",
+          "target_slot": "colorMap",
+          "image_fields": {
+            "semantic": "diffuseMap",
+            "coreSemantic": "sRGB3chAlpha",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed high color",
+            "streamable": "1"
+          }
+        },
+        {
+          "source_semantic": "0x59d30d0f",
+          "target_slot": "normalMap",
+          "image_fields": {
+            "semantic": "normalMap",
+            "coreSemantic": "Normal",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed",
+            "streamable": "1"
+          }
+        },
+        {
+          "source_semantic": "0x6d0a6c98",
+          "target_slot": "cosinePowerMap",
+          "image_fields": {
+            "semantic": "glossMap",
+            "coreSemantic": "Linear1ch",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed",
+            "streamable": "1"
+          }
+        },
+        {
+          "source_semantic": "0x199a03d3",
+          "target_slot": "colorMap00",
+          "image_fields": {
+            "semantic": "revealMap",
+            "coreSemantic": "Linear1ch",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed",
+            "streamable": "1"
+          }
+        },
+        {
+          "source_semantic": "0x389dd40f",
+          "target_slot": "heatmap",
+          "image_fields": {
+            "semantic": "One Channel",
+            "coreSemantic": "Linear1ch",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed",
+            "streamable": "1"
+          }
+        }
+      ],
+      "constants": [
+        {
+          "source_name": "colorTint",
+          "target_field": "colorTint",
+          "conversion": "linear_to_srgb",
+          "target_width": 4,
+          "alpha_default": 1
+        },
+        {
+          "source_name": "glossRange",
+          "target_field": "glossRangeMin",
+          "source_component": 0,
+          "conversion": "identity"
+        },
+        {
+          "source_name": "glossRange",
+          "target_field": "glossRangeMax",
+          "source_component": 1,
+          "conversion": "identity"
+        }
+      ],
+      "status": "candidate",
+      "evidence": [
+        "hydrax_cache",
+        "hydrax_material",
+        "image_enums",
+        "material_fields",
+        "aperion_limits",
+        "mansion_source",
+        "orange_source",
+        "normal_slot",
+        "color_transfer",
+        "thermal_slot",
+        "gloss_slot",
+        "glass_mask",
+        "glass_target",
+        "gloss_range",
+        "target_glass",
+        "fresh_source",
+        "compression_contextual_awi",
+        "compression_static_metadata"
+      ],
+      "unsupported": [
+        "Candidate GDT only; needs_render_review. No APE compile, Radiant inspection or rendering parity established.",
+        "Absent constants stay absent; named constants do not cover anonymous/static shader controls.",
+        "Reject ambiguous identities, duplicate semantic bindings and unaccounted image semantics; no generic-lit fallback.",
+        "Glass variants with thickness, extra unknown semantics or different exact techsets remain unsupported.",
+        "The normal/gloss-only variant intentionally has no color or tint-mask binding; target defaults need review."
+      ],
+      "review_notes": [
+        "needs_render_review"
+      ]
+    },
+    {
+      "id": "glass_normal_gloss_candidate",
+      "target": {
+        "materialType": "glass",
+        "materialCategory": "Geometry",
+        "template": "material.template"
+      },
+      "source_match": {
+        "techset_names": [
+          "mc/glass#47eddeb8",
+          "wc/glass#0f04e9eb"
+        ],
+        "techset_hashes": [
+          "0xf1813031a257c82",
+          "0x625ba57fc461168e"
+        ],
+        "required_semantics": [
+          "0x59d30d0f",
+          "0x6d0a6c98",
+          "0x389dd40f"
+        ],
+        "forbidden_semantics": [
+          "0x199a03d3",
+          "0x1aca7f0e",
+          "0x2335512a",
+          "0x2be9af4",
+          "0x338272bc",
+          "0x34614347",
+          "0x34d849d5",
+          "0x4429a80",
+          "0x4a1bc6df",
+          "0x4cda7e02",
+          "0x4e82bd61",
+          "0x4ed66430",
+          "0x4ed66431",
+          "0x52bd8ca8",
+          "0x53a3fce2",
+          "0x55a604dc",
+          "0x55a604de",
+          "0x55a604df",
+          "0x56b697ba",
+          "0x56b697bb",
+          "0x6592a6e",
+          "0x6fb66f22",
+          "0x7176bf2",
+          "0x73502222",
+          "0x77b02241",
+          "0x80951342",
+          "0x80951343",
+          "0x8875ee6",
+          "0x95df2a70",
+          "0x95df2a71",
+          "0x95df2a73",
+          "0x95df2a76",
+          "0xa0ab1041",
+          "0xa301628",
+          "0xb60d1853",
+          "0xba68f89f",
+          "0xc089ac14",
+          "0xc089ac15",
+          "0xc089ac16",
+          "0xccf4c850",
+          "0xd4a24996",
+          "0xd8bd9cd3",
+          "0xe86f76d9",
+          "0xeb529b4d",
+          "0xec443804"
+        ],
+        "allowed_semantics": [
+          "0x59d30d0f",
+          "0x6d0a6c98",
+          "0x389dd40f"
+        ],
+        "ignored_semantics": []
+      },
+      "bindings": [
+        {
+          "source_semantic": "0x59d30d0f",
+          "target_slot": "normalMap",
+          "image_fields": {
+            "semantic": "normalMap",
+            "coreSemantic": "Normal",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed",
+            "streamable": "1"
+          }
+        },
+        {
+          "source_semantic": "0x6d0a6c98",
+          "target_slot": "cosinePowerMap",
+          "image_fields": {
+            "semantic": "glossMap",
+            "coreSemantic": "Linear1ch",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed",
+            "streamable": "1"
+          }
+        },
+        {
+          "source_semantic": "0x389dd40f",
+          "target_slot": "heatmap",
+          "image_fields": {
+            "semantic": "One Channel",
+            "coreSemantic": "Linear1ch",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed",
+            "streamable": "1"
+          }
+        }
+      ],
+      "constants": [
+        {
+          "source_name": "glossRange",
+          "target_field": "glossRangeMin",
+          "source_component": 0,
+          "conversion": "identity"
+        },
+        {
+          "source_name": "glossRange",
+          "target_field": "glossRangeMax",
+          "source_component": 1,
+          "conversion": "identity"
+        }
+      ],
+      "status": "candidate",
+      "evidence": [
+        "hydrax_cache",
+        "hydrax_material",
+        "image_enums",
+        "material_fields",
+        "aperion_limits",
+        "mansion_source",
+        "orange_source",
+        "normal_slot",
+        "thermal_slot",
+        "gloss_slot",
+        "glass_mask",
+        "glass_target",
+        "gloss_range",
+        "target_glass",
+        "fresh_source",
+        "compression_contextual_awi",
+        "compression_static_metadata"
+      ],
+      "unsupported": [
+        "Candidate GDT only; needs_render_review. No APE compile, Radiant inspection or rendering parity established.",
+        "Absent constants stay absent; named constants do not cover anonymous/static shader controls.",
+        "Reject ambiguous identities, duplicate semantic bindings and unaccounted image semantics; no generic-lit fallback.",
+        "Glass variants with thickness, extra unknown semantics or different exact techsets remain unsupported.",
+        "The normal/gloss-only variant intentionally has no color or tint-mask binding; target defaults need review."
+      ],
+      "review_notes": [
+        "needs_render_review"
+      ]
+    },
+    {
+      "id": "lit_opaque_basic_candidate",
+      "target": {
+        "materialType": "lit",
+        "materialCategory": "Geometry",
+        "template": "material.template"
+      },
+      "source_match": {
+        "techset_names": [
+          "mc/lit#cc85bc05",
+          "wc/lit#fbcf9a58"
+        ],
+        "techset_hashes": [
+          "0x33832cd9511a3ad",
+          "0xa13ef915d9547e0",
+          "0x1a13ef915d9547e0"
+        ],
+        "required_semantics": [
+          "0xa0ab1041",
+          "0x59d30d0f",
+          "0x389dd40f"
+        ],
+        "forbidden_semantics": [
+          "0x199a03d3",
+          "0x1aca7f0e",
+          "0x2335512a",
+          "0x2be9af4",
+          "0x338272bc",
+          "0x34614347",
+          "0x34d849d5",
+          "0x4429a80",
+          "0x4a1bc6df",
+          "0x4cda7e02",
+          "0x4e82bd61",
+          "0x4ed66430",
+          "0x4ed66431",
+          "0x52bd8ca8",
+          "0x53a3fce2",
+          "0x55a604dc",
+          "0x55a604de",
+          "0x55a604df",
+          "0x56b697ba",
+          "0x56b697bb",
+          "0x6592a6e",
+          "0x6d0a6c98",
+          "0x6fb66f22",
+          "0x7176bf2",
+          "0x73502222",
+          "0x77b02241",
+          "0x80951342",
+          "0x80951343",
+          "0x8875ee6",
+          "0x95df2a70",
+          "0x95df2a71",
+          "0x95df2a73",
+          "0x95df2a76",
+          "0xa301628",
+          "0xb60d1853",
+          "0xba68f89f",
+          "0xc089ac14",
+          "0xc089ac15",
+          "0xc089ac16",
+          "0xccf4c850",
+          "0xd4a24996",
+          "0xd8bd9cd3",
+          "0xe86f76d9",
+          "0xeb529b4d",
+          "0xec443804"
+        ],
+        "allowed_semantics": [
+          "0xa0ab1041",
+          "0x59d30d0f",
+          "0x389dd40f"
+        ],
+        "ignored_semantics": []
+      },
+      "bindings": [
+        {
+          "source_semantic": "0xa0ab1041",
+          "target_slot": "colorMap",
+          "image_fields": {
+            "semantic": "diffuseMap",
+            "coreSemantic": "sRGB3chAlpha",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed high color",
+            "streamable": "1"
+          }
+        },
+        {
+          "source_semantic": "0x59d30d0f",
+          "target_slot": "normalMap",
+          "image_fields": {
+            "semantic": "normalMap",
+            "coreSemantic": "Normal",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed",
+            "streamable": "1"
+          }
+        },
+        {
+          "source_semantic": "0x389dd40f",
+          "target_slot": "heatmap",
+          "image_fields": {
+            "semantic": "One Channel",
+            "coreSemantic": "Linear1ch",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed",
+            "streamable": "1"
+          }
+        }
+      ],
+      "constants": [
+        {
+          "source_name": "colorTint",
+          "target_field": "colorTint",
+          "conversion": "linear_to_srgb",
+          "target_width": 4,
+          "alpha_default": 1
+        },
+        {
+          "source_name": "glossRange",
+          "target_field": "glossRangeMin",
+          "source_component": 0,
+          "conversion": "identity"
+        },
+        {
+          "source_name": "glossRange",
+          "target_field": "glossRangeMax",
+          "source_component": 1,
+          "conversion": "identity"
+        }
+      ],
+      "status": "candidate",
+      "evidence": [
+        "hydrax_cache",
+        "hydrax_material",
+        "image_enums",
+        "material_fields",
+        "aperion_limits",
+        "mansion_source",
+        "orange_source",
+        "normal_slot",
+        "color_transfer",
+        "thermal_slot",
+        "gloss_range",
+        "target_lit",
+        "fresh_source",
+        "compression_contextual_awi",
+        "compression_static_metadata"
+      ],
+      "unsupported": [
+        "Candidate GDT only; needs_render_review. No APE compile, Radiant inspection or rendering parity established.",
+        "Absent constants stay absent; named constants do not cover anonymous/static shader controls.",
+        "Reject ambiguous identities, duplicate semantic bindings and unaccounted image semantics; no generic-lit fallback."
+      ],
+      "review_notes": [
+        "needs_render_review"
+      ]
+    },
+    {
+      "id": "lit_opaque_plus_candidate",
+      "target": {
+        "materialType": "lit_plus",
+        "materialCategory": "Geometry Plus",
+        "template": "material.template"
+      },
+      "source_match": {
+        "techset_names": [
+          "mc/lit#e4e1816e",
+          "wc/lit#142b5fc1"
+        ],
+        "techset_hashes": [
+          "0xdba6ca0636b9975",
+          "0xf789ad4ff05988c",
+          "0x4f789ad4ff05988c"
+        ],
+        "required_semantics": [
+          "0xa0ab1041",
+          "0x59d30d0f",
+          "0x389dd40f",
+          "0x7176bf2",
+          "0x6d0a6c98"
+        ],
+        "forbidden_semantics": [
+          "0x199a03d3",
+          "0x1aca7f0e",
+          "0x2335512a",
+          "0x2be9af4",
+          "0x338272bc",
+          "0x34614347",
+          "0x34d849d5",
+          "0x4429a80",
+          "0x4a1bc6df",
+          "0x4cda7e02",
+          "0x4e82bd61",
+          "0x4ed66430",
+          "0x4ed66431",
+          "0x52bd8ca8",
+          "0x53a3fce2",
+          "0x55a604dc",
+          "0x55a604de",
+          "0x55a604df",
+          "0x56b697ba",
+          "0x56b697bb",
+          "0x6592a6e",
+          "0x6fb66f22",
+          "0x73502222",
+          "0x77b02241",
+          "0x80951342",
+          "0x80951343",
+          "0x8875ee6",
+          "0x95df2a70",
+          "0x95df2a71",
+          "0x95df2a73",
+          "0x95df2a76",
+          "0xa301628",
+          "0xb60d1853",
+          "0xba68f89f",
+          "0xc089ac14",
+          "0xc089ac15",
+          "0xc089ac16",
+          "0xccf4c850",
+          "0xd4a24996",
+          "0xd8bd9cd3",
+          "0xe86f76d9",
+          "0xeb529b4d",
+          "0xec443804"
+        ],
+        "allowed_semantics": [
+          "0xa0ab1041",
+          "0x59d30d0f",
+          "0x389dd40f",
+          "0x7176bf2",
+          "0x6d0a6c98"
+        ],
+        "ignored_semantics": []
+      },
+      "bindings": [
+        {
+          "source_semantic": "0xa0ab1041",
+          "target_slot": "colorMap",
+          "image_fields": {
+            "semantic": "diffuseMap",
+            "coreSemantic": "sRGB3chAlpha",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed high color",
+            "streamable": "1"
+          }
+        },
+        {
+          "source_semantic": "0x59d30d0f",
+          "target_slot": "normalMap",
+          "image_fields": {
+            "semantic": "normalMap",
+            "coreSemantic": "Normal",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed",
+            "streamable": "1"
+          }
+        },
+        {
+          "source_semantic": "0x389dd40f",
+          "target_slot": "heatmap",
+          "image_fields": {
+            "semantic": "One Channel",
+            "coreSemantic": "Linear1ch",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed",
+            "streamable": "1"
+          }
+        },
+        {
+          "source_semantic": "0x7176bf2",
+          "target_slot": "occMap",
+          "image_fields": {
+            "semantic": "occlusionMap",
+            "coreSemantic": "Linear1ch",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed",
+            "streamable": "1"
+          }
+        },
+        {
+          "source_semantic": "0x6d0a6c98",
+          "target_slot": "cosinePowerMap",
+          "image_fields": {
+            "semantic": "glossMap",
+            "coreSemantic": "Linear1ch",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed",
+            "streamable": "1"
+          }
+        }
+      ],
+      "constants": [
+        {
+          "source_name": "colorTint",
+          "target_field": "colorTint",
+          "conversion": "linear_to_srgb",
+          "target_width": 4,
+          "alpha_default": 1
+        },
+        {
+          "source_name": "glossRange",
+          "target_field": "glossRangeMin",
+          "source_component": 0,
+          "conversion": "identity"
+        },
+        {
+          "source_name": "glossRange",
+          "target_field": "glossRangeMax",
+          "source_component": 1,
+          "conversion": "identity"
+        }
+      ],
+      "status": "candidate",
+      "evidence": [
+        "hydrax_cache",
+        "hydrax_material",
+        "image_enums",
+        "material_fields",
+        "aperion_limits",
+        "mansion_source",
+        "orange_source",
+        "normal_slot",
+        "color_transfer",
+        "thermal_slot",
+        "gloss_slot",
+        "ao_slot",
+        "gloss_range",
+        "target_lit_plus",
+        "fresh_source",
+        "compression_contextual_awi",
+        "compression_static_metadata"
+      ],
+      "unsupported": [
+        "Candidate GDT only; needs_render_review. No APE compile, Radiant inspection or rendering parity established.",
+        "Absent constants stay absent; named constants do not cover anonymous/static shader controls.",
+        "Reject ambiguous identities, duplicate semantic bindings and unaccounted image semantics; no generic-lit fallback."
+      ],
+      "review_notes": [
+        "needs_render_review"
+      ]
+    },
+    {
+      "id": "lit_alphatest_basic_candidate",
+      "target": {
+        "materialType": "lit_alphatest",
+        "materialCategory": "Geometry",
+        "template": "material.template"
+      },
+      "source_match": {
+        "techset_names": [
+          "mc/lit#ab224967"
+        ],
+        "techset_hashes": [
+          "0x8e3488ea8338a1f"
+        ],
+        "required_semantics": [
+          "0xa0ab1041",
+          "0x59d30d0f",
+          "0x389dd40f",
+          "0x199a03d3"
+        ],
+        "forbidden_semantics": [
+          "0x1aca7f0e",
+          "0x2335512a",
+          "0x2be9af4",
+          "0x338272bc",
+          "0x34614347",
+          "0x34d849d5",
+          "0x4429a80",
+          "0x4a1bc6df",
+          "0x4cda7e02",
+          "0x4e82bd61",
+          "0x4ed66430",
+          "0x4ed66431",
+          "0x52bd8ca8",
+          "0x53a3fce2",
+          "0x55a604dc",
+          "0x55a604de",
+          "0x55a604df",
+          "0x56b697ba",
+          "0x56b697bb",
+          "0x6592a6e",
+          "0x6d0a6c98",
+          "0x6fb66f22",
+          "0x7176bf2",
+          "0x73502222",
+          "0x77b02241",
+          "0x80951342",
+          "0x80951343",
+          "0x8875ee6",
+          "0x95df2a70",
+          "0x95df2a71",
+          "0x95df2a73",
+          "0x95df2a76",
+          "0xa301628",
+          "0xb60d1853",
+          "0xba68f89f",
+          "0xc089ac14",
+          "0xc089ac15",
+          "0xc089ac16",
+          "0xccf4c850",
+          "0xd4a24996",
+          "0xd8bd9cd3",
+          "0xe86f76d9",
+          "0xeb529b4d",
+          "0xec443804"
+        ],
+        "allowed_semantics": [
+          "0xa0ab1041",
+          "0x59d30d0f",
+          "0x389dd40f",
+          "0x199a03d3"
+        ],
+        "ignored_semantics": []
+      },
+      "bindings": [
+        {
+          "source_semantic": "0xa0ab1041",
+          "target_slot": "colorMap",
+          "image_fields": {
+            "semantic": "diffuseMap",
+            "coreSemantic": "sRGB3chAlpha",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed high color",
+            "streamable": "1"
+          }
+        },
+        {
+          "source_semantic": "0x59d30d0f",
+          "target_slot": "normalMap",
+          "image_fields": {
+            "semantic": "normalMap",
+            "coreSemantic": "Normal",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed",
+            "streamable": "1"
+          }
+        },
+        {
+          "source_semantic": "0x389dd40f",
+          "target_slot": "heatmap",
+          "image_fields": {
+            "semantic": "One Channel",
+            "coreSemantic": "Linear1ch",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed",
+            "streamable": "1"
+          }
+        },
+        {
+          "source_semantic": "0x199a03d3",
+          "target_slot": "colorMap00",
+          "image_fields": {
+            "semantic": "revealMap",
+            "coreSemantic": "Linear1ch",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed",
+            "streamable": "1"
+          }
+        }
+      ],
+      "constants": [
+        {
+          "source_name": "colorTint",
+          "target_field": "colorTint",
+          "conversion": "linear_to_srgb",
+          "target_width": 4,
+          "alpha_default": 1
+        },
+        {
+          "source_name": "glossRange",
+          "target_field": "glossRangeMin",
+          "source_component": 0,
+          "conversion": "identity"
+        },
+        {
+          "source_name": "glossRange",
+          "target_field": "glossRangeMax",
+          "source_component": 1,
+          "conversion": "identity"
+        }
+      ],
+      "status": "candidate",
+      "evidence": [
+        "hydrax_cache",
+        "hydrax_material",
+        "image_enums",
+        "material_fields",
+        "aperion_limits",
+        "mansion_source",
+        "orange_source",
+        "normal_slot",
+        "color_transfer",
+        "thermal_slot",
+        "alpha_shader",
+        "gloss_range",
+        "target_lit_alphatest",
+        "compression_contextual_awi",
+        "compression_static_metadata"
+      ],
+      "unsupported": [
+        "Candidate GDT only; needs_render_review. No APE compile, Radiant inspection or rendering parity established.",
+        "Absent constants stay absent; named constants do not cover anonymous/static shader controls.",
+        "Reject ambiguous identities, duplicate semantic bindings and unaccounted image semantics; no generic-lit fallback.",
+        "Alpha discard is proven for this exact source variant, but cutoff and blend/cull state equivalence need review."
+      ],
+      "review_notes": [
+        "needs_render_review"
+      ]
+    },
+    {
+      "id": "lit_decal_normal_candidate",
+      "target": {
+        "materialType": "lit_decal_normal",
+        "materialCategory": "Decal",
+        "template": "material.template"
+      },
+      "source_match": {
+        "techset_names": [
+          "mc/lit_decal_normal#64dfc021"
+        ],
+        "techset_hashes": [
+          "0x6ca435bfef970ac"
+        ],
+        "required_semantics": [
+          "0xa0ab1041",
+          "0x59d30d0f",
+          "0x338272bc"
+        ],
+        "forbidden_semantics": [
+          "0x199a03d3",
+          "0x1aca7f0e",
+          "0x2335512a",
+          "0x2be9af4",
+          "0x34614347",
+          "0x34d849d5",
+          "0x389dd40f",
+          "0x4429a80",
+          "0x4a1bc6df",
+          "0x4cda7e02",
+          "0x4e82bd61",
+          "0x4ed66430",
+          "0x4ed66431",
+          "0x52bd8ca8",
+          "0x53a3fce2",
+          "0x55a604dc",
+          "0x55a604de",
+          "0x55a604df",
+          "0x56b697ba",
+          "0x56b697bb",
+          "0x6592a6e",
+          "0x6d0a6c98",
+          "0x6fb66f22",
+          "0x7176bf2",
+          "0x73502222",
+          "0x77b02241",
+          "0x80951342",
+          "0x80951343",
+          "0x8875ee6",
+          "0x95df2a70",
+          "0x95df2a71",
+          "0x95df2a73",
+          "0x95df2a76",
+          "0xa301628",
+          "0xb60d1853",
+          "0xba68f89f",
+          "0xc089ac14",
+          "0xc089ac15",
+          "0xc089ac16",
+          "0xccf4c850",
+          "0xd4a24996",
+          "0xd8bd9cd3",
+          "0xe86f76d9",
+          "0xeb529b4d",
+          "0xec443804"
+        ],
+        "allowed_semantics": [
+          "0xa0ab1041",
+          "0x59d30d0f",
+          "0x338272bc"
+        ],
+        "ignored_semantics": []
+      },
+      "bindings": [
+        {
+          "source_semantic": "0xa0ab1041",
+          "target_slot": "colorMap",
+          "image_fields": {
+            "semantic": "diffuseMap",
+            "coreSemantic": "sRGB3chAlpha",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed high color",
+            "streamable": "1"
+          }
+        },
+        {
+          "source_semantic": "0x59d30d0f",
+          "target_slot": "normalMap",
+          "image_fields": {
+            "semantic": "normalMap",
+            "coreSemantic": "Normal",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed",
+            "streamable": "1"
+          }
+        },
+        {
+          "source_semantic": "0x338272bc",
+          "target_slot": "cosinePowerMap",
+          "image_fields": {
+            "semantic": "revealMap",
+            "coreSemantic": "Linear1ch",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed",
+            "streamable": "1"
+          }
+        }
+      ],
+      "constants": [],
+      "status": "candidate",
+      "evidence": [
+        "hydrax_cache",
+        "hydrax_material",
+        "image_enums",
+        "material_fields",
+        "aperion_limits",
+        "mansion_source",
+        "orange_source",
+        "normal_slot",
+        "color_transfer",
+        "decal_mask",
+        "target_lit_decal_normal",
+        "compression_contextual_awi",
+        "compression_static_metadata"
+      ],
+      "unsupported": [
+        "Candidate GDT only; needs_render_review. No APE compile, Radiant inspection or rendering parity established.",
+        "Absent constants stay absent; named constants do not cover anonymous/static shader controls.",
+        "Reject ambiguous identities, duplicate semantic bindings and unaccounted image semantics; no generic-lit fallback."
+      ],
+      "review_notes": [
+        "needs_render_review"
+      ]
+    },
+    {
+      "id": "lit_emissive_basic_candidate",
+      "target": {
+        "materialType": "lit_emissive",
+        "materialCategory": "Geometry",
+        "template": "material.template"
+      },
+      "source_match": {
+        "techset_names": [
+          "mc/lit_emissive#b8426b25",
+          "mc/lit_emissive#b83dfac0"
+        ],
+        "techset_hashes": [
+          "0x615346333341f5d",
+          "0xeecd3b4f3aa794f"
+        ],
+        "required_semantics": [
+          "0xa0ab1041",
+          "0x59d30d0f",
+          "0x389dd40f",
+          "0x34614347"
+        ],
+        "forbidden_semantics": [
+          "0x199a03d3",
+          "0x1aca7f0e",
+          "0x2335512a",
+          "0x2be9af4",
+          "0x338272bc",
+          "0x34d849d5",
+          "0x4429a80",
+          "0x4a1bc6df",
+          "0x4cda7e02",
+          "0x4e82bd61",
+          "0x4ed66430",
+          "0x4ed66431",
+          "0x52bd8ca8",
+          "0x53a3fce2",
+          "0x55a604dc",
+          "0x55a604de",
+          "0x55a604df",
+          "0x56b697ba",
+          "0x56b697bb",
+          "0x6592a6e",
+          "0x6d0a6c98",
+          "0x6fb66f22",
+          "0x7176bf2",
+          "0x73502222",
+          "0x77b02241",
+          "0x80951342",
+          "0x80951343",
+          "0x8875ee6",
+          "0x95df2a70",
+          "0x95df2a71",
+          "0x95df2a73",
+          "0x95df2a76",
+          "0xa301628",
+          "0xb60d1853",
+          "0xba68f89f",
+          "0xc089ac14",
+          "0xc089ac15",
+          "0xc089ac16",
+          "0xccf4c850",
+          "0xd4a24996",
+          "0xd8bd9cd3",
+          "0xe86f76d9",
+          "0xeb529b4d",
+          "0xec443804"
+        ],
+        "allowed_semantics": [
+          "0xa0ab1041",
+          "0x59d30d0f",
+          "0x389dd40f",
+          "0x34614347"
+        ],
+        "ignored_semantics": []
+      },
+      "bindings": [
+        {
+          "source_semantic": "0xa0ab1041",
+          "target_slot": "colorMap",
+          "image_fields": {
+            "semantic": "diffuseMap",
+            "coreSemantic": "sRGB3chAlpha",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed high color",
+            "streamable": "1"
+          }
+        },
+        {
+          "source_semantic": "0x59d30d0f",
+          "target_slot": "normalMap",
+          "image_fields": {
+            "semantic": "normalMap",
+            "coreSemantic": "Normal",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed",
+            "streamable": "1"
+          }
+        },
+        {
+          "source_semantic": "0x389dd40f",
+          "target_slot": "heatmap",
+          "image_fields": {
+            "semantic": "One Channel",
+            "coreSemantic": "Linear1ch",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed",
+            "streamable": "1"
+          }
+        },
+        {
+          "source_semantic": "0x34614347",
+          "target_slot": "colorMap00",
+          "image_fields": {
+            "semantic": "diffuseMap",
+            "coreSemantic": "sRGB3chAlpha",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed high color",
+            "streamable": "1"
+          }
+        }
+      ],
+      "constants": [
+        {
+          "source_name": "colorTint",
+          "target_field": "colorTint",
+          "conversion": "linear_to_srgb",
+          "target_width": 4,
+          "alpha_default": 1
+        },
+        {
+          "source_name": "glossRange",
+          "target_field": "glossRangeMin",
+          "source_component": 0,
+          "conversion": "identity"
+        },
+        {
+          "source_name": "glossRange",
+          "target_field": "glossRangeMax",
+          "source_component": 1,
+          "conversion": "identity"
+        },
+        {
+          "source_name": "emissiveTint1",
+          "target_field": "colorTint1",
+          "conversion": "linear_to_srgb",
+          "target_width": 4,
+          "alpha_default": 1
+        }
+      ],
+      "status": "candidate",
+      "evidence": [
+        "hydrax_cache",
+        "hydrax_material",
+        "image_enums",
+        "material_fields",
+        "aperion_limits",
+        "mansion_source",
+        "orange_source",
+        "normal_slot",
+        "color_transfer",
+        "thermal_slot",
+        "emissive_slot",
+        "gloss_range",
+        "target_lit_emissive",
+        "compression_contextual_awi",
+        "compression_static_metadata"
+      ],
+      "unsupported": [
+        "Candidate GDT only; needs_render_review. No APE compile, Radiant inspection or rendering parity established.",
+        "Absent constants stay absent; named constants do not cover anonymous/static shader controls.",
+        "Reject ambiguous identities, duplicate semantic bindings and unaccounted image semantics; no generic-lit fallback.",
+        "No flicker lookup, HDR interpretation or anonymous emissive scale inference; only listed exact variants."
+      ],
+      "review_notes": [
+        "needs_render_review"
+      ]
+    },
+    {
+      "id": "lit_water_sim_flow_normal_candidate",
+      "target": {
+        "materialType": "lit_water_sim_flow_normal",
+        "materialCategory": "Geometry",
+        "template": "material.template"
+      },
+      "source_match": {
+        "techset_names": [
+          "wc/lit_water_sim_flow_normal#3f803da8"
+        ],
+        "techset_hashes": [
+          "0xc5bf4cbd42af83e"
+        ],
+        "required_semantics": [
+          "0xa0ab1041",
+          "0x4e82bd61",
+          "0x59d30d0f",
+          "0x6592a6e"
+        ],
+        "forbidden_semantics": [
+          "0x199a03d3",
+          "0x1aca7f0e",
+          "0x2335512a",
+          "0x2be9af4",
+          "0x338272bc",
+          "0x34614347",
+          "0x34d849d5",
+          "0x389dd40f",
+          "0x4429a80",
+          "0x4a1bc6df",
+          "0x4cda7e02",
+          "0x4ed66430",
+          "0x4ed66431",
+          "0x52bd8ca8",
+          "0x53a3fce2",
+          "0x55a604dc",
+          "0x55a604de",
+          "0x55a604df",
+          "0x56b697ba",
+          "0x56b697bb",
+          "0x6d0a6c98",
+          "0x6fb66f22",
+          "0x7176bf2",
+          "0x73502222",
+          "0x77b02241",
+          "0x80951342",
+          "0x80951343",
+          "0x8875ee6",
+          "0x95df2a70",
+          "0x95df2a71",
+          "0x95df2a73",
+          "0x95df2a76",
+          "0xa301628",
+          "0xb60d1853",
+          "0xba68f89f",
+          "0xc089ac14",
+          "0xc089ac15",
+          "0xc089ac16",
+          "0xccf4c850",
+          "0xd4a24996",
+          "0xd8bd9cd3",
+          "0xe86f76d9",
+          "0xeb529b4d",
+          "0xec443804"
+        ],
+        "allowed_semantics": [
+          "0xa0ab1041",
+          "0x4e82bd61",
+          "0x59d30d0f",
+          "0x6592a6e"
+        ],
+        "ignored_semantics": []
+      },
+      "bindings": [
+        {
+          "source_semantic": "0xa0ab1041",
+          "target_slot": "colorMap",
+          "image_fields": {
+            "semantic": "diffuseMap",
+            "coreSemantic": "sRGB3chAlpha",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed high color",
+            "streamable": "1"
+          }
+        },
+        {
+          "source_semantic": "0x4e82bd61",
+          "target_slot": "colorMap01",
+          "image_fields": {
+            "semantic": "diffuseMap",
+            "coreSemantic": "sRGB3chAlpha",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed high color",
+            "streamable": "1"
+          }
+        },
+        {
+          "source_semantic": "0x59d30d0f",
+          "target_slot": "normalMap",
+          "image_fields": {
+            "semantic": "normalMap",
+            "coreSemantic": "Normal",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed",
+            "streamable": "1"
+          }
+        },
+        {
+          "source_semantic": "0x6592a6e",
+          "target_slot": "colorMap02",
+          "image_fields": {
+            "semantic": "multipleMask",
+            "coreSemantic": "Linear4ch",
+            "imageType": "Texture",
+            "type": "image",
+            "compressionMethod": "compressed",
+            "streamable": "1"
+          }
+        }
+      ],
+      "constants": [],
+      "status": "candidate",
+      "evidence": [
+        "fresh_source",
+        "water_sim_base",
+        "water_sim_flow",
+        "target_lit_water_sim_flow_normal",
+        "hydrax_cache",
+        "image_enums",
+        "compression_contextual_awi",
+        "compression_static_metadata"
+      ],
+      "unsupported": [
+        "Same-named BO4/BO3 family and Texture roles support a candidate only; source shader/state/flow/UV/foam/normal encoding and render equivalence unverified.",
+        "No supported named constants in fresh source; do not synthesize tint, roughness or flow rate.",
+        "Flow image is linear vector/mask data even though its filename ends _c; BO3 flow_base prefers multipleMask over legacy diffuseMap compatibility.",
+        "Source colorMap is a Backscatter Color Ramp, not a generic surface diffuse texture.",
+        "Unbound target foam/noise defaults require review; absent source semantics never authorize guessed assets."
+      ],
+      "review_notes": [
+        "needs_render_review"
+      ]
+    }
+  ]
+}

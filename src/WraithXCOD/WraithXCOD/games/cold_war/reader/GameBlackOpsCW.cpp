@@ -1,7 +1,18 @@
 #include <algorithm>
+#include <cmath>
+#include <atomic>
+#include <cstdio>
+#include <cstdlib>
 #include <set>
 #include <vector>
 #include "stdafx.h"
+#include <memory>
+#include <mutex>
+#include <map>
+#include <unordered_map>
+#include <cstring>
+#include <stdexcept>
+#include <string>
 #include "assets/SalukiNameDatabase.h"
 
 // The class we are implementing
@@ -50,6 +61,58 @@ using Microsoft::WRL::ComPtr;
 
 
 #pragma comment(lib, "dxguid.lib")
+
+// (2026-12-17) A model record the game REPLACED after the asset list read it is refused, never exported as if it were the model.
+// Found on cp_ger_hub (2026-12-16): Cold War dropped to the main menu while the map's models were being exported. It put its own
+// stand-in (one level, one 24-vertex box, material black_abyss) in the place of each model it unloaded, and 1,030 of the 1,112 models
+// were written as that one box and reported "exported": 972 were listed with 2 to 8 levels and read with 1; 58 one-level models read
+// the same box. The evidence is the record contradicting itself, not the shape: the list's copy of the record is kept here, and a
+// model whose level count or level records differ when it is read was replaced by the game in between. The level count rule held on
+// every other export on this PC (about 11,800 models of 7 maps: never fewer levels read than listed). The level records sit in the
+// loaded map's memory, which does not move while the map is loaded; their streamed meshes are read through them, not stored in them.
+namespace
+{
+    struct CWListedModel
+    {
+        uint16_t NumLods;
+        uint64_t ModelLodPtrs[8];
+    };
+    std::mutex CWListedModelsMutex;
+    std::unordered_map<uint64_t, CWListedModel> CWListedModels;          // asset pointer -> the record as the list read it
+
+    void CWRememberListedModel(uint64_t AssetPointer, const BOCWXModel& Asset)
+    {
+        CWListedModel Listed{};
+        Listed.NumLods = Asset.NumLods;
+        std::memcpy(Listed.ModelLodPtrs, Asset.ModelLodPtrs, sizeof(Listed.ModelLodPtrs));
+        std::lock_guard<std::mutex> Lock(CWListedModelsMutex);
+        CWListedModels[AssetPointer] = Listed;
+    }
+
+    // "" when the record is as the list read it (or the list did not read it); else why the model is refused
+    std::string CWReplacedSinceListed(uint64_t AssetPointer, const BOCWXModel& Now)
+    {
+        CWListedModel Listed{};
+        {
+            std::lock_guard<std::mutex> Lock(CWListedModelsMutex);
+            const auto Found = CWListedModels.find(AssetPointer);
+            if (Found == CWListedModels.end())
+                return {};
+            Listed = Found->second;
+        }
+        const uint32_t Slots = std::min<uint32_t>(8, std::max<uint32_t>(Listed.NumLods, Now.NumLods));
+        bool SameLevels = Listed.NumLods == Now.NumLods;
+        for (uint32_t i = 0; SameLevels && i < Slots; i++)
+            SameLevels = Listed.ModelLodPtrs[i] == Now.ModelLodPtrs[i];
+        if (SameLevels)
+            return {};
+        return Strings::Format("REPLACED BY THE GAME: Cold War changed this model's record after the asset list read it (listed with %u "
+            "levels, read with %u%s). The game unloaded the model and put its own stand-in in its place: did Cold War leave the map (a "
+            "disconnect drops it to the main menu)? Nothing was written. Load the map and export again; the map export takes it from "
+            "the game files instead.", (uint32_t)Listed.NumLods, (uint32_t)Now.NumLods,
+            Listed.NumLods == Now.NumLods ? ", other level records" : "");
+    }
+}
 
 // -- Initialize Asset Name Cache
 
@@ -157,6 +220,28 @@ struct BOCWStreamInfo
 
 // Verify that our pool data is exactly 0x20
 static_assert(sizeof(BOCWXAssetPoolData) == 0x20, "Invalid Pool Data Size (Expected 0x20)");
+
+// Cold War loaded through Cordycep keeps assets in its own linked pools; the
+// asset headers themselves are the game's layout, so both sources feed the same
+// per-asset callback. LegacySlot indexes the game-mode GameOffsetInfos/GamePoolSizes.
+template<typename A>
+static void CWParsePool(uint32_t PoolIndex, size_t LegacySlot, std::function<void(A&, uint64_t&)> OnAssetParsed)
+{
+    if (ps::state != nullptr)
+    {
+        const auto Pool = CoDAssets::GameInstance->Read<ps::XAssetPool64>(ps::state->PoolsAddress + sizeof(ps::XAssetPool64) * PoolIndex);
+        if (Pool.Root == 0) return;
+        ps::PoolParser64(Pool.Root, CoDAssets::ParasyteRequest, [&OnAssetParsed](ps::XAsset64& Entry)
+        {
+            auto Asset = CoDAssets::GameInstance->Read<A>(Entry.Header);
+            if (Asset.NamePtr == 0) return;
+            uint64_t AssetOffset = Entry.Header;
+            OnAssetParsed(Asset, AssetOffset);
+        });
+        return;
+    }
+    CoDXPoolParser<uint64_t, A>(CoDAssets::GameOffsetInfos[LegacySlot], CoDAssets::GamePoolSizes[LegacySlot], OnAssetParsed);
+}
 
 namespace
 {
@@ -1270,7 +1355,7 @@ bool GameBlackOpsCW::LoadAssets()
     if (NeedsAnims)
     {
         // Parse the XAnim pool
-        CoDXPoolParser<uint64_t, BOCWXAnim>((CoDAssets::GameOffsetInfos[0]), CoDAssets::GamePoolSizes[0], [Filters, NeedsExtInfo](BOCWXAnim& Asset, uint64_t& AssetOffset)
+        CWParsePool<BOCWXAnim>(5, 0, [Filters, NeedsExtInfo](BOCWXAnim& Asset, uint64_t& AssetOffset)
         {
             // Mask the name as hashes are 60Bit
             Asset.NamePtr &= 0xFFFFFFFFFFFFFFF;
@@ -1339,8 +1424,13 @@ bool GameBlackOpsCW::LoadAssets()
 
     if (NeedsModels)
     {
+        // A new list: the records the previous list read are forgotten (see CWReplacedSinceListed)
+        {
+            std::lock_guard<std::mutex> Lock(CWListedModelsMutex);
+            CWListedModels.clear();
+        }
         // Parse the XModel pool
-        CoDXPoolParser<uint64_t, BOCWXModel>((CoDAssets::GameOffsetInfos[1]), CoDAssets::GamePoolSizes[1], [Filters, NeedsExtInfo](BOCWXModel& Asset, uint64_t& AssetOffset)
+        CWParsePool<BOCWXModel>(6, 1, [Filters, NeedsExtInfo](BOCWXModel& Asset, uint64_t& AssetOffset)
         {
             // Mask the name as hashes are 60Bit
             Asset.NamePtr &= 0xFFFFFFFFFFFFFFF;
@@ -1391,6 +1481,8 @@ bool GameBlackOpsCW::LoadAssets()
             LoadedModel->BoneCount         = XSkeleton.BoneCounts[0] + XSkeleton.BoneCounts[1];
             LoadedModel->LodCount          = Asset.NumLods;
             LoadedModel->AssetStatus       = WraithAssetStatus::Loaded;
+            // The record as listed: a model the game replaces before it is read is refused (ReadXModel)
+            CWRememberListedModel(AssetOffset, Asset);
             // Parse bone names if requested
             if (NeedsExtInfo)
             {
@@ -1410,7 +1502,7 @@ bool GameBlackOpsCW::LoadAssets()
     if (NeedsImages)
     {
         // Parse the XModel pool
-        CoDXPoolParser<uint64_t, BOCWGfxImage>((CoDAssets::GameOffsetInfos[2]), CoDAssets::GamePoolSizes[2], [Filters](BOCWGfxImage& Asset, uint64_t& AssetOffset)
+        CWParsePool<BOCWGfxImage>(0x10, 2, [Filters](BOCWGfxImage& Asset, uint64_t& AssetOffset)
         {
             // Mask the name as hashes are 60Bit
             Asset.NamePtr &= 0xFFFFFFFFFFFFFFF;
@@ -1472,7 +1564,7 @@ bool GameBlackOpsCW::LoadAssets()
     if (NeedsMaterials)
     {
         // Parse the XModel pool
-        CoDXPoolParser<uint64_t, BOCWXMaterial>((CoDAssets::GameOffsetInfos[3]), CoDAssets::GamePoolSizes[3], [Filters](BOCWXMaterial& Asset, uint64_t& AssetOffset)
+        CWParsePool<BOCWXMaterial>(10, 3, [Filters](BOCWXMaterial& Asset, uint64_t& AssetOffset)
         {
             // Mask the name as hashes are 60Bit
             Asset.NamePtr &= 0xFFFFFFFFFFFFFFF;
@@ -1527,7 +1619,7 @@ bool GameBlackOpsCW::LoadAssets()
     if (NeedsSounds)
     {
         // Parse the XModel pool
-        CoDXPoolParser<uint64_t, BOCWSoundAsset>((CoDAssets::GameOffsetInfos[4]), CoDAssets::GamePoolSizes[4], [](BOCWSoundAsset& Asset, uint64_t& AssetOffset)
+        CWParsePool<BOCWSoundAsset>(19, 4, [](BOCWSoundAsset& Asset, uint64_t& AssetOffset)
         {
             // Mask the name as hashes are 60Bit
             Asset.NamePtr &= 0xFFFFFFFFFFFFFFF;
@@ -1561,6 +1653,7 @@ bool GameBlackOpsCW::LoadAssets()
             // Set the name, but remove all extensions first
             LoadedSound->AssetName    = FileSystems::GetFileNamePurgeExtensions(SoundName);
             LoadedSound->FullPath     = FileSystems::GetDirectoryName(SoundName);
+            LoadedSound->SourceHash   = Asset.NamePtr;          // (2026-12-06) kept: short names are shared by many files
             LoadedSound->AssetPointer = AssetOffset;
             LoadedSound->AssetStatus  = WraithAssetStatus::Loaded;
             // Set various properties
@@ -1662,6 +1755,75 @@ std::unique_ptr<XAnim_t> GameBlackOpsCW::ReadXAnim(const CoDAnim_t* Animation)
         ////// Check for looping
         ////Anim->LoopingAnimation = (AnimData.LoopingFlag > 0);
 
+        // Streamed key data. When the key buffers are not resident (streamed out in the game, always under Cordycep),
+        // the header's +0xA8 points at a stream record { u64 hash, u64 package key, 0, 0, u64 ptr/offset, 0, u32 size | flags, ptr }.
+        // The blob is the five key buffers back to back (verified by exact size on package and resident clips):
+        //   bytes[+0xD4], align2, shorts[+0xDC]*2, align4, ints[+0xD8]*4, random shorts[+0xCC]*2, random bytes[+0xE4], align4.
+        // Package key 0 = small blob kept in memory: +0x20 is its address and the low dword of +0x30 its size (single-frame
+        // additive aim clips). Package blobs are mapped through a ProcessReader overlay; resident blobs are read in place.
+        if (AnimData.DataBytePtr == 0 && AnimData.DataShortPtr == 0 && AnimData.DataIntPtr == 0 && AnimData.RandomDataShortPtr == 0)
+        {
+            const auto StreamRecordPtr = CoDAssets::GameInstance->Read<uint64_t>(Animation->AssetPointer + 0xA8);
+            if (StreamRecordPtr)
+            {
+                const auto Header = Animation->AssetPointer;
+                const uint64_t ByteCount = CoDAssets::GameInstance->Read<uint32_t>(Header + 0xD4);
+                const uint64_t ShortCount = CoDAssets::GameInstance->Read<uint32_t>(Header + 0xDC);
+                const uint64_t IntCount = CoDAssets::GameInstance->Read<uint32_t>(Header + 0xD8);
+                const uint64_t RandomShortCount = CoDAssets::GameInstance->Read<uint32_t>(Header + 0xCC);
+                const uint64_t RandomByteCount = CoDAssets::GameInstance->Read<uint32_t>(Header + 0xE4);
+                uint64_t Cursor = ByteCount;
+                Cursor = (Cursor + 1) & ~1ull;
+                const uint64_t ShortsOffset = Cursor;
+                Cursor += ShortCount * 2;
+                Cursor = (Cursor + 3) & ~3ull;
+                const uint64_t IntsOffset = Cursor;
+                Cursor += IntCount * 4;
+                const uint64_t RandomShortsOffset = Cursor;
+                Cursor += RandomShortCount * 2;
+                const uint64_t RandomBytesOffset = Cursor;
+                Cursor += RandomByteCount;
+
+                const auto StreamKey = CoDAssets::GameInstance->Read<uint64_t>(StreamRecordPtr + 8);
+                const auto ResidentPtr = CoDAssets::GameInstance->Read<uint64_t>(StreamRecordPtr + 0x20);
+                uint32_t Size = 0;
+                uint64_t Base = 0;
+                if (StreamKey == 0 && ResidentPtr != 0)
+                {
+                    Size = CoDAssets::GameInstance->Read<uint32_t>(StreamRecordPtr + 0x30);
+                    if (((Cursor + 3) & ~3ull) == Size || Cursor == Size)
+                    {
+                        Base = ResidentPtr;
+                    }
+                }
+                else if (StreamKey != 0 && CoDAssets::GamePackageCache)
+                {
+                    auto Blob = CoDAssets::GamePackageCache->ExtractPackageObject(StreamKey, Size);
+                    if (Blob && Size && (((Cursor + 3) & ~3ull) == Size || Cursor == Size))
+                    {
+                        static std::atomic<uint64_t> NextOverlayBase{ 0x7FFE00000000ull };
+                        Base = NextOverlayBase.fetch_add(((uint64_t)Size + 0xFFFF) & ~0xFFFFull);
+                        auto Data = std::make_shared<std::vector<uint8_t>>(Blob.get(), Blob.get() + Size);
+                        ProcessReader::RegisterOverlay((uintptr_t)Base, Data);
+                        Anim->LocalDataOverlay = std::shared_ptr<void>(nullptr, [Base](void*) { ProcessReader::UnregisterOverlay((uintptr_t)Base); });
+                    }
+                }
+                if (GetEnvironmentVariableA("GREYHOUND_STREAM_DEBUG", nullptr, 0) != 0)
+                {
+                    std::printf("[cw-stream] %s key=%llx resident=%llx size=%u computed=%llu mapped=%d\n", Animation->AssetName.c_str(),
+                        (unsigned long long)StreamKey, (unsigned long long)ResidentPtr, Size, (unsigned long long)Cursor, Base ? 1 : 0);
+                }
+                if (Base)
+                {
+                    AnimData.DataBytePtr = Base;
+                    AnimData.DataShortPtr = Base + ShortsOffset;
+                    AnimData.DataIntPtr = Base + IntsOffset;
+                    AnimData.RandomDataShortPtr = Base + RandomShortsOffset;
+                    AnimData.RandomDataBytePtr = Base + RandomBytesOffset;
+                }
+            }
+        }
+
         // Read the delta data
         auto AnimDeltaData = CoDAssets::GameInstance->Read<BO4XAnimDeltaParts>(AnimData.DeltaPartsPtr);
 
@@ -1719,6 +1881,9 @@ std::unique_ptr<XModel_t> GameBlackOpsCW::ReadXModel(const CoDModel_t* Model)
     {
         // Read the XModel structure
         auto ModelData = CoDAssets::GameInstance->Read<BOCWXModel>(Model->AssetPointer);
+        // Refused, not exported, when the game replaced the record after the list read it (its stand-in box, cp_ger_hub 2026-12-16)
+        if (const auto Replaced = CWReplacedSinceListed(Model->AssetPointer, ModelData); !Replaced.empty())
+            throw std::runtime_error(Replaced);
         // XSkeleton for bone info
         auto XSkeleton = CoDAssets::GameInstance->Read<BOCWXSkeleton>(ModelData.XSkeletonPtr);
 
@@ -1727,6 +1892,8 @@ std::unique_ptr<XModel_t> GameBlackOpsCW::ReadXModel(const CoDModel_t* Model)
 
         // Copy over default properties
         ModelAsset->ModelName = Model->AssetName;
+        // The model's LOD scale (already part of the per-slot far distances read below)
+        ModelAsset->LodScale = std::isfinite(ModelData.LodScale) ? ModelData.LodScale : 0.0f;
         // Bone counts
         ModelAsset->BoneCount = XSkeleton.BoneCounts[1];
         ModelAsset->RootBoneCount = XSkeleton.BoneCounts[2];
@@ -1763,8 +1930,11 @@ std::unique_ptr<XModel_t> GameBlackOpsCW::ReadXModel(const CoDModel_t* Model)
             // Grab reference
             auto& LodReference = ModelAsset->ModelLods[i];
 
-            // Set distance
+            // Set distance (Cold War's per-level value is the level's typical triangle area, not a distance: kept as it was read)
             LodReference.LodDistance = LODInfo.LodDistance;
+            // The farthest distance this level is drawn at: the model header's per-slot squared distance (2026-12-03)
+            LodReference.LodFarDistance = (i < 8 && ModelData.LodFarDistanceSq[i] > 0.0f && std::isfinite(ModelData.LodFarDistanceSq[i]))
+                ? std::sqrt(ModelData.LodFarDistanceSq[i]) : 0.0f;
 
             // Set stream key and info ptr
             LodReference.LODStreamKey = LODInfo.LODStreamKey;
@@ -1772,6 +1942,20 @@ std::unique_ptr<XModel_t> GameBlackOpsCW::ReadXModel(const CoDModel_t* Model)
 
             // Grab pointer from the lod itself
             auto XSurfacePtr = LODInfo.XSurfacePtr;
+
+            // Research dump (see LoadXModel): the raw surface records of this LOD.
+            char DumpRoot[MAX_PATH] = {};
+            if (const DWORD DumpLength = GetEnvironmentVariableA("GREYHOUND_CW_MESH_DUMP", DumpRoot, MAX_PATH); DumpLength > 0 && DumpLength < MAX_PATH)
+            {
+                char Stem[64];
+                std::snprintf(Stem, sizeof(Stem), "\\mesh_%llx.xsurfaces.bin", (unsigned long long)LODInfo.XModelMeshPtr);
+                std::ofstream Records(std::string(DumpRoot) + Stem, std::ios::binary | std::ios::trunc);
+                for (uint32_t s = 0; s < LODInfo.NumSurfs; s++)
+                {
+                    const auto Record = CoDAssets::GameInstance->Read<BOCWXModelSurface>(XSurfacePtr + s * sizeof(BOCWXModelSurface));
+                    Records.write((const char*)&Record, sizeof(Record));
+                }
+            }
 
             // Skip 8 bytes in materials
             ModelData.MaterialHandlesPtr += 8;
@@ -2043,120 +2227,119 @@ const XMaterial_t GameBlackOpsCW::ReadXMaterial(uint64_t MaterialPointer)
         MaterialData.ImageTablePtr += sizeof(BOCWXMaterialImage);
     }
 
-    // Grab pixel shader for this pass, as it'll contain the most useful reflection info.
-    // We also need to determine if this is a deferred or foward material by pointer, it's the
-    // easiest way.
-    auto TechSetData = CoDAssets::GameInstance->Read<BOCWMaterialTechniqueSet>(MaterialData.TechsetPtr);
-    auto TechSetPassIndex = TechSetData.Passed[6] != 0 ? 6 : 8;
-    auto TechSetPassData = CoDAssets::GameInstance->Read<BOCWMaterialTechnique>(TechSetData.Passed[TechSetPassIndex]);
-    auto PixelShader = CoDAssets::GameInstance->Read<BOCWMaterialTechniqueShader>(CoDAssets::GameInstance->Read<uint64_t>(TechSetPassData.ShadersPtr + 24));
-    auto PixelShaderBuffer = std::make_unique<uint8_t[]>(PixelShader.ShaderSize);
-    auto PixelShaderSize = CoDAssets::GameInstance->Read(PixelShaderBuffer.get(), PixelShader.ShaderPtr, PixelShader.ShaderSize);
-
-    // We take 2 different paths, for forward materials, we'll need to resolve their types
-    // via reflection, but for GBuffer it's a lot simpler due to the constant data
-    // so we can skip shader stuff for gbuffer materials, and skip a lot of useless
-    // info within gbuffer instance info and get exact stuff we want like tints and 
-    // ranges
-    // Still need to look into it more, but it seems to be correct to do this
-    if (TechSetPassIndex == 6)
+    // Material constants live in the per-pass constant buffers, and every pass
+    // reflects its own $Globals layout from its pixel shader. Only the deferred
+    // pass (6) used to be read, which left forward-only materials (most world
+    // materials) with no settings. Read every pass that has a shader and a
+    // buffer offset. Pass 6 goes first so its results are unchanged, then the
+    // others ascend; the first definition of a name wins.
     {
-        // Start DXC
-        IDxcLibrary* library = nullptr;
-        ID3D12ShaderReflection* reflection{};
-        IDxcContainerReflection* pReflection{};
-        IDxcBlobEncoding* blob = nullptr;
-        ID3D12ShaderReflection* ppReflection{};
-        UINT32 shaderIdx = 0;
-        D3D12_SHADER_DESC desc{};
+        struct PassVariable { std::string Name; uint32_t Start; uint32_t Bytes; D3D_SHADER_VARIABLE_TYPE Type; uint32_t Columns; };
+        static std::mutex LayoutMutex;
+        static std::map<uint64_t, std::vector<PassVariable>> LayoutCache;
 
-        // Ensure we're init
-        if (!FAILED(DXCDLLSupport.Initialize()) &&
-            !FAILED(DXCDLLSupport.CreateInstance(CLSID_DxcContainerReflection, &pReflection)) &&
-            !FAILED(DXCDLLSupport.CreateInstance(CLSID_DxcLibrary, &library)) &&
-            !FAILED(library->CreateBlobWithEncodingFromPinned(PixelShaderBuffer.get(), PixelShader.ShaderSize, 0, &blob)) &&
-            !FAILED(pReflection->Load(blob)) &&
-            !FAILED(pReflection->FindFirstPartKind(hlsl::DFCC_ShaderStatistics, &shaderIdx)) &&
-            !FAILED(pReflection->GetPartReflection(shaderIdx, __uuidof(ID3D12ShaderReflection), (void**)&ppReflection)) &&
-            !FAILED(ppReflection->GetDesc(&desc)))
+        const auto TechSetData = CoDAssets::GameInstance->Read<BOCWMaterialTechniqueSet>(MaterialData.TechsetPtr);
+        std::unique_ptr<uint8_t[]> CBuffers;
+        uint64_t CBuffersSize = 0;
+        if (MaterialData.CBuffersPtr && MaterialData.CBuffersSize && MaterialData.CBuffersSize <= 0x10000)
         {
-            ID3D12ShaderReflectionConstantBuffer* constBuf = ppReflection->GetConstantBufferByName("$Globals");
+            CBuffers = std::make_unique<uint8_t[]>(MaterialData.CBuffersSize);
+            CBuffersSize = CoDAssets::GameInstance->Read(CBuffers.get(), MaterialData.CBuffersPtr, MaterialData.CBuffersSize);
+            if (CBuffersSize != MaterialData.CBuffersSize) CBuffers.reset();
+        }
 
-            D3D12_SHADER_BUFFER_DESC bufDesc{};
-            D3D12_SHADER_VARIABLE_DESC varDesc{};
-            D3D12_SHADER_TYPE_DESC typeDesc{};
+        std::set<std::string> Seen;
+        static const uint32_t PassOrder[] = { 6, 5, 0, 1, 2, 3, 4, 7, 8, 9, 10, 11, 12 };
+        for (const auto PassIndex : PassOrder)
+        {
+            if (!CBuffers || TechSetData.Passed[PassIndex] == 0 || MaterialData.PerPassBuffers[PassIndex] == 0) continue;
 
-            if (!FAILED(constBuf->GetDesc(&bufDesc)))
+            // This pass's offset into the shared constant buffer block.
+            const auto OffsetPtr = CoDAssets::GameInstance->Read<uint64_t>(MaterialData.PerPassBuffers[PassIndex] + 16);
+            if (!OffsetPtr) continue;
+            const auto CBufferOffset = CoDAssets::GameInstance->Read<uint32_t>(OffsetPtr);
+            if (CBufferOffset >= CBuffersSize) continue;
+
+            const auto Technique = CoDAssets::GameInstance->Read<BOCWMaterialTechnique>(TechSetData.Passed[PassIndex]);
+            if (!Technique.ShadersPtr) continue;
+            const auto ShaderRecordPtr = CoDAssets::GameInstance->Read<uint64_t>(Technique.ShadersPtr + 24);
+            if (!ShaderRecordPtr) continue;
+            const auto PixelShader = CoDAssets::GameInstance->Read<BOCWMaterialTechniqueShader>(ShaderRecordPtr);
+            if (!PixelShader.ShaderPtr || !PixelShader.ShaderSize || PixelShader.ShaderSize > (16u << 20)) continue;
+
+            std::vector<PassVariable> Layout;
             {
-                auto CBuffers = std::make_unique<uint8_t[]>(MaterialData.CBuffersSize);
-                auto CBuffersSize = CoDAssets::GameInstance->Read(CBuffers.get(), MaterialData.CBuffersPtr, MaterialData.CBuffersSize);
-                auto CBufferOffset = CoDAssets::GameInstance->Read<uint32_t>(CoDAssets::GameInstance->Read<uint64_t>(MaterialData.PerPassBuffers[TechSetPassIndex] + 16));
-
-                for (UINT i = 0; i < bufDesc.Variables; i++)
+                std::lock_guard<std::mutex> Lock(LayoutMutex);
+                const auto Cached = LayoutCache.find(PixelShader.Hash);
+                if (Cached != LayoutCache.end()) Layout = Cached->second;
+                else
                 {
-                    auto variable = constBuf->GetVariableByIndex(i);
-
-                    // From what we know in BO3, Treyarch generate these from Techsets
-                    // and therefore we assume they can only be certain types with no nested
-                    // structures, etc.
-                    if (!FAILED(variable->GetDesc(&varDesc)) && !FAILED(variable->GetType()->GetDesc(&typeDesc)))
+                    auto ShaderBuffer = std::make_unique<uint8_t[]>(PixelShader.ShaderSize);
+                    const auto Read = CoDAssets::GameInstance->Read(ShaderBuffer.get(), PixelShader.ShaderPtr, PixelShader.ShaderSize);
+                    if (Read == PixelShader.ShaderSize)
                     {
-                        switch (typeDesc.Type)
+                        IDxcLibrary* Library = nullptr;
+                        IDxcContainerReflection* ContainerReflection = nullptr;
+                        IDxcBlobEncoding* Blob = nullptr;
+                        ID3D12ShaderReflection* Reflection = nullptr;
+                        UINT32 PartIndex = 0;
+                        D3D12_SHADER_DESC ShaderDesc{};
+                        if (!FAILED(DXCDLLSupport.Initialize()) &&
+                            !FAILED(DXCDLLSupport.CreateInstance(CLSID_DxcContainerReflection, &ContainerReflection)) &&
+                            !FAILED(DXCDLLSupport.CreateInstance(CLSID_DxcLibrary, &Library)) &&
+                            !FAILED(Library->CreateBlobWithEncodingFromPinned(ShaderBuffer.get(), (UINT32)PixelShader.ShaderSize, 0, &Blob)) &&
+                            !FAILED(ContainerReflection->Load(Blob)) &&
+                            !FAILED(ContainerReflection->FindFirstPartKind(hlsl::DFCC_ShaderStatistics, &PartIndex)) &&
+                            !FAILED(ContainerReflection->GetPartReflection(PartIndex, __uuidof(ID3D12ShaderReflection), (void**)&Reflection)) &&
+                            !FAILED(Reflection->GetDesc(&ShaderDesc)))
                         {
-                        case D3D_SVT_BOOL:
-                        case D3D_SVT_FLOAT:
-                            Result.Settings.emplace_back(
-                                varDesc.Name,
-                                "float",
-                                (float*)(CBuffers.get() + CBufferOffset + varDesc.StartOffset),
-                                typeDesc.Columns);
-                            break;
-                        case D3D_SVT_INT:
-                            Result.Settings.emplace_back(
-                                varDesc.Name,
-                                "int",
-                                (int32_t*)(CBuffers.get() + CBufferOffset + varDesc.StartOffset),
-                                typeDesc.Columns);
-                            break;
-                        case D3D_SVT_UINT:
-                            Result.Settings.emplace_back(
-                                varDesc.Name,
-                                "uint",
-                                (uint32_t*)(CBuffers.get() + CBufferOffset + varDesc.StartOffset),
-                                typeDesc.Columns);
-                            break;
+                            ID3D12ShaderReflectionConstantBuffer* Globals = Reflection->GetConstantBufferByName("$Globals");
+                            D3D12_SHADER_BUFFER_DESC BufferDesc{};
+                            if (Globals && !FAILED(Globals->GetDesc(&BufferDesc)))
+                            {
+                                for (UINT i = 0; i < BufferDesc.Variables; i++)
+                                {
+                                    auto Variable = Globals->GetVariableByIndex(i);
+                                    D3D12_SHADER_VARIABLE_DESC VarDesc{};
+                                    D3D12_SHADER_TYPE_DESC TypeDesc{};
+                                    if (Variable && !FAILED(Variable->GetDesc(&VarDesc)) && !FAILED(Variable->GetType()->GetDesc(&TypeDesc)))
+                                        Layout.push_back({ VarDesc.Name, VarDesc.StartOffset, VarDesc.Size, TypeDesc.Type, TypeDesc.Columns });
+                                }
+                            }
                         }
+                        if (Reflection) Reflection->Release();
+                        if (Blob) Blob->Release();
+                        if (Library) Library->Release();
+                        if (ContainerReflection) ContainerReflection->Release();
                     }
+                    LayoutCache[PixelShader.Hash] = Layout;
                 }
             }
-#if _DEBUG
-            else
-            {
-                printf("WARNING: Failed to get $Globals for material: %s\n", Result.MaterialName.c_str());
-            }
-#endif
-        }
-    }
-    else
-    {
-        auto MaterialInstanceData = std::make_unique<uint8_t[]>(220);
-        auto MaterialInstanceDataSize = CoDAssets::GameInstance->Read(MaterialInstanceData.get(), MaterialData.MaterialInstanceDataPtr, 220);
 
-        Result.Settings.emplace_back(
-            "colorTint",
-            "float3",
-            (float*)(MaterialInstanceData.get() + 8),
-            3);
-        Result.Settings.emplace_back(
-            "specColorTint",
-            "float3",
-            (float*)(MaterialInstanceData.get() + 40),
-            3);
-        Result.Settings.emplace_back(
-            "perceptualRoughnessRange",
-            "float2",
-            (float*)(MaterialInstanceData.get() + 44),
-            2);
+            for (const auto& Variable : Layout)
+            {
+                if (Seen.count(Variable.Name)) continue;
+                // The variable must lie inside the captured constant block.
+                if (uint64_t(CBufferOffset) + Variable.Start + Variable.Columns * 4ull > CBuffersSize) continue;
+                const auto Data = CBuffers.get() + CBufferOffset + Variable.Start;
+                switch (Variable.Type)
+                {
+                case D3D_SVT_BOOL:
+                case D3D_SVT_FLOAT:
+                    Result.Settings.emplace_back(Variable.Name.c_str(), "float", (float*)Data, Variable.Columns);
+                    break;
+                case D3D_SVT_INT:
+                    Result.Settings.emplace_back(Variable.Name.c_str(), "int", (int32_t*)Data, Variable.Columns);
+                    break;
+                case D3D_SVT_UINT:
+                    Result.Settings.emplace_back(Variable.Name.c_str(), "uint", (uint32_t*)Data, Variable.Columns);
+                    break;
+                default:
+                    continue;
+                }
+                Seen.insert(Variable.Name);
+            }
+        }
     }
 
 
@@ -2245,6 +2428,25 @@ std::unique_ptr<XImageDDS> GameBlackOpsCW::LoadXImage(const XImage_t& Image)
         // Try the next mip down
         ImageData = nullptr;
         ResultSize = 0;
+    }
+
+    // (2026-11-29) The packages can hold a SMALLER top mip than the one resident in game memory (Nuketown's
+    // terrain_combined_maps_mp_nuketown6_0_1: 1024 in the packages, the whole 2048 chain loaded in memory). The
+    // larger resident copy wins, read whole or not at all; otherwise the package mip stays as it was.
+    if (ImageData != nullptr && ImageInfo.LoadedMipPtr != 0 && ImageInfo.LoadedMipSize > 0 &&
+        ImageInfo.LoadedMipWidth > LargestWidth && ImageInfo.LoadedMipHeight >= LargestHeight)
+    {
+        uintptr_t ResidentRead = 0;
+        auto Resident = CoDAssets::GameInstance->Read(ImageInfo.LoadedMipPtr, ImageInfo.LoadedMipSize, ResidentRead);
+        if (Resident != nullptr && ResidentRead == ImageInfo.LoadedMipSize)
+        {
+            ImageData = std::make_unique<uint8_t[]>((uint32_t)ResidentRead);
+            std::memcpy(ImageData.get(), Resident, ResidentRead);
+            ResultSize = (uint32_t)ResidentRead;
+            LargestWidth = ImageInfo.LoadedMipWidth;
+            LargestHeight = ImageInfo.LoadedMipHeight;
+        }
+        delete[] Resident;
     }
 
     // Nothing streamed could be served, so fall back to the mip resident in
@@ -2341,7 +2543,12 @@ void GameBlackOpsCW::LoadXModel(const XModelLod_t& ModelLOD, const std::unique_p
     bool HasExtendedVertexInfo = (MeshInfo.StatusFlag & 64) != 0;
 
     // Determine if we need to load the mesh or not (Seems flag == 8 is loaded)
-    if ((MeshInfo.StatusFlag & 0x3F) == 8)
+    // Status 0 with no package key: small props keep their mesh in memory exactly like status 8 (found on
+    // Game Show, 2026-11-26: 17 placed props were written with no triangles because only status 8 was read
+    // from memory and a key of 0 names no package object). The size guard keeps unloaded slots out.
+    const bool InlineStatus0 = (MeshInfo.StatusFlag & 0x3F) == 0 && ModelLOD.LODStreamKey == 0 &&
+        MeshInfo.XModelMeshBufferPtr != 0 && MeshInfo.XModelMeshBufferSize > 0 && MeshInfo.XModelMeshBufferSize < 0x1000000;
+    if ((MeshInfo.StatusFlag & 0x3F) == 8 || InlineStatus0)
     {
         // Result size
         uintptr_t ResultSize = 0;
@@ -2375,6 +2582,23 @@ void GameBlackOpsCW::LoadXModel(const XModelLod_t& ModelLOD, const std::unique_p
     // Continue on success
     if (MeshDataBuffer != nullptr)
     {
+        // Research dump (off unless GREYHOUND_CW_MESH_DUMP names a folder): the raw mesh info header, the
+        // whole mesh buffer and one line per surface, so streams this reader skips can be decoded offline.
+        char DumpRoot[MAX_PATH] = {};
+        if (const DWORD DumpLength = GetEnvironmentVariableA("GREYHOUND_CW_MESH_DUMP", DumpRoot, MAX_PATH); DumpLength > 0 && DumpLength < MAX_PATH)
+        {
+            char Stem[64];
+            std::snprintf(Stem, sizeof(Stem), "\\mesh_%llx", (unsigned long long)ModelLOD.LODStreamInfoPtr);
+            const std::string Base = std::string(DumpRoot) + Stem;
+            std::ofstream(Base + ".info.bin", std::ios::binary | std::ios::trunc).write((const char*)&MeshInfo, sizeof(MeshInfo));
+            std::ofstream(Base + ".buffer.bin", std::ios::binary | std::ios::trunc).write((const char*)MeshDataBuffer.get(), (std::streamsize)MeshDataBufferSize);
+            std::ofstream Surfaces(Base + ".surfaces.txt", std::ios::trunc);
+            for (auto& S : ModelLOD.Submeshes)
+                Surfaces << "flag1=" << (unsigned)S.WeightCounts[0] << " flag2=" << (unsigned)S.WeightCounts[1]
+                         << " vertex_ptr=" << S.VertexPtr << " vertex_count=" << S.VertexCount
+                         << " faces_ptr=" << S.FacesPtr << " face_count=" << S.FaceCount << "\n";
+        }
+
         // Make a reader to begin reading the mesh (Don't close)
         auto MeshReader = MemoryReader((int8_t*)MeshDataBuffer.get(), MeshDataBufferSize, true);
         // The total weighted verticies
@@ -2542,6 +2766,9 @@ void GameBlackOpsCW::LoadXModel(const XModelLod_t& ModelLOD, const std::unique_p
 
 std::string GameBlackOpsCW::LoadStringEntry(uint64_t Index)
 {
+    // Cordycep stores resolved script strings as text; the id is a byte offset.
+    if (ps::state != nullptr)
+        return CoDAssets::GameInstance->ReadNullTerminatedString(ps::state->StringsAddress + Index);
     // Calculate Offset to String (Offsets[3] = StringTable)
     auto Offset = CoDAssets::GameOffsetInfos[5] + (Index * 16);
     // Read Info
@@ -2577,7 +2804,7 @@ void GameBlackOpsCW::PerformInitialSetup()
     auto OurPath = FileSystems::CombinePath(FileSystems::GetApplicationPath(), "oo2core_8_win64.dll");
     // Copy if not exists
     if (!FileSystems::FileExists(OurPath))
-        FileSystems::CopyFile(FileSystems::CombinePath(FileSystems::GetDirectoryName(CoDAssets::GameInstance->GetProcessPath()), "oo2core_8_win64.dll"), OurPath);
+        FileSystems::CopyFile(FileSystems::CombinePath(ps::state != nullptr ? ps::state->GameDirectory : FileSystems::GetDirectoryName(CoDAssets::GameInstance->GetProcessPath()), "oo2core_8_win64.dll"), OurPath);
 }
 
 std::string GameBlackOpsCW::ExportModelPlacements(const std::string& Directory, const std::function<void(uint32_t)>& Progress)

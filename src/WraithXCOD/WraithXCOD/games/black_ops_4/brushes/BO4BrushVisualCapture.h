@@ -88,7 +88,9 @@ bool CaptureBO4BrushVisuals(const PoolsType& Pools,const std::string& Directory,
     const auto InfoPath=FileSystems::CombinePath(Output,"_mat_info"),ImageRoot=FileSystems::CombinePath(Output,"_images");
     FileSystems::CreateDirectory(InfoPath);FileSystems::CreateDirectory(ImageRoot);
     const auto Alias=[](const std::string& Name){
-        std::string Out;for(unsigned char C:Name)Out+=(std::isalnum(C)||C=='_'||C=='-')?char(C):'_';
+        const auto Separator=Name.find_last_of("/\\");
+        const auto Leaf=Separator==std::string::npos?Name:Name.substr(Separator+1);
+        std::string Out;for(unsigned char C:Leaf)Out+=(std::isalnum(C)||C=='_'||C=='-')?char(C):'_';
         return Out;
     };
     std::map<std::string,uint64_t> Aliases;uint32_t Done=0;
@@ -100,19 +102,37 @@ bool CaptureBO4BrushVisuals(const PoolsType& Pools,const std::string& Directory,
         const std::string Name=Resolve(Hash);Row["source_name"]=Name;Row["name_resolved"]=!Name.empty();
         const auto HeaderFile=Strings::Format("material_%llx.bin",Hash);
         if(!Save(HeaderFile,B,312))return Fail("Material header write failed");Row["header_file"]=HeaderFile;
-        std::string Target=Alias(Name);if(Target.empty())Target="source_material_"+Strings::Format("%llx",Hash);
+        std::string Target=Alias(Name);if(Target.empty())Target="xmaterial_"+Strings::Format("%llx",Hash);
         std::string Lower=Strings::ToLower(Target);
         if(Aliases.count(Lower) && Aliases[Lower]!=Hash)Target+="_"+Strings::Format("%llx",Hash);
         Aliases[Strings::ToLower(Target)]=Hash;Row["material"]=Target;
-        Row["name_alias_policy"]=Name.empty()?"Exact original material hash alias; original text name is unresolved. No substitute material or guessed name.":"Filename-safe source-name alias; source identity and hash retained. No substitute visual material.";
+        Row["name_alias_policy"]=Name.empty()?"Exact original material hash alias; original text name is unresolved. No substitute material or guessed name.":"Source basename only; source path prefix removed. Full source identity and hash retained in capture metadata.";
         Row["source_hash_alias"]=Name.empty();
         const uint32_t N=uint8_t(B[0x130]);auto Bindings=N?Stable(U64(B,0x38),uint64_t(N)*32):nullptr;
         if(N && !Bindings){Row["reason"]="material_bindings_unstable";Doc["materials"].push_back(Row);continue;}
         if(N){const auto File=Strings::Format("material_%llx_bindings.bin",Hash);if(!Save(File,Bindings.get(),uint64_t(N)*32))return Fail("Binding write failed");Row["bindings_file"]=File;}
-        XMaterial_t Material(N);Material.MaterialName=Target;Material.MaterialSourceName=Name;
+        // Use the same named-constant reader as model/material exports. Keep
+        // this capture's image aliases; replacing Images would break its paths.
+        const auto SourceMaterial=MaterialAt(P);
+        XMaterial_t Material(N);Material.MaterialName=Target;
+        Material.MaterialSourceName=Name.empty()?SourceMaterial.MaterialName:Name;
+        Material.Settings=SourceMaterial.Settings;
+        Material.SurfaceTypeName=SourceMaterial.SurfaceTypeName;
+        Material.TechsetName=SourceMaterial.TechsetName;
+        Row["surface_type_name"]=Material.SurfaceTypeName;
+        Row["named_settings_count"]=Material.Settings.size();
+        Row["settings_confidence"]=Material.Settings.empty()?"unavailable_or_no_supported_named_constants":"native_named_constant_bindings";
+        Row["color_constants_encoding"]="Native linear float values; no sRGB conversion";
         const auto Tech=U64(B,0x30);auto TechHeader=Tech?Stable(Tech,168):nullptr;
-        if(TechHeader){const auto TH=U64(TechHeader.get(),0)&0xfffffffffffffff;const auto TN=Resolve(TH);Material.TechsetName=TN.empty()?Strings::Format("xtechset_%llx",TH):TN;Row["techset_hash"]=Hex(TH);Row["techset_name"]=TN;}
-        bool Complete=true;
+        if(TechHeader){
+            // Technique identities use all 64 bits, unlike material/image names.
+            const auto TH=U64(TechHeader.get(),0);
+            if(Material.TechsetName.empty())Material.TechsetName=Strings::Format("xtechset_%llx",TH);
+            Row["techset_hash"]=Hex(TH);Row["techset_name"]=Material.TechsetName;
+        }
+        bool Complete=bool(TechHeader);
+        if(!Complete)Row["reason"]="techset_identity_unavailable";
+        std::map<uint32_t,std::vector<nlohmann::json>> UVReferences;
         std::map<std::string,uint64_t> ImageAliases;
         for(uint32_t J=0;J<N;++J){
             const auto T=Bindings.get()+J*32;const auto IP=U64(T,0);
@@ -134,9 +154,27 @@ bool CaptureBO4BrushVisuals(const PoolsType& Pools,const std::string& Directory,
             Row["images"].push_back({{"pointer",Hex(IP)},{"hash",Hex(ImageHash)},{"source_name",ImageName},{"image_name",ImageAlias},
                 {"binding_float4_raw",{BindingUV[0],BindingUV[1],BindingUV[2],BindingUV[3]}},
                 {"semantic",Hex(U32(T,8))},{"width",Width},{"height",Height},{"file","_images/"+Target+"/"+ImageAlias+".png"}});
-            if(U32(T,8)==0xA0AB1041)Row["texture_size"]={Width,Height};
+            if(Semantic==0xA0AB1041)UVReferences[0].push_back(Row["images"].back());
+            else if(Semantic==0xD8BD9CD3)UVReferences[1].push_back(Row["images"].back());
+            else if(Semantic==0x34614347)UVReferences[2].push_back(Row["images"].back());
+            else if(Semantic==0x6D0A6C98 || Semantic==0xE9817F0D)UVReferences[3].push_back(Row["images"].back());
+            else if(Semantic==0x59D30D0F)UVReferences[4].push_back(Row["images"].back());
+            else if(Semantic==0x1ACA7F0E)UVReferences[5].push_back(Row["images"].back());
         }
-        if(!Row.contains("texture_size")){Complete=false;Row["reason"]="diffuse_texture_dimensions_unavailable";}
+        // Pixel UVs need a documented image size, not necessarily a diffuse
+        // texture. Water, emissive-only and glass materials can lack colorMap.
+        // Never bypass an ambiguous higher-priority binding or change a source
+        // image's shader role. BO3 registration must use this same editor size.
+        const auto UVReference=!UVReferences.empty() && UVReferences.begin()->second.size()==1?
+            UVReferences.begin()->second.front():nlohmann::json();
+        const bool HasUVReference=!UVReference.is_null() && UVReference["width"].template get<uint32_t>() && UVReference["height"].template get<uint32_t>();
+        if(HasUVReference){
+            Row["texture_size"]={UVReference["width"],UVReference["height"]};
+            Row["uv_reference_semantic"]=UVReference["semantic"];
+            Row["uv_reference_image_hash"]=UVReference["hash"];
+            Row["uv_reference_policy"]="color_decal_emissive_gloss_normal_v3";
+            Row["uv_reference_scope"]="Original image dimensions for editor pixel UVs only; source semantic unchanged. BO3 material registration must match texture_size; shader conversion is separate.";
+        } else {Row["reason"]="editor_uv_reference_unavailable_or_ambiguous";}
         {
             const auto Destination=FileSystems::CombinePath(ImageRoot,Target);FileSystems::CreateDirectory(Destination);
             CoDAssets::ExportMaterialImageNames(Material,InfoPath);
@@ -158,7 +196,12 @@ bool CaptureBO4BrushVisuals(const PoolsType& Pools,const std::string& Directory,
             const auto Before=IH.get()+IP-I.PoolPtr;
             if(!Now || U64(Now.get(),0x20)!=U64(Before,0x20) || U64(Now.get(),0x30)!=U64(Before,0x30) || std::memcmp(Now.get()+0x64,Before+0x64,8) || Now[0x7D]!=Before[0x7D])Complete=false;
         }
-        Row["status"]=Complete?"complete":"unresolved";if(!Complete && !Row.contains("reason"))Row["reason"]="original_material_dependencies_incomplete_or_changed";Doc["materials"].push_back(Row);
+        Row["dependencies_complete"]=Complete;
+        Row["editor_reference_available"]=HasUVReference;
+        Row["status"]=(Complete && HasUVReference)?"complete":"unresolved";
+        if(!Complete)Row["dependency_reason"]="original_material_dependencies_incomplete_or_changed";
+        if(!Complete && !Row.contains("reason"))Row["reason"]="original_material_dependencies_incomplete_or_changed";
+        Doc["materials"].push_back(Row);
         Progress(10+uint32_t(++Done*10/Materials.size()),"BO4: saving original render materials and images...");
         if(!Publish())return false;
     }

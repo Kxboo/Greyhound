@@ -33,7 +33,8 @@ public:
 
     static bool ExportDiagnostic(int Mode, const std::string& Directory);
 
-    static std::string ExportRadiantBrushes(const std::function<void(uint32_t, const std::string&)>& Progress, bool* Succeeded = nullptr);
+    static std::string ExportRadiantBrushes(const std::function<void(uint32_t, const std::string&)>& Progress,
+        bool* Succeeded = nullptr, bool EditableBo3 = false, bool SourceOnly = false);
 
     static std::string ExportModelPlacements(const std::string& Directory, const std::function<void(uint32_t)>& Progress);
 

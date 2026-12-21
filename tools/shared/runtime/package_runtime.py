@@ -48,6 +48,20 @@ def main():
             package_name = 'pillow' if name == 'PIL' else name
             if child.name==name or child.name==package_name+'.libs' or (child.name.startswith(package_name+'-') and child.name.endswith('.dist-info')):
                 shutil.copytree(child,packages/child.name,dirs_exist_ok=True,ignore=shutil.ignore_patterns('__pycache__','tests'))
+    # The plug-ins' own packages, REQUIRED so every user has them out of the box (never "taken when the developer has them": a release
+    # without them broke silently): pydelatin (the TIN terrain builder of the Cold War to BO3 plug-in), meshoptimizer (the Map Kit viewer's
+    # distance tiers). Every file its own RECORD lists is copied, so its compiled module and the DLL it brings come along.
+    import importlib.metadata as _md
+    for name in ('pydelatin','meshoptimizer'):
+        try:dist=_md.distribution(name)
+        except _md.PackageNotFoundError:
+            raise SystemExit(f'{name} is not installed in the Python packaging the runtime ({sys.executable}): every user needs it out of the box. '
+                             f'Install it there (python -m pip install {name}) and package again.')
+        for f in dist.files or []:
+            src=Path(dist.locate_file(f)).resolve()
+            if src.is_file() and '__pycache__' not in src.parts and src.is_relative_to(Path(dist.locate_file('')).resolve()):
+                d=packages/Path(str(f));d.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(src,d)
+        versions[name]=dist.version
     # Isolate the runtime from the user's Python installation and environment.
     (runtime/f'python{sys.version_info.major}{sys.version_info.minor}._pth').write_text('.\nDLLs\nLib\nLib/site-packages\n',encoding='utf-8')
     files={name:hashlib.sha256((dest/name).read_bytes()).hexdigest() for name in sorted(installed)}

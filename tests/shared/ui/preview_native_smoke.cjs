@@ -41,7 +41,7 @@ if ($previewWindow -eq [IntPtr]::Zero -or $previewProcess -ne ${nativePid}) { th
     Bridge.on("preview.status", d => previewSmoke.statuses.push(d)); Bridge.on("preview.chunk", () => previewSmoke.chunks++);
     chrome.webview.addEventListener("sharedbufferreceived", e => { const d = typeof e.additionalData === "string" ? JSON.parse(e.additionalData) : e.additionalData; if (d?.type === "preview") { previewSmoke.shared++; previewSmoke.sharedTransfers.add(d.manifest.transferId); } });
   });
-  await page.evaluate(() => setSettings({ showxmodel: "true", showximage: "true" }));
+  await page.evaluate(() => setSettings({ showxmodel: "true", showximage: "true", previewlayout: "split" }));
   if (!await page.evaluate(() => S.loaded)) await page.evaluate(() => Bridge.call("game.load"));
   await page.waitForFunction(() => S.loaded && !S.loading, null, { timeout: 120000 });
   report.game = await page.evaluate(() => S.game);

@@ -27,6 +27,14 @@ CLIP_TOOLS = {'clip','clip_player','clip_ai','clip_full','clip_nosight','clip_sl
     'clip_vehicle','clip_novehicle','clip_player_vehicle','clip_utility',
     'clip_playervehicle_only','clip_player_playervehicle','clip_missile_no_player',
     'clip_nosight_novehicle'}
+# Measured BO4 declaration tuples (fields +8, +12, +16, +20). Mansion's
+# captured native mask-1 callback retains baseline hits with these modifiers;
+# the saved IX native baseline repair includes all three modifier combinations.
+# This is deliberately not a general "contents & 1" fallback.
+BASELINE_RENDER_MODIFIERS = {
+    'detail': (0, 0, 0x08000000, 0),
+    'depthPrime': (0, 0, 0x00100000, 0),
+}
 
 
 class Types:
@@ -193,8 +201,48 @@ class Types:
         self.cache[key] = result
         return result
 
+    def choose_editable(self, contents, surfaces):
+        """Keep proven baseline solidity separately from source visual identity.
 
-def build(root, reference, flag_probe=None):
+        Mansion native trace evidence establishes bit 0x1 baseline solids with
+        detail/depthPrime modifiers; each modifier requires its measured captured
+        declaration. Other bits (glass/water/clip/unknowns) are not promoted.
+        caulk_shadow supplies solidity, not original impact or shader response.
+        """
+        result = self.choose(contents, surfaces)
+        modifiers = {name: fields[2] for name, fields in BASELINE_RENDER_MODIFIERS.items()
+                     if self.declarations.get(name) == fields}
+        modifier_mask = 0
+        for bit in modifiers.values():
+            modifier_mask |= bit
+        if ((contents & ~modifier_mask) != 1 or not result['visual_required'] or
+                result['source_collision_properties'] or
+                set(result['contents_names']) - set(modifiers) or
+                'nonSolid' in result['surface_names_common'] or
+                'caulk_shadow' not in self.by_name):
+            return result
+        props = self.by_name['caulk_shadow']['properties']
+        if props.get('nonSolid') == '1' or any(props.get(n) == '1' for n in CLIP_NAMES):
+            raise ValueError('Baseline stock tool has incompatible collision properties')
+        flags = {n for n in self.surface if props.get(n) == '1'}
+        source = set(result['surface_names_common'])
+        added, omitted = sorted(flags-source), sorted(source-flags)
+        component = dict(material='caulk_shadow', brush_contents=[], collision_properties=[],
+            surface_type=props.get('surfaceType'), added_surface_properties=added,
+            omitted_surface_properties=omitted)
+        return dict(result, material='caulk_shadow', role='baseline_solids', visual_required=False,
+            collision_components=[component], selected_stock_tools=['caulk_shadow'],
+            target_surface_type=props.get('surfaceType'), added_surface_properties=added,
+            omitted_surface_properties=omitted, status='BASELINE_SOLID_ONLY',
+            surface_mapping_status='BASELINE_RESPONSE_NOT_PRESERVED',
+            original_visual_required=True,
+            baseline_contents_bit='0x1',
+            baseline_render_modifiers=sorted(name for name, bit in modifiers.items() if contents & bit),
+            baseline_modifier_mask=hex(contents & modifier_mask),
+            scope='Native bit 0x1 solidity only; proven detail/depthPrime modifiers do not supply target shading or surface response')
+
+
+def build(root, reference, flag_probe=None, editable=False):
     root = Path(root); probe = json.loads((root/'world_pools_probe.json').read_text())
     supplement=None
     if flag_probe is not None:
@@ -218,12 +266,14 @@ def build(root, reference, flag_probe=None):
     for b in meta['brushes']:
         ids = list(b['axial_material_u16'])
         if b['side_count']:
-            ids.extend(map(int, sides[b['side_start']:b['side_start']+b['side_count'], 4]))
+            # Native traces address the low u16; upper bits remain raw evidence.
+            ids.extend(int(v) & 0xffff for v in sides[b['side_start']:b['side_start']+b['side_count'], 4])
         if not ids or max(ids) >= len(filters): raise ValueError('Uncaptured side filter index')
         union = int(np.bitwise_or.reduce(filters[ids, 1]))
         if union != int(b['contents_raw'], 16):
             raise ValueError(f"BO4 filter union disagrees with brush {b['index']}")
-        choice = types.choose(union, list(map(int, filters[ids, 0])))
+        chooser = types.choose_editable if editable else types.choose
+        choice = chooser(union, list(map(int, filters[ids, 0])))
         rows.append(dict(choice, brush_index=b['index'], filter_indices=ids))
     clip_rows=[r for r in rows if r['role']=='clips']
     result = dict(schema='greyhound-bo4-brush-types-v2', rows=rows,

@@ -1,4 +1,9 @@
 #include <conio.h>
+#include <io.h>
+#include <fcntl.h>
+#include <share.h>
+#include <sys/stat.h>
+#include <iostream>
 #include <cstdarg>
 #include <vector>
 #include <stdio.h>
@@ -28,6 +33,8 @@
 // Settings manager
 #include "SettingsManager.h"
 #include "cli/AssetCli.h"
+#include "cli/PluginHost.h"
+#include "exporters/CWMaterialExport.h"
 #include "assets/CoDAssets.h"
 #include "games/cold_war/reader/GameBlackOpsCW.h"
 #include "games/black_ops_4/reader/GameBlackOps4.h"
@@ -120,9 +127,13 @@ static void CleanupFilesystem()
     FileSystems::DeleteDirectory(FileSystems::CombinePath(CurrentPath, "Temp"));
 }
 
+// a headless run (serve, assets, superterrain, placements, plugin): no one is watching it, so a crash must not wait on a dialog
+// box (the caller would hang until someone clicks OK); the dump is still written and the caller sees the process end
+static bool g_Headless = false;
+
 LONG WINAPI MyUnhandledExceptionFilter(EXCEPTION_POINTERS* ExceptionInfo)
 {
-    MessageBoxA(NULL, "Greyhound has encountered a fatal error and must close.\n\nA dump file will be written to where Greyhound's exe is located, please provide this and as much information as you can when reporting this crash.", "Greyhound", MB_OK | MB_ICONERROR);
+    if (!g_Headless) MessageBoxA(NULL, "Greyhound has encountered a fatal error and must close.\n\nA dump file will be written to where Greyhound's exe is located, please provide this and as much information as you can when reporting this crash.", "Greyhound", MB_OK | MB_ICONERROR);
     
     HANDLE hFile = CreateFile(
         L"crash_dump.dmp",
@@ -214,6 +225,7 @@ namespace
         bool SweepPools = false;
         std::vector<uint64_t> PeekAddresses;
         uint32_t PeekBytes = 512;
+        uint32_t DumpLimit = 4096;          // --dump-limit: asset records per --dump-pool (2026-11-30: vehicle assemblies were past the first 4096)
         bool ExportAll = false;
 
         for (int i = 2; i < argc; i++)
@@ -245,6 +257,8 @@ namespace
                 PeekAddresses.push_back(strtoull(argv[++i], nullptr, 0));
             else if (strcmp(argv[i], "--peek-bytes") == 0 && i + 1 < argc)
                 PeekBytes = (uint32_t)strtoul(argv[++i], nullptr, 0);
+            else if (strcmp(argv[i], "--dump-limit") == 0 && i + 1 < argc)
+                DumpLimit = (uint32_t)strtoul(argv[++i], nullptr, 0);
             else if (strcmp(argv[i], "--sweep-pools") == 0)
                 SweepPools = true;
             else if (strcmp(argv[i], "--dump-pool") == 0 && i + 1 < argc)
@@ -278,7 +292,7 @@ namespace
             return 1;
         }
         CliPrint("attaching to the game...");
-        const auto Found = CoDAssets::BeginGameMode();
+        const auto Found = CliGame::Attach();
         if (Found != FindGameResult::Success)
         {
             CliPrint("attach failed: %s", FindGameResultText(Found));
@@ -292,7 +306,7 @@ namespace
         if (Placements)
         {
             const auto Directory=ExportRun::Reserve("placements","run");
-            if (Directory.empty()) { CoDAssets::CleanUpGame(); return 4; }
+            if (Directory.empty()) { CliGame::Release(); return 4; }
             std::string Status;
             try {
                 const auto Progress=[](uint32_t) {};
@@ -302,7 +316,7 @@ namespace
             } catch (const std::exception& E) { Status=std::string("Placement export failed: ")+E.what(); }
             CliPrint("%s",Status.c_str()); CliPrint("output: %s",Directory.c_str());
             const bool Okay=Status.find("Complete")==0 || Status.find("Static export: ")==0;
-            CoDAssets::CleanUpGame(); return Okay ? 0 : 4;
+            CliGame::Release(); return Okay ? 0 : 4;
         }
 
         std::vector<CoDAsset_t*> Terrains;
@@ -333,7 +347,7 @@ namespace
             if (CoDAssets::GameID != SupportedGames::BlackOpsCW)
             {
                 CliPrint("These memory research commands support Black Ops Cold War only.");
-                CoDAssets::CleanUpGame(); return 2;
+                CliGame::Release(); return 2;
             }
             auto Root = FileSystems::CombinePath(CoDAssets::ExportRoot(), "_research_sessions");
             FileSystems::CreateDirectory(Root);
@@ -344,7 +358,7 @@ namespace
             if (!CreateDirectoryA(ResearchPath.c_str(), nullptr))
             {
                 CliPrint("Cannot create a NEW research session.");
-                CoDAssets::CleanUpGame(); return 4;
+                CliGame::Release(); return 4;
             }
             ResearchSession = {{"schema", "superterrain-memory-session-v1"}, {"read_only", true},
                 {"process_id", GetProcessId(CoDAssets::GameInstance->GetCurrentProcess())},
@@ -377,7 +391,7 @@ namespace
                     Ok ? Path.c_str() : "unreadable", Name.c_str());
             }
             AllOk = SaveResearchSession() && AllOk;
-            CoDAssets::CleanUpGame();
+            CliGame::Release();
             return AllOk ? 0 : 4;
         }
 
@@ -394,7 +408,7 @@ namespace
                 {"file", Path}, {"report_written", Out.good()}, {"complete_pool_contents", false}});
             const bool Ok = SaveResearchSession() && Out.good();
             CliPrint("swept pools -> %s", Path.c_str());
-            CoDAssets::CleanUpGame();
+            CliGame::Release();
             return Ok ? 0 : 4;
         }
 
@@ -409,10 +423,10 @@ namespace
                     ResearchPath,
                     Strings::Format("pool_%03X.bin", PoolIndex));
                 const bool Ok = GameBlackOpsCW::DumpAssetPool(
-                    PoolIndex, DumpPath, 4096);
+                    PoolIndex, DumpPath, DumpLimit);
                 AllOk = AllOk && Ok;
                 ResearchSession["results"].push_back({{"operation", "dump_pool"}, {"pool", PoolIndex},
-                    {"file", DumpPath}, {"legacy_header_limit", 4096}, {"export_call_succeeded", Ok}});
+                    {"file", DumpPath}, {"legacy_header_limit", DumpLimit}, {"export_call_succeeded", Ok}});
                 CliPrint("  pool 0x%X -> %s", PoolIndex,
                     Ok ? DumpPath.c_str() : "unavailable");
                 const std::string Arrays = GameBlackOpsCW::DumpAssetArrays(
@@ -421,7 +435,7 @@ namespace
                     CliPrint("%s", Arrays.c_str());
             }
             AllOk = SaveResearchSession() && AllOk;
-            CoDAssets::CleanUpGame();
+            CliGame::Release();
             return AllOk ? 0 : 4;
         }
 
@@ -443,13 +457,13 @@ namespace
             const bool Ok = SaveResearchSession() && Output.good();
             CliPrint("%s", Report.c_str());
             CliPrint("wrote %s", ReportPath.c_str());
-            CoDAssets::CleanUpGame();
+            CliGame::Release();
             return Ok ? 0 : 4;
         }
 
         if (ListOnly)
         {
-            CoDAssets::CleanUpGame();
+            CliGame::Release();
             return Terrains.empty() ? 3 : 0;
         }
 
@@ -463,7 +477,7 @@ namespace
         if (Selected.empty())
         {
             CliPrint("nothing selected; pass --all or --name <substring>");
-            CoDAssets::CleanUpGame();
+            CliGame::Release();
             return 3;
         }
 
@@ -493,7 +507,7 @@ namespace
             }
         }
 
-        CoDAssets::CleanUpGame();
+        CliGame::Release();
         CliPrint("done; %d terrain exports failed", Failures);
         if (TerrainFinalizationFailed)
             return 5;
@@ -529,6 +543,28 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
         int argc = __argc;
         char** argv = __argv;
 #endif
+        if (argc > 1)
+            for (const char* Headless : { "serve", "assets", "superterrain", "placements", "plugin" })
+                if (strcmp(argv[1], Headless) == 0) g_Headless = true;
+        // `Greyhound.exe plugin bo3-package FOLDER [FOLDER ...] [--images FOLDER]`: the hand-off the window's "Export for Black Ops 3"
+        // switch uses, for folders that were exported earlier. Waits for the cold-war-bo3-materials plugin and prints where the
+        // drag-and-drop package is. No game attach, no window.
+        if (argc > 3 && strcmp(argv[1], "plugin") == 0 && strcmp(argv[2], "bo3-package") == 0)
+        {
+            std::vector<std::string> Folders, ImageRoots;
+            for (int I = 3; I < argc; ++I)
+            {
+                if (strcmp(argv[I], "--images") == 0 && I + 1 < argc) { ImageRoots.push_back(argv[++I]); continue; }
+                Folders.push_back(argv[I]);
+            }
+            std::string Package;
+            const auto Problem = CWMaterialExport::Run(Folders, ImageRoots, false, &Package);
+            PluginHost::Say(nlohmann::json{ {"schema", "greyhound-bo3-package-v1"}, {"package", Package}, {"problem", Problem} }.dump());
+            return Package.empty() ? 1 : 0;
+        }
+        // Plugin host: `Greyhound.exe plugin list|info|check|run|path`. No game attach, no window.
+        if (argc > 1 && strcmp(argv[1], "plugin") == 0)
+            return PluginHost::RunCli(argc, argv);
         const bool HeadlessCommand = argc > 1 &&
             (strcmp(argv[1], "superterrain") == 0 || strcmp(argv[1], "assets") == 0 || strcmp(argv[1], "placements") == 0);
         const std::map<std::string, std::string> DefaultSettings = {
@@ -540,10 +576,10 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
             { "sortbydetails", "false" },
             { "createxassetlog", "false" },
             { "exportmodelimg", "true" },
-            { "exportalllods", "false" },
+            { "exportalllods", "true" },
             { "exporthitbox", "false" },
-            { "exportvtxcolor", "false" },
-            { "exportimgnames", "false"},
+            { "exportvtxcolor", "true" },
+            { "exportimgnames", "true"},
             { "mdlmtlfolders", "true"},
             { "skipprevmodel", "true"},
             { "skipprevimg", "true"},
@@ -577,6 +613,8 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
             { "showxdecals", "false" },
             { "decalplacements", "false" },
             { "exportgdt_bo3", "true" },
+            { "export_bo3_ready", "false" },
+            { "bo3_ready_restore", "" },
             { "exportgdt_waw", "false" },
             { "cleargdt_exit", "true" },
             { "overwrite_gdt", "true" },
@@ -584,6 +622,117 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
             { "match_game_lod_index", "false" },
             { "remove_mdl_basename", "false" }
         };
+        // `Greyhound.exe serve`: one process for many headless commands. Each line on stdin is a JSON request
+        //     {"argv": ["assets", "list", ...], "stdout": "<file>", "stderr": "<file>"}      or      {"quit": true}
+        // The command runs exactly as `Greyhound.exe <argv...>` would (settings reset to the headless defaults first), its output
+        // goes to the two files, and one JSON line answers on stdout: {"exit": N, "ms": T, "reused": bool}.
+        // The game attach, the name database and the asset list are KEPT between commands (CliGame in AssetCli.h): that is
+        // what every separate call paid (~30 s). A changed load setting or a game that is gone makes a new attach.
+        if (argc > 1 && strcmp(argv[1], "serve") == 0)
+        {
+            const auto ResetSettings = [&]()
+            {
+                SettingsManager::LoadTransientSettings(DefaultSettings);
+                const auto SavedExportRoot = SettingsManager::ReadSavedSetting("greyhound", "exportroot");
+                if (!SavedExportRoot.empty())
+                    SettingsManager::SetSetting("exportroot", SavedExportRoot);
+                CoDAssets::VerifiedHashes = false;
+            };
+            ResetSettings();
+            if (!WraithX::InitializeAPI(true))
+            {
+                printf("{\"serve\": \"failed\", \"why\": \"initializing Greyhound\"}\n");
+                fflush(stdout);
+                return 1;
+            }
+            CliGame::SetServing(true);
+            _setmode(_fileno(stdin), _O_BINARY);
+            const int Out0 = _dup(_fileno(stdout)), Err0 = _dup(_fileno(stderr));          // the answer channel, kept aside
+            const auto Answer = [&](const nlohmann::json& J)
+            {
+                const auto Text = J.dump() + "\n";
+                _write(Out0, Text.data(), (unsigned)Text.size());
+            };
+            Answer({ {"serve", "ready"}, {"pid", (uint32_t)GetCurrentProcessId()} });
+            std::string Line;
+            while (std::getline(std::cin, Line))
+            {
+                while (!Line.empty() && (Line.back() == '\r' || Line.back() == '\n')) Line.pop_back();
+                if (Line.empty()) continue;
+                nlohmann::json Req;
+                try { Req = nlohmann::json::parse(Line); }
+                catch (...) { Answer({ {"exit", 1}, {"error", "the request is not JSON"} }); continue; }
+                if (Req.value("quit", false)) break;
+                std::vector<std::string> Args = { "Greyhound.exe" };
+                for (const auto& A : Req.value("argv", nlohmann::json::array())) Args.push_back(A.get<std::string>());
+                std::vector<char*> Argv;
+                for (auto& A : Args) Argv.push_back(A.data());
+                Argv.push_back(nullptr);
+                const auto OutPath = Req.value("stdout", std::string()), ErrPath = Req.value("stderr", std::string());
+                int FOut = -1, FErr = -1;
+                _sopen_s(&FOut, OutPath.c_str(), _O_WRONLY | _O_CREAT | _O_TRUNC | _O_BINARY, _SH_DENYNO, _S_IREAD | _S_IWRITE);
+                _sopen_s(&FErr, ErrPath.c_str(), _O_WRONLY | _O_CREAT | _O_TRUNC | _O_BINARY, _SH_DENYNO, _S_IREAD | _S_IWRITE);
+                if (FOut < 0 || FErr < 0)
+                {
+                    if (FOut >= 0) _close(FOut);
+                    if (FErr >= 0) _close(FErr);
+                    Answer({ {"exit", 1}, {"error", "could not open the output files"} });
+                    continue;
+                }
+                fflush(stdout); fflush(stderr); std::cout.flush(); std::cerr.flush();
+                _dup2(FOut, _fileno(stdout)); _dup2(FErr, _fileno(stderr));
+                SetStdHandle(STD_OUTPUT_HANDLE, (HANDLE)_get_osfhandle(_fileno(stdout)));
+                SetStdHandle(STD_ERROR_HANDLE, (HANDLE)_get_osfhandle(_fileno(stderr)));
+                ResetSettings();
+                for (size_t I = 1; I < Args.size(); I++)
+                    if (Args[I] == "verifiedhashes") CoDAssets::VerifiedHashes = true;
+                // the caller's environment for this command ("env": {"NAME": "value" or "" to unset}), as a separate process would get it
+                std::vector<std::pair<std::string, std::string>> EnvBefore;
+                // kept in a variable: .items() of the temporary that value() returns points at freed memory once that
+                // temporary is gone (it crashed in serve on 2026-11-27, json iter_impl::operator++ on freed memory)
+                const nlohmann::json Env = Req.contains("env") && Req["env"].is_object() ? Req["env"] : nlohmann::json::object();
+                for (const auto& [K, V] : Env.items())
+                {
+                    char* Old = nullptr; size_t OldLen = 0;
+                    _dupenv_s(&Old, &OldLen, K.c_str());
+                    EnvBefore.emplace_back(K, Old ? std::string(Old) : std::string());
+                    free(Old);
+                    const auto Value = V.is_string() ? V.get<std::string>() : std::string();
+                    _putenv_s(K.c_str(), Value.c_str());
+                    SetEnvironmentVariableA(K.c_str(), Value.empty() ? nullptr : Value.c_str());
+                }
+                const auto Started = std::chrono::steady_clock::now();
+                int Code = 1;
+                std::string Problem;
+                try
+                {
+                    const int N = (int)Args.size();
+                    if (N > 1 && Args[1] == "assets") Code = AssetCli::Run(N, Argv.data());
+                    else if (N > 1 && (Args[1] == "superterrain" || Args[1] == "placements")) Code = RunSuperTerrainCli(N, Argv.data());
+                    else { Problem = "serve runs assets, superterrain and placements commands"; Code = 1; }
+                }
+                catch (const std::exception& E) { Problem = E.what(); Code = 99; CliGame::ForceRelease(); }
+                catch (...) { Problem = "unknown exception"; Code = 99; CliGame::ForceRelease(); }
+                fflush(stdout); fflush(stderr); std::cout.flush(); std::cerr.flush();
+                _dup2(Out0, _fileno(stdout)); _dup2(Err0, _fileno(stderr));
+                SetStdHandle(STD_OUTPUT_HANDLE, (HANDLE)_get_osfhandle(_fileno(stdout)));
+                SetStdHandle(STD_ERROR_HANDLE, (HANDLE)_get_osfhandle(_fileno(stderr)));
+                _close(FOut); _close(FErr);
+                for (const auto& [K, V] : EnvBefore)
+                {
+                    _putenv_s(K.c_str(), V.c_str());
+                    SetEnvironmentVariableA(K.c_str(), V.empty() ? nullptr : V.c_str());
+                }
+                nlohmann::json Reply = { {"exit", Code}, {"reused", CliGame::LastAttachReused()},
+                    {"attach_s", CliGame::LastAttachSeconds()}, {"attaches", CliGame::AttachCount()},
+                    {"ms", std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - Started).count()} };
+                if (!Problem.empty()) Reply["error"] = Problem;
+                Answer(Reply);
+            }
+            CliGame::ForceRelease();
+            WraithX::ShutdownAPI(true);
+            return 0;
+        }
         if (HeadlessCommand)
         {
             SettingsManager::LoadTransientSettings(DefaultSettings);
@@ -613,7 +762,12 @@ int APIENTRY WinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
                 CliPrint("a fatal error occured while initializing Greyhound");
                 return -1;
             }
-            const int CliResult = RunSuperTerrainCli(argc, argv);
+            // Never die silently: an uncaught exception used to end the process with
+            // 0xE06D7363 and no message at all.
+            int CliResult = 99;
+            try { CliResult = RunSuperTerrainCli(argc, argv); }
+            catch (const std::exception& E) { CliPrint("FAILED: %s", E.what()); CliGame::ForceRelease(); }
+            catch (...) { CliPrint("FAILED: unknown exception"); CliGame::ForceRelease(); }
             WraithX::ShutdownAPI(true);
             return CliResult;
         }

@@ -164,6 +164,7 @@ XModelLod_t::XModelLod_t(uint16_t SubmeshCount)
     // Defaults
     LodDistance = 100.0f;
     LodMaxDistance = 200.0f;
+    LodFarDistance = 0.0f;
     LODStreamKey = 0;
     LODStreamInfoPtr = 0;
 }
@@ -187,6 +188,7 @@ XModel_t::XModel_t(uint16_t LodCount)
     BaseMatriciesPtr = 0;
     BoneInfoPtr = 0;
     IsModelStreamed = false;
+    LodScale = 0.0f;
 }
 
 CoDModel_t::CoDModel_t()
@@ -319,6 +321,7 @@ CoDSound_t::CoDSound_t()
     Length = 0;
     IsLocalized = false;
     DataType = SoundDataTypes::WAV_WithHeader;
+    SourceHash = 0;
     // Set type
     AssetType = WraithAssetType::Sound;
     // Size

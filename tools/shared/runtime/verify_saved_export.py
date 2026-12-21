@@ -37,6 +37,23 @@ def verify(report_path):
     if not prefabs:
         raise ValueError('Report contains no prefab inventory')
     embedded = report.get('embedded_data', {})
+    workflow = report.get('editable_workflow')
+    if workflow is not None:
+        if (workflow.get('status') != 'exported_with_review' or
+                workflow.get('source_accounting_verified') is not True or
+                workflow.get('placement_values_verified') is not True):
+            raise ValueError('Editable workflow did not complete placement verification')
+        required = {'metadata/editable_workflow.json', 'placements/static_models.json', 'placements/instanced_models.json', 'placements/dynamic_review.json',
+                    'placements/spline_models.json', 'placements/review_models.json',
+                    'placements/unique_models.json', 'placements/source/static_models.json',
+                    'placements/source/placement_report.json', 'START_HERE.txt'}
+        if not required.issubset(embedded):
+            raise ValueError('Editable workflow omits sealed placement evidence')
+        for directory in ('placements', 'prefabs/placements', 'prefabs/masters'):
+            folder = root/directory
+            if folder.is_dir() and any(p.relative_to(root).as_posix() not in embedded
+                                      for p in folder.rglob('*') if p.is_file()):
+                raise ValueError('Editable workflow contains untracked placement or master files')
     if schema == 'greyhound-bo4-brush-export-v2':
         required = {'metadata/' + name for name in (
             'collision_metadata.json', 'model_physics_metadata.json', 'material_assignments.json',

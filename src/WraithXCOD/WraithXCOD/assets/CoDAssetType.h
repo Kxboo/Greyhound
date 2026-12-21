@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <memory>
 
 // We need the WraithAsset type
 #include "WraithAsset.h"
@@ -203,6 +204,9 @@ public:
 
     // The datatype for this entry
     SoundDataTypes DataType;
+    // (2026-12-06) The game's hash of the full file name (Cold War: 60 bits), 0 when the reader does not keep it. Many Cold War sound files
+    // share a short name (745 names, 2-11 files each), so a sound is picked exactly by this hash: --name xsound_<hex> or #<hex>.
+    uint64_t SourceHash;
 
     // Compares the asset to this one, if compare details is enabled, they are used if the assets are the same type.
     bool Compare(const CoDAsset_t* candidate, const AssetCompareMethod compareMethod) const;
@@ -363,10 +367,12 @@ struct XModelLod_t
     // A pointer used for the stream mesh info
     uint64_t LODStreamInfoPtr;
 
-    // The distance this lod displays at
+    // The distance this lod displays at (Cold War: the level's typical triangle area, not a distance; see LodFarDistance)
     float LodDistance;
     // The max distance this lod displays at
     float LodMaxDistance;
+    // Cold War: the farthest distance (inches) the game draws this level at, from the model header; 0 = not known
+    float LodFarDistance;
 };
 
 struct XModel_t
@@ -418,6 +424,9 @@ struct XModel_t
 
     // A list of lods per this model
     std::vector<XModelLod_t> ModelLods;
+
+    // Cold War: the model's LOD scale from its header (already part of each level's LodFarDistance); 0 = not known
+    float LodScale;
 };
 
 // Types of key data
@@ -468,6 +477,9 @@ struct XAnim_t
     uint64_t DataBytesPtr;
     // A pointer to animation short size data
     uint64_t DataShortsPtr;
+    // Keeps a ProcessReader overlay (streamed key data mapped at the data pointers) alive while this
+    // animation is translated; releasing it unregisters the overlay.
+    std::shared_ptr<void> LocalDataOverlay;
     // A pointer to animation integer size data
     uint64_t DataIntsPtr;
 

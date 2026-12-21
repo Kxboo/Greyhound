@@ -48,6 +48,17 @@ foreach ($runtimeRoot in $runtimeRoots) {
 
     $runtimeTools = Join-Path $runtimeRoot "tools"
     New-Item -ItemType Directory -Path $runtimeTools -Force | Out-Null
+    # Plugins (plugins\<id>\plugin.json, see docs\plugins.md) ship in a plugins folder beside Greyhound.exe.
+    $pluginSource = Join-Path $PSScriptRoot "plugins"
+    if (Test-Path -LiteralPath $pluginSource) {
+        $pluginTarget = Join-Path $runtimeRoot "plugins"
+        if ([IO.Path]::GetFullPath($pluginSource) -ne [IO.Path]::GetFullPath($pluginTarget)) {
+            # (2026-12-21) backups (*.before_*, _backup_*) stay in the source: they were copied beside Greyhound.exe and kept there
+            robocopy $pluginSource $pluginTarget /E /XD cache target __pycache__ exports _backup_* /XF *.log *.before_* /NJH /NJS /NDL /NFL /NP | Out-Null
+            if ($LASTEXITCODE -ge 8) { throw "Copying plugins failed for $runtimeRoot" }
+            $global:LASTEXITCODE = 0
+        }
+    }
     # The packager stages the same game/task hierarchy used in the source tree.
 }
 

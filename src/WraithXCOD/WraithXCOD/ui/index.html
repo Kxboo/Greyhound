@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Greyhound</title>
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="appearance.css">
 </head>
 <body>
 
@@ -57,8 +58,9 @@
 
     <nav class="nav" id="nav">
       <button data-page="library" class="active"><svg><use href="#i-library"/></svg><span>Library</span></button>
-      <button data-page="tools"><svg><use href="#i-map"/></svg><span>Placements</span></button>
+      <button data-page="tools"><svg><use href="#i-map"/></svg><span>Map export</span></button>
       <div class="sep"></div>
+      <button data-page="server"><svg><use href="#i-pulse"/></svg><span>Server</span></button>
       <button data-page="settings"><svg><use href="#i-sliders"/></svg><span>Settings</span></button>
       <button data-page="diagnostics"><svg><use href="#i-pulse"/></svg><span>Diagnostics</span></button>
     </nav>
@@ -71,6 +73,7 @@
       <div class="links">
         <a data-url="wiki">Wiki</a>
         <a data-action="about">About</a>
+        <a data-action="updates" id="updatesLink" title="Check for a newer Greyhound release">Updates</a>
       </div>
     </div>
   </aside>
@@ -101,14 +104,16 @@
         </div>
         <button class="btn primary" id="btnLoad"><svg><use href="#i-play"/></svg>Load game</button>
         <button class="btn" id="btnOpenFile"><svg><use href="#i-file"/></svg>Open file</button>
+        <select id="offlineMap" class="offline-select" aria-label="Offline map" title="Read a Black Ops 4 map straight from the game's files. The game does not need to run."><option value="">Offline map…</option></select>
         <button class="btn ghost" id="btnClear" disabled title="Unload the current game or file"><svg><use href="#i-x"/></svg>Unload</button>
-        <button class="btn" id="btnPreview" disabled title="Preview the focused model, image, or terrain"><svg><use href="#i-cube"/></svg>Preview</button>
+        <button class="btn" id="btnPreview" disabled title="Inspect the selected model, image, or terrain"><svg><use href="#i-cube"/></svg>Inspect</button>
       </div>
 
       <div class="library-layout-bar hidden" id="layoutBar">
         <span>Library</span>
         <div class="layout-switch" role="group" aria-label="Library layout">
-          <button data-layout="list" aria-pressed="true">List</button>
+          <button data-layout="grid" aria-pressed="true">Grid</button>
+          <button data-layout="list" aria-pressed="false">List</button>
           <button data-layout="split" aria-pressed="false">Split</button>
           <button data-layout="viewer" aria-pressed="false">Viewer</button>
         </div>
@@ -121,7 +126,7 @@
         <div class="empty">
           <div class="hero"><svg><use href="#i-hound"/></svg></div>
           <h2>Nothing loaded yet</h2>
-          <p>Greyhound reads assets straight out of a running Call of Duty, or from a game package file on disk.</p>
+          <p>Greyhound reads assets straight out of a running Call of Duty, or from a game package file on disk. For Black Ops 4 you can also pick an <b>Offline map</b> above: it is read from the game's files, with the game closed.</p>
           <div class="actions">
             <button class="btn primary" data-click="btnLoad"><svg><use href="#i-play"/></svg>Load game</button>
             <button class="btn" data-click="btnOpenFile"><svg><use href="#i-file"/></svg>Open file…</button>
@@ -144,7 +149,15 @@
       </div>
 
       <!-- table -->
-      <div class="library-workspace hidden" id="libraryWorkspace" data-layout="list">
+      <div class="library-workspace hidden" id="libraryWorkspace" data-layout="grid">
+      <section class="model-library" id="modelLibrary" aria-label="Rendered asset library">
+        <div class="library-grid-toolbar">
+          <div><strong id="libraryRange">Asset library</strong><span id="libraryProgress" role="status">Scroll to browse</span></div>
+        </div>
+        <div class="library-grid" id="libraryGrid" aria-label="Assets"></div>
+        <div class="library-grid-empty hidden" id="libraryGridEmpty">No assets match your search.</div>
+        <div class="library-grid-hint">Click to select · Ctrl-click to select several · Double-click or Inspect for a closer look</div>
+      </section>
       <div class="library-list" id="libraryList">
         <div id="viewerSearchSlot"></div>
       <div class="table-wrap hidden" id="libTable">
@@ -159,7 +172,7 @@
       </div>
       <div id="previewDivider" class="preview-divider" role="separator" aria-label="Resize asset list" aria-orientation="vertical" tabindex="0" aria-valuemin="20" aria-valuemax="75" aria-valuenow="50"></div>
       <section class="preview-panel" id="previewPanel" aria-label="Asset preview">
-        <div class="preview-head"><div class="preview-title" id="previewName">Asset preview</div><button class="btn sm" id="previewPopout">Pop out</button></div>
+        <div class="preview-head"><button class="btn sm" id="previewLibrary">Back to grid</button><div class="preview-title" id="previewName">Asset preview</div><button class="btn sm" id="previewPopout">Pop out</button></div>
         <div class="preview-stage" id="previewStage">
           <canvas id="previewCanvas" tabindex="0" aria-label="Asset preview. Drag to orbit, Shift-drag or right-drag to pan, scroll to zoom, F to fit."></canvas>
           <div class="preview-message" id="previewMessage"><svg width="32" height="32"><use href="#i-cube"/></svg><span>Select a model, image, or terrain to preview it.</span></div>
@@ -173,6 +186,7 @@
       <div class="statusbar hidden" id="libBar">
         <div class="count" id="countText"></div>
         <div class="spacer"></div>
+        <button class="chip" id="bo3Chip" hidden aria-pressed="false"><span class="box"><svg><use href="#i-check"/></svg></span>For Black Ops 3</button>
         <button class="btn" id="btnExportAll" title="Export every asset in the current view">Export all shown</button>
         <button class="btn primary" id="btnExportSel" disabled><svg><use href="#i-export"/></svg>Export selected</button>
       </div>
@@ -181,8 +195,66 @@
     <!-- ================= MAP TOOLS ================= -->
     <section class="page" id="page-tools">
       <div class="scroll"><div class="doc">
-        <div class="page-head"><h2>Placements</h2><span class="tag" id="toolsGameTag">No map</span></div>
-        <p class="lede">Export map placements, models, splines and Radiant brushes. For decals with optional original placements, select them in <b>Library → Decals</b>. Load the map with <b>Load game</b> first.</p>
+        <div class="page-head"><h2 id="mapToolsTitle">Map export</h2><span class="tag" id="toolsGameTag">No map</span></div>
+        <p class="lede" id="mapToolsIntro">Load a BO4 map, choose <b>Load game</b> in Library, then export to BO3 Radiant.</p>
+
+        <div class="card tool" id="mapExportCard">
+          <div class="tool-head">
+            <div class="ic"><svg><use href="#i-map"/></svg></div>
+            <div class="tx"><div class="t">Export map to Black Ops 3</div>
+              <div class="h">Pick the game the map is from. The map loaded in that game is exported as a package for the Black Ops 3 Mod Tools. First time? The Help tab covers export, install, building in the Launcher, and taking a map out again.</div></div>
+          </div>
+          <div class="opts rows" id="mapExportGameRow" style="border-bottom:0"><div class="row"><div class="lbl"><div class="t">Game</div></div><div class="seg" id="mapExportGame"></div></div></div>
+          <div class="opts rows" id="mapExportNoPlugin" style="border-bottom:0" hidden><div class="row"><div class="lbl"><div class="h">Map exports for other games come from plugins in the <code>plugins</code> folder beside Greyhound. None is there now.</div></div></div></div>
+          <div id="mapExportPanePlugin"></div>
+          <div id="mapExportPaneBo4" hidden></div>
+        </div>
+
+        <div id="pluginsSection" hidden>
+          <div class="page-head"><h2>Plugins</h2><span class="tag muted" id="pluginsCount"></span></div>
+          <p class="lede">Add-ons that live in the <code>plugins</code> folder next to Greyhound. They run as their own programs and use Greyhound through its command line.</p>
+          <div class="seg" id="pluginsFilter" style="margin-bottom:12px" hidden></div>
+          <div class="grid2" id="pluginsList"></div>
+        </div>
+
+        <div class="card tool" id="editableMapCard">
+          <div class="tool-head">
+            <div class="ic"><svg><use href="#i-map"/></svg></div>
+            <div class="tx"><div class="t">Editable map for BO3 <span class="tag muted">BO4</span> <span class="tag" style="color:#fff;background:var(--err);border-color:var(--err)">EXPERIMENTAL</span></div>
+              <div class="h" id="editableMapContext">No live BO4 map loaded.</div></div>
+          </div>
+          <div class="opts rows">
+            <div class="row stack">
+              <div class="lbl"><div class="t" id="mapOutputLabel">Output destination</div><div class="h">A new map folder is created inside this export folder for each run.</div></div>
+              <div class="path-controls"><div class="path" id="mapExportRootPath" aria-labelledby="mapOutputLabel"></div><button class="btn sm" id="mapExportRootPick" aria-label="Choose map export destination">Choose…</button></div>
+            </div>
+            <div class="map-scope" id="editableMapHelp">
+              <ul>
+                <li>Editable brushes and connected surface patches</li>
+                <li>Original material inputs and staged BO3 materials</li>
+                <li>Sorted model placement references</li>
+              </ul>
+              <p>Model meshes are not exported.</p>
+            </div>
+            <details class="map-export-details" id="editableMapDetails">
+              <summary>Limitations, terrain &amp; review</summary>
+              <dl>
+                <dt>Placements</dt>
+                <dd>Static, deferred spline and additional instance references are sorted, with collision kept separate. Dynamic definitions are review JSON only. Separate FX model placements are not yet supported.</dd>
+                <dt>Terrain</dt>
+                <dd>Terrain is a separate export.</dd>
+                <dt>Review &amp; setup</dt>
+                <dd>Creates staged BO3 materials for review. Check the export report and generated material reports for conflicts and unmapped materials. Installed assets are never automatically overwritten. Water/glass shader parity is not verified. BO3 setup and compilation remain manual; runtime activation and scripts are not included.</dd>
+              </dl>
+            </details>
+          </div>
+          <div class="foot"><button class="btn primary" data-tool="brushes" data-profile="bo3_editable" aria-describedby="editableMapHelp"><svg><use href="#i-export"/></svg>Export</button><span class="note" data-need="bo4"></span></div>
+        </div>
+
+        <p class="sub" id="mapSingleStepNote" style="margin-top:22px">Single-step exports (placements, models from a placements file, spline models, raw brushes) are on the <b>Diagnostics</b> page.</p>
+        <details class="map-advanced" id="mapAdvanced">
+          <summary>Single-step exports: placements, models from a file, spline models, raw brushes</summary>
+          <p class="sub" id="mapAdvancedHelp">One step each, for troubleshooting and research. To bring a whole map into Black Ops 3, use Map export instead. Raw brush export uses your saved settings.</p>
 
         <div class="section">
           <h3><span class="num">01</span>Placements</h3>
@@ -200,7 +272,7 @@
 
         <div class="section">
           <h3><span class="num">02</span>Models from placements</h3>
-          <p class="sub">Exports each unique model named in a placements file once, as CAST, with images and material info beside it. Interrupted runs can resume.</p>
+          <p class="sub">Exports each unique model named in a placements file once, as CAST, with images and material data beside it. Uses Models settings; all LODs and vertex colors are enabled by default. Interrupted runs can resume.</p>
           <div class="card tool">
             <div class="tool-head">
               <div class="ic"><svg><use href="#i-cube"/></svg></div>
@@ -225,29 +297,43 @@
         </div>
 
         <div class="section">
-          <h3><span class="num">04</span>Radiant brushes</h3>
-          <p class="sub">Turns the map's collision into Radiant brush prefabs: brushes, clips, volumes and triggers in separate files.</p>
+          <h3><span class="num">04</span>Radiant brushes <span class="tag" style="color:#fff;background:var(--err);border-color:var(--err)">EXPERIMENTAL</span></h3>
+          <p class="sub">Experimental: check the result before relying on it. Turns the map's collision into Radiant brush prefabs: brushes, clips, volumes and triggers in separate files.</p>
           <div class="card tool">
             <div class="tool-head">
               <div class="ic"><svg><use href="#i-brush"/></svg></div>
-              <div class="tx"><div class="t">Export brushes <span class="tag muted">BO4 · CW</span></div>
+              <div class="tx"><div class="t">Export brushes (raw / legacy) <span class="tag muted">BO4 · CW</span></div>
               <div class="h">BO4 and Cold War use named BO3 stock clip and tool materials, with substitutions listed in the export report. BO4 visible surfaces keep their source materials and textures; unavailable materials are reported without a replacement.</div></div>
             </div>
             <div class="opts rows" data-group="brushes"></div>
             <div class="foot"><button class="btn primary" data-tool="brushes"><svg><use href="#i-export"/></svg>Export brushes</button><span class="note" data-need="bo4cw"></span></div>
           </div>
         </div>
+        </details>
+
       </div></div>
+    </section>
+
+    <!-- ================= SERVER (the Map Kit's own page, inside Greyhound) ================= -->
+    <section class="page" id="page-server">
+      <div style="display:flex;flex-direction:column;height:100%">
+        <div class="doc" style="padding-bottom:10px;flex:none">
+          <div class="page-head"><h2>Server</h2><span class="tag muted" id="serverState">not started</span><span style="flex:1"></span><button class="btn sm" id="serverHome" title="Back to the Map Kit's first page: the map in the game and your saved maps">Back to menu</button></div>
+          <p class="lede" id="serverNote">The Cold War Map Kit: the map in the game, preparing it, your saved maps and the 3D viewer.</p>
+        </div>
+        <iframe id="serverFrame" title="Cold War Map Kit" style="flex:1;width:100%;border:0;border-top:1px solid var(--border);background:var(--surface)"></iframe>
+      </div>
     </section>
 
     <!-- ================= SETTINGS ================= -->
     <section class="page" id="page-settings">
       <div class="scroll" id="settingsScroll">
         <div class="settings-layout">
-          <nav class="toc" id="toc"></nav>
+          <nav class="toc" id="toc" aria-label="Settings sections"></nav>
           <div id="settingsBody">
             <div class="page-head"><h2>Settings</h2></div>
-            <p class="lede">Changes save immediately. Library changes apply the next time you load a game.</p>
+            <p class="lede">Changes save automatically. Export options apply to your next export; reload the game after changing which asset types to load.</p>
+            <label class="settings-jump">Jump to section<select id="settingsJump"></select></label>
           </div>
         </div>
       </div>
@@ -267,12 +353,13 @@
             </div>
             <div class="foot"><button class="btn" data-tool="verifyRuntime">Run check</button></div>
           </div>
-          <div class="card tool">
+          <div class="card tool" id="updateCard">
             <div class="tool-head">
-              <div class="ic"><svg><use href="#i-file"/></svg></div>
-              <div class="tx"><div class="t">Check a saved export</div><div class="h">Pick a brush <code>export_report.json</code> or terrain <code>research_capture.report.json</code> to confirm no file changed.</div></div>
+              <div class="ic"><svg><use href="#i-refresh"/></svg></div>
+              <div class="tx"><div class="t">Check for updates</div><div class="h">Looks for a newer Greyhound release. Updating keeps your settings, exports and caches; the old version is removed.</div></div>
             </div>
-            <div class="foot"><button class="btn" data-tool="verifyExport">Choose report…</button></div>
+            <div class="h upd-state" id="updState" style="padding:0 0 8px;white-space:pre-line;overflow-wrap:anywhere"></div>
+            <div class="foot"><button class="btn" id="updCheck">Check for updates</button><button class="btn primary" id="updGo" hidden>Update</button></div>
           </div>
         </div>
 
@@ -339,6 +426,7 @@
 
 <script src="mock.js"></script>
 <script src="preview.js"></script>
+<script src="appearance.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

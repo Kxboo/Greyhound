@@ -8,9 +8,9 @@ import sys
 
 CATEGORIES = (
     "shared/core", "shared/capture", "shared/brushes", "shared/runtime",
-    "shared/name_db", "black_ops_3/reference",
+    "shared/name_db", "black_ops_3/reference", "black_ops_3/materials",
     "cold_war/capture", "cold_war/placements", "cold_war/brushes", "cold_war/research",
-    "black_ops_4/capture", "black_ops_4/placements", "black_ops_4/brushes", "black_ops_4/research",
+    "black_ops_4/capture", "black_ops_4/placements", "black_ops_4/brushes", "black_ops_4/research", "black_ops_4/materials",
 )
 
 

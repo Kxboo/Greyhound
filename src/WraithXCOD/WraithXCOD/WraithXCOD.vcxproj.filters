@@ -295,6 +295,9 @@
     <ClCompile Include="games\black_ops_4\reader\GameBlackOps4.cpp">
       <Filter>games\black_ops_4\reader</Filter>
     </ClCompile>
+    <ClCompile Include="games\black_ops_4\offline\BO4Offline.cpp">
+      <Filter>games\black_ops_4\reader</Filter>
+    </ClCompile>
     <ClCompile Include="games\cold_war\reader\GameBlackOpsCW.cpp">
       <Filter>games\cold_war\reader</Filter>
     </ClCompile>
@@ -548,6 +551,9 @@
       <Filter>games\black_ops_3\reader</Filter>
     </ClInclude>
     <ClInclude Include="games\black_ops_4\reader\GameBlackOps4.h">
+      <Filter>games\black_ops_4\reader</Filter>
+    </ClInclude>
+    <ClInclude Include="games\black_ops_4\offline\BO4Offline.h">
       <Filter>games\black_ops_4\reader</Filter>
     </ClInclude>
     <ClInclude Include="games\cold_war\reader\GameBlackOpsCW.h">

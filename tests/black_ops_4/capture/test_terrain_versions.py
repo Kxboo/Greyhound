@@ -72,3 +72,14 @@ def test_baked_dispatch_and_1024_limit(tmp_path,monkeypatch):
     (folder/'sector.json').write_text(json.dumps({'sector':0,'grid_samples':257,'units_per_sample':32,'world_xy_origin':[0,0]}))
     jobs=plan(tmp_path/'package',128,.5,64)
     assert all((j['box'][2]-j['box'][0])*.5<=1024 for j in jobs)
+
+
+@pytest.mark.parametrize('mode,allowed',[('source',True),('native',False)])
+def test_residency_allowance_belongs_only_to_source_capture(tmp_path,monkeypatch,mode,allowed):
+    import export_terrain, export_native_terrain
+    probe=tmp_path/'probe.json';probe.write_text('{}');calls=[]
+    monkeypatch.setattr(export_terrain,'map_identity',lambda doc:'fixture')
+    monkeypatch.setattr(export_terrain,'package',lambda *a,**k:(calls.append(k),a[1].mkdir(parents=True)))
+    monkeypatch.setattr(export_native_terrain,'export_package',lambda *a,**k:{'mode':'native'})
+    export(probe,tmp_path/'out',mode)
+    assert calls==[{'allow_residency_differences':allowed}]

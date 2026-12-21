@@ -29,10 +29,15 @@ from decode_bo4_triangle_collision import decode as decode_triangles
 from decode_bo4_model_collision import decode as decode_model_collision
 from verify_bo4_brush_geometry import verify as verify_geometry
 from bo4_brush_visual_materials import load_visuals
+from bo4_brush_compile_safety import summarize_cleanup
+from bo4_material_review import build_material_review, build_resolver_material_review, format_material_review
 
 
 def run(capture, output, reference, status, auto_types=True, include_triggers=True,
-        model_triangles=False):
+        model_triangles=False, profile="raw"):
+    if profile not in ("raw", "bo3_editable", "bo3-editable"):
+        raise ValueError("Unknown BO4 editable profile")
+    editable = profile != "raw"
     capture, output = Path(capture), Path(output)
     world=capture/'world';model=capture/'model_physics'
     probe=json.loads((world/'world_pools_probe.json').read_text())
@@ -54,9 +59,9 @@ def run(capture, output, reference, status, auto_types=True, include_triggers=Tr
     with (capture/'radiant_conversion.log').open('w') as log, contextlib.redirect_stdout(log):
         status('BO4: checking world/inline brush ownership',10)
         collision=decode(world);(world/'collision_data.json').write_text(json.dumps(collision,separators=(',',':'))+'\n')
-        status('BO4: validating closed brush hulls',25);hulls(world)
+        status('BO4: intersecting native brush planes and bounds',25);hulls(world)
         status('BO4: checking all side-filter contents and material choices',40)
-        choices=assignments(world,reference)
+        choices=assignments(world,reference,editable=editable)
         # BO4 always keeps source-derived named tool categories. The legacy CW
         # grey-only option cannot substitute a material for original visuals.
         resolver=load_visuals(capture)
@@ -67,7 +72,7 @@ def run(capture, output, reference, status, auto_types=True, include_triggers=Tr
         status('BO4: converting model-attached physics brushes',65)
         physics(model)
         filters=np.fromfile(world/probe['global_filter_candidate']['file'],'<u4').reshape(-1,2)
-        pr=model_brushes(model,staged/'physics',name,Types(probe,reference),filters)
+        pr=model_brushes(model,staged/'physics',name,Types(probe,reference),filters,editable=editable)
         tr=None
         if include_triggers:
             status('BO4: preserving entity properties and writing review volumes',85)
@@ -92,7 +97,7 @@ def run(capture, output, reference, status, auto_types=True, include_triggers=Tr
                         (model_collision_root/'model_collision_data.json').read_text())['summary']
                 except (ValueError, KeyError, IndexError, FileNotFoundError) as error:
                     model_collision_summary={'decoded':False,'reason':str(error)}
-        status('BO4: verifying separate prefabs and writing omission report',95)
+        status('BO4: publishing separate brush prefabs',90)
         metadata=output/'metadata';metadata.mkdir(parents=True,exist_ok=True)
         paths={path.name:('prefabs/'+prefab_relative_path(path.name).as_posix())
                for folder in (world_out,staged/'physics') for path in folder.glob('*.map')}
@@ -111,7 +116,16 @@ def run(capture, output, reference, status, auto_types=True, include_triggers=Tr
                     (metadata/path.name).write_text(json.dumps(mapped,separators=(',',':'))+'\n')
         shutil.copy2(world/'material_assignments.json',metadata/'material_assignments.json')
         if include_triggers:shutil.copy2(world/'entity_properties.json',metadata/'entity_properties.json')
-        visual=resolver.publish_patches(output,name,collision['entities'])
+        status('BO4: writing original surface sections',90)
+        def visual_progress(saved,total):
+            status(f'BO4: writing original surface sections ({saved:,} of {total:,} source triangles saved)',
+                   90+int(4*saved/max(1,total)))
+        visual=resolver.publish_patches(output,name,collision['entities'],editable=editable,progress=visual_progress,models=collision['models'])
+        material_review=(build_resolver_material_review(resolver,visual,source_root=output)
+                         if hasattr(resolver,'material_ids') else build_material_review([]))
+        (metadata/'material_review.json').write_text(json.dumps(material_review,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+        (metadata/'material_review.txt').write_text(format_material_review(material_review),encoding='utf-8')
+        visual['material_review']={'report':'metadata/material_review.json','readable':'metadata/material_review.txt'}
         for relative,record in visual.get('prefabs',{}).items():
             if relative in files:raise ValueError('Visual and collision prefab paths overlap')
             path=output/relative
@@ -120,6 +134,7 @@ def run(capture, output, reference, status, auto_types=True, include_triggers=Tr
         (metadata/'visual_surfaces.json').write_text(json.dumps(visual,indent=2)+'\n')
         (metadata/'bo3_material_reference.json').write_text(json.dumps(reference,separators=(',',':'))+'\n')
         published_reports=[remap_references(r,paths) if r else None for r in (wr,pr,tr)]
+        status('BO4: verifying separate prefabs and writing omission report',95)
         verified=verify_geometry(output,published_reports,reference)
         (metadata/'geometry_verification.json').write_text(json.dumps(verified,indent=2)+'\n')
         rejections=wr['source_rejections'];omissions=pr['omissions']
@@ -166,16 +181,19 @@ def run(capture, output, reference, status, auto_types=True, include_triggers=Tr
                 '  Output components: '+str(entry['output_components']),''])
         (metadata/'material_mapping_report.txt').write_text('\n'.join(readable)+'\n')
         report=dict(schema='greyhound-bo4-brush-export-v2',status='exported_with_review',
-            map_name=name,map_hash=hex(key),prefabs=files,
+            map_name=name,map_hash=hex(key),prefabs=files,profile=profile,
             prefab_geometry_verified=bool(verified['geometry_verified'] and
                 (not visual.get('prefabs') or visual.get('geometry_verified') is True)),
             all_placed_brushes_present=False,auto_types_requested=bool(auto_types),
             summary=dict(world_inline_brushes=wr['summary']['brushes'],model_physics_brushes=pr['summary']['brushes'],
                 source_brush_rejections=len(rejections),
+                baseline_solid_instances=sum(r['type_assignment'].get('status')=='BASELINE_SOLID_ONLY' and r['partition_index']==0 for r in wr['rows']+pr['rows']),
                 unresolved_model_primitive_instances=sum(o['status']!='requires_original_visual_material' for o in omissions),
                 visual_brush_omissions=len(visual_omissions),category_fallback_components=len(fallback_rows),
                 trigger_hulls=len(tr['rows']) if tr else 0,trigger_omissions=len(tr['omissions']) if tr else 0),
             collision_mapping=choices.get('collision_summary'),visual_surfaces=visual,
+            material_review=visual['material_review'],
+            compile_safety=summarize_cleanup(wr['rows']+pr['rows']),
             one_output_brush_per_source=False,
             review=['Runtime placements differing from authored records remain marked REVIEW',
                     'Trigger model/spawn association is provisional and prefabs are marked REVIEW',
@@ -210,7 +228,8 @@ def run(capture, output, reference, status, auto_types=True, include_triggers=Tr
         (metadata/'export_report.json').write_text(json.dumps(report,indent=2)+'\n')
         (output/'README.txt').write_text(
             'BO4 Radiant output\n\n'
-            'prefabs/brushes: named nonclip tool hulls and original-material render surfaces.\n'
+            'prefabs/editable: bounded source-material patch sections with the bo3_editable profile.\n'
+            'prefabs/brushes: named nonclip tools, separate baseline solids, and raw-profile render surfaces.\n'
             'prefabs/clips: source-derived stock clip categories.\n'
             'prefabs/model clips: model-attached stock collision hulls.\n'
             'prefabs/review: category fallbacks and provisional trigger/volume associations.\n'
@@ -220,9 +239,32 @@ def run(capture, output, reference, status, auto_types=True, include_triggers=Tr
             'Every remaining category addition/omission is isolated in review and listed by name in metadata/material_mapping_report.json.\n'
             'Surface response differences remain in the detailed type assignments; named category equality is not a compiled gameplay claim.\n'
             'No generic grey fallback is used for original visual materials. Proven source render surfaces use explicit UV patches.\n'
+            'The editable profile joins exact indexed cells into connected grids, retaining source positions, UVs, RGBA and winding.\n'
+            'Unpaired triangles use explicit patch fallbacks; connected/fallback counts and inline transform evidence are in export_report.json.\n'
             'Visual brush-face associations and unsupported placements may remain unresolved and are recorded as omissions.\n'
             'Legacy automatic-types checkbox does not disable verified BO4 collision category mapping.\n'
-            'High-face hulls are partitioned with exact volume and exterior checks; each output brush has at most 64 faces.\n'
+            'Collision uses native side planes and axial bounds; exact complementary cuts enforce the 64-plane limit.\n'
+            'Baseline solids preserve contents 0x1 solidity only; source visuals and surface response remain separate.\n'
+            'Compiler cleanup removes near-duplicate/sliver faces and encloses model hulls over 32 pieces; changes are recorded per brush.\n'
+            'The source capture remains unchanged. Visual patches are not converted into xmodels.\n'
             'Raw diagnostics retain excluded source geometry. No scripts are ported; Radiant open/compile has not been tested.\n')
     status('BO4 prefabs exported; review/omissions are listed in metadata/export_report.json',100,status='exported_with_review',output=str(output))
     return 0
+
+
+if __name__ == '__main__':
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('capture', type=Path, help='Working capture copy; decoding writes derived evidence here')
+    parser.add_argument('--output', type=Path, required=True, help='New export directory')
+    parser.add_argument('--profile', choices=('raw', 'bo3_editable', 'bo3-editable'), default='raw')
+    parser.add_argument('--include-triggers', action='store_true')
+    parser.add_argument('--model-triangles', action='store_true')
+    args = parser.parse_args()
+    if args.output.exists():
+        parser.error('Output must be new')
+    def progress(message, percent, **details):
+        print(json.dumps(dict(message=message, percent=percent, **details)), flush=True)
+    reference = json.loads((TOOLS_ROOT/'black_ops_3/reference/bo3_reference.json').read_text())
+    raise SystemExit(run(args.capture, args.output, reference, progress,
+        include_triggers=args.include_triggers, model_triangles=args.model_triangles, profile=args.profile))

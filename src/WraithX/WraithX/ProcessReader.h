@@ -1,7 +1,12 @@
 #pragma once
 
 #include <cstdint>
+#include <cstring>
 #include <string>
+#include <vector>
+#include <memory>
+#include <mutex>
+#include <atomic>
 #include <Windows.h>
 
 // A class that handles reading and scanning a process for data
@@ -11,7 +16,49 @@ private:
     // A handle to the process
     HANDLE ProcessHandle;
 
+    // Local read overlays: buffers that are not in the attached process (e.g. streamed asset data extracted
+    // from game packages) mapped at reserved virtual addresses, so existing pointer-based readers can consume them.
+    struct OverlayEntry { uintptr_t Base; std::shared_ptr<std::vector<uint8_t>> Data; };
+    struct OverlayRegistry { std::mutex Lock; std::vector<OverlayEntry> Entries; std::atomic<size_t> Count{ 0 }; };
+    static OverlayRegistry& Overlays() { static OverlayRegistry Registry; return Registry; }
+
 public:
+    // Map Data at Base for all reads until UnregisterOverlay(Base).
+    static void RegisterOverlay(uintptr_t Base, std::shared_ptr<std::vector<uint8_t>> Data)
+    {
+        auto& R = Overlays();
+        std::lock_guard<std::mutex> Guard(R.Lock);
+        R.Entries.push_back({ Base, std::move(Data) });
+        R.Count = R.Entries.size();
+    }
+    static void UnregisterOverlay(uintptr_t Base)
+    {
+        auto& R = Overlays();
+        std::lock_guard<std::mutex> Guard(R.Lock);
+        for (size_t i = 0; i < R.Entries.size(); i++)
+        {
+            if (R.Entries[i].Base == Base) { R.Entries.erase(R.Entries.begin() + i); break; }
+        }
+        R.Count = R.Entries.size();
+    }
+    // Serve a read entirely inside an overlay; false when the range is not overlaid.
+    static bool ReadOverlay(uintptr_t Offset, void* Out, size_t Length)
+    {
+        auto& R = Overlays();
+        if (R.Count == 0)
+            return false;
+        std::lock_guard<std::mutex> Guard(R.Lock);
+        for (const auto& E : R.Entries)
+        {
+            const auto Size = (uintptr_t)E.Data->size();
+            if (Offset >= E.Base && Offset - E.Base <= Size && Length <= Size - (Offset - E.Base))
+            {
+                std::memcpy(Out, E.Data->data() + (Offset - E.Base), Length);
+                return true;
+            }
+        }
+        return false;
+    }
     ProcessReader();
     ~ProcessReader();
 
@@ -47,6 +94,8 @@ public:
 
     // Gets the full path of the process
     std::string GetProcessPath();
+    // Gets the attached process id (0 if not attached)
+    uint32_t GetProcessID() const { return ProcessHandle != nullptr ? (uint32_t)::GetProcessId(ProcessHandle) : 0; }
 
     // Gets the current handle of the process
     HANDLE GetCurrentProcess() const;
@@ -62,6 +111,9 @@ public:
             T ResultValue;
             // Zero out the memory
             std::memset(&ResultValue, 0, sizeof(ResultValue));
+            // Local overlay (streamed data) takes precedence over process memory
+            if (ReadOverlay(Offset, &ResultValue, sizeof(ResultValue)))
+                return ResultValue;
             // Read the value from the process
             ReadProcessMemory(ProcessHandle, (void*)Offset, &ResultValue, sizeof(ResultValue), 0);
             // Return the result

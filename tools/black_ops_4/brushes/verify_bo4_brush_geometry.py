@@ -5,6 +5,7 @@ import re
 import numpy as np
 from bo3_map_planes import read_map_planes
 from assign_bo4_bo3_types import CLIP_NAMES
+from bo4_brush_compile_safety import summarize_cleanup
 
 
 def verify(output, reports, reference):
@@ -13,6 +14,10 @@ def verify(output, reports, reference):
     for report in reports:
         if not report:continue
         for cert in report.get('partition_certificates',{}).values():
+            if cert.get('authority') == 'native_side_planes_and_axial_bounds':
+                if not all(cert.get(k) is True for k in ('exact_volume_sum', 'complementary_halfspace_cuts', 'positive_exact_volumes', 'exact_redundant_plane_removal')):
+                    raise ValueError('Uncertified native halfspace partition')
+                continue
             if cert['partitioned'] and not all(cert[k] is True for k in
                 ('internal_faces_cancel','external_triangles_unchanged','positive_exact_volumes')):
                 raise ValueError('Uncertified brush partition')
@@ -60,7 +65,9 @@ def verify(output, reports, reference):
             if flags != ([' '.join(expected_flags)] if expected_flags else []):
                 raise ValueError('Published native brush flags changed')
             count+=1
-    return dict(geometry_verified=True,brushes=count,prefabs=len(files),
+    cleanup=summarize_cleanup([row for report in reports if report for row in report['rows']])
+    return dict(geometry_verified=True,brushes=count,prefabs=len(files),compile_safety=cleanup,
+        source_geometry_unchanged=cleanup['changed_brushes']==0,
         checks=['Published plane equations and materials','4..64 faces per brush',
-            'Certified exterior/volume partition union','Exact coincident stock-category component coverage',
+            'Certified source partition before recorded compiler cleanup','Exact coincident stock-category component coverage',
             'Category differences isolated under review'])

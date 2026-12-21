@@ -39,10 +39,14 @@ namespace ExportJobs
 
     JobResult ModelPlacements(JobSink& Sink);
     JobResult RadiantBrushes(JobSink& Sink);
+    // Job-local BO4 profile: editable surfaces, collision and sorted placements.
+    JobResult EditableBo4Map(JobSink& Sink);
+    JobResult CaptureBo4Map(JobSink& Sink);
     JobResult ModelsFromJson(const std::string& File, JobSink& Sink);
     JobResult SplineModels(const std::string& Placements, const std::string& Controls, JobSink& Sink);
     JobResult TerrainSource(JobSink& Sink);
     JobResult Bo4Diagnostic(int Mode, JobSink& Sink);
     // Checks the installed runtime, or a saved export when Report is a report path.
+    JobResult ReviewPortMaterials(const std::string& Log, JobSink& Sink);
     JobResult VerifyRuntime(const std::string& Report, JobSink& Sink);
 }

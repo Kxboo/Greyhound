@@ -52,6 +52,8 @@ enum class SupportedGames
     WorldWar2,
     Vanguard,
     Parasyte,
+    // A Black Ops 4 map read from the install's files, the game not running (games/black_ops_4/offline)
+    BlackOps4Offline,
 };
 
 // A list of supported game flags for Call of Duty
@@ -222,9 +224,20 @@ public:
 
     // The latest export path
     static std::string LatestExportPath;
+    // "Export for Black Ops 3" (export_bo3_ready): the drag-and-drop package the
+    // last export made, empty when there is none. BuildingBo3Package is true
+    // while the export waits for it.
+    static std::string LatestBo3Package;
+    static std::atomic<bool> BuildingBo3Package;
     // True only when native terrain export succeeded but source organization
     // or integrity sealing failed.
     static bool LatestTerrainFinalizationFailed;
+    // Settings > Terrain (the window) has two choices, "tin" and "source" (setting terrainbo3mode), and a Black Ops III folder (bo3root).
+    // The command line keeps its own terrain options: it sets TerrainCommandLine for its process (nothing is saved).
+    static bool TerrainCommandLine;
+    // What the last terrain export of the window made, in words for its status line, and the folder to open.
+    static std::string LatestTerrainStatus;
+    static std::string LatestTerrainPackage;
 
     // Returns the deterministic output directory used by ExportAsset.
     static std::string GetExportPath(const CoDAsset_t* Asset);
@@ -280,6 +293,8 @@ public:
 
     // Gets an asset hash. If one is not found, a default value is used.
     static std::string GetHashedName(const std::string& type, const uint64_t hash);
+    // The hash Greyhound keys a material image semantic by ("colorMap", "normalMap", ...), 0 when the name is not known
+    static uint32_t SemanticHash(const std::string& Name);
     // Gets a string hash. If one is not found, a default value is used.
     static std::string GetHashedString(const std::string& type, const uint64_t hash);
 private:
@@ -323,6 +338,9 @@ private:
         const std::function<void(uint32_t)>& ReportProgress);
     static ExportGameResult ExportBakedTerrain(const CoDTerrain_t* Terrain, const std::string& ExportPath,
         const std::function<void(uint32_t)>& ReportProgress);
+    // Cold War terrain as a Black Ops 3 package by the TIN method (the cold-war-bo3-materials plugin makes it).
+    static ExportGameResult ExportTinTerrain(const std::string& ExportPath, const std::string& AssetName,
+        const std::function<void(uint32_t)>& ReportProgress);
     // Exports a game rawfile asset
     static ExportGameResult ExportMaterialAsset(const CoDMaterial_t* Material, const std::string& ExportPath, const std::string& ImagesPath, const std::string& ImageRelativePath, const std::string& ImageExtension);
     static ExportGameResult ExportDecalAsset(const CoDMaterial_t* Material, const std::string& ExportPath);
@@ -333,7 +351,7 @@ public:
     // through the normal asset-list selection path (for example decals).
     static void ExportMaterialImageNames(const XMaterial_t& Material, const std::string& ExportPath);
     // Exports images from a specific game material
-    static void ExportMaterialImages(const XMaterial_t& Material, const std::string& ImagesPath, const std::string& ImageExtension, ImageFormat ImageFormatType, const std::string& ReportsPath = std::string());
+    static void ExportMaterialImages(const XMaterial_t& Material, const std::string& ImagesPath, const std::string& ImageExtension, ImageFormat ImageFormatType, const std::string& ReportsPath = std::string(), bool ModelImages = false);
 private:
 
     // Export a WraithModel to the various formats specified in settings

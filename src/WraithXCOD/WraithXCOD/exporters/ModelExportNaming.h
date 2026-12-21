@@ -12,7 +12,7 @@
 namespace ModelExportNaming
 {
     // Runtime names remain identifiers. This is only the exported display stem.
-    inline std::string Stem(const std::string& Name)
+    inline std::string LegacyStem(const std::string& Name)
     {
         size_t Start = 0;
         if (!Name.empty() && Name[0] == '*') Start = 1;
@@ -24,6 +24,20 @@ namespace ModelExportNaming
         if (End == std::string::npos || End == Start ||
             (End + 4 < Name.size() && Name[End + 4] != '_')) return Name;
         return Name.substr(Start, End - Start);
+    }
+
+    inline std::string Stem(const std::string& Name)
+    {
+        auto Out = LegacyStem(Name);
+        // Normalize only the native spline namespace. Literal percent-encoded
+        // runtime names remain distinct; SourceName retains the exact identity.
+        if (Out.size() >= 5 && Out[4] == '/' &&
+            std::tolower(static_cast<unsigned char>(Out[0])) == 's' &&
+            std::tolower(static_cast<unsigned char>(Out[1])) == 'p' &&
+            std::tolower(static_cast<unsigned char>(Out[2])) == 'l' &&
+            std::tolower(static_cast<unsigned char>(Out[3])) == 'm')
+            Out = "splm_" + Out.substr(5);
+        return Out;
     }
 
     inline std::string Escape(const std::string& Name)
@@ -96,6 +110,9 @@ namespace ModelExportNaming
         void Add(const std::string& Name, const std::string& HashAlias = "")
         {
             Original.insert(Name); Clean[FileStem(Name)].insert(Name);
+            // Saved placement JSON without SourceName can still use the old
+            // escaped spelling, subject to the same ambiguity guard.
+            Clean[Escape(LegacyStem(Name))].insert(Name);
             if (!HashAlias.empty()) Clean[HashAlias].insert(Name);
         }
         std::string Resolve(const std::string& Name, const std::string& Source) const

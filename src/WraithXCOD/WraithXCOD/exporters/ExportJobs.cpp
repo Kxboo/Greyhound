@@ -14,11 +14,13 @@
 #include "Image.h"
 #include "games/cold_war/reader/GameBlackOpsCW.h"
 #include "games/black_ops_4/reader/GameBlackOps4.h"
+#include "games/black_ops_4/offline/BO4Offline.h"
 #include "shared/CWRadiantExport.h"
 #include "shared/RadiantExportResult.h"
 #include "exporters/ModelBatchSelection.h"
 #include "exporters/ModelBatchResume.h"
 #include "exporters/ModelExportNaming.h"
+#include "exporters/ModelImageCache.h"
 #include "games/cold_war/placements/CWStaticPlacementFilter.h"
 #include "exporters/ExportRun.h"
 
@@ -45,7 +47,8 @@ namespace
 
 std::string ExportJobs::CheckModelsFromJson()
 {
-    if (CoDAssets::GameID != SupportedGames::BlackOpsCW && CoDAssets::GameID != SupportedGames::BlackOps4)
+    if (CoDAssets::GameID != SupportedGames::BlackOpsCW && CoDAssets::GameID != SupportedGames::BlackOps4 &&
+        CoDAssets::GameID != SupportedGames::BlackOps4Offline)
         return "Models from JSON supports Cold War and BO4 CAST exports.";
     if (!CoDAssets::GameAssets)
         return "Load Game with XModels enabled first.";
@@ -102,7 +105,8 @@ JobResult ExportJobs::ModelPlacements(JobSink& Sink)
     try
     {
         const auto Progress = [&Sink](uint32_t P) { Sink.Progress(P); };
-        Result.Status = CoDAssets::GameID == SupportedGames::BlackOps4
+        Result.Status = CoDAssets::GameID == SupportedGames::BlackOps4Offline ? BO4Offline::ExportModelPlacements(Directory, Progress)
+            : CoDAssets::GameID == SupportedGames::BlackOps4
             ? GameBlackOps4::ExportModelPlacements(Directory, Progress)
             : GameBlackOpsCW::ExportModelPlacements(Directory, Progress);
         Result.Ok = true;
@@ -133,6 +137,31 @@ JobResult ExportJobs::RadiantBrushes(JobSink& Sink)
     catch (const std::exception& E) { Result.Status = std::string("Brush export failed: ") + E.what(); }
     return Result;
 }
+
+static JobResult RunEditableBo4Map(JobSink& Sink, bool SourceOnly)
+{
+    const auto Problem = ExportJobs::CheckRadiantBrushes();
+    if (!Problem.empty()) return Fail(Problem);
+    if (CoDAssets::GameID != SupportedGames::BlackOps4)
+        return Fail("The editable BO3 profile requires a loaded Black Ops 4 map.");
+    JobResult Result;
+    try
+    {
+        const auto Notify = [&Sink](uint32_t P, const std::string& Stage) { Sink.Progress(P); Sink.Status(Stage); };
+        CoDAssets::LatestExportPath.clear();
+        bool Succeeded = false;
+        Result.Status = GameBlackOps4::ExportRadiantBrushes(Notify, &Succeeded, true, SourceOnly);
+        Result.Path = CoDAssets::LatestExportPath;
+        Result.Ok = SourceOnly ? Succeeded : RadiantExportResult::Read(Succeeded, true, Result.Path, true);
+        if (Succeeded && !Result.Ok)
+            Result.Status = "Editable export did not produce a verified completion report. Open the export folder for diagnostics.";
+    }
+    catch (const std::exception& E) { Result.Status = std::string("Editable export failed: ") + E.what(); }
+    return Result;
+}
+
+JobResult ExportJobs::EditableBo4Map(JobSink& Sink) { return RunEditableBo4Map(Sink, false); }
+JobResult ExportJobs::CaptureBo4Map(JobSink& Sink) { return RunEditableBo4Map(Sink, true); }
 
 JobResult ExportJobs::ModelsFromJson(const std::string& File, JobSink& Sink)
 {
@@ -281,6 +310,7 @@ JobResult ExportJobs::ModelsFromJson(const std::string& File, JobSink& Sink)
     Sink.Status("Waiting for model package cache...");
     if (CoDAssets::GamePackageCache) CoDAssets::GamePackageCache->WaitForPackageCacheLoad();
     Image::SetupConversionThread();
+    ModelImageCache::Session ImageCache;
     for (const auto& Item : Queue)
     {
         if (!CoDAssets::CanExportContinue) break;
@@ -345,6 +375,12 @@ JobResult ExportJobs::ModelsFromJson(const std::string& File, JobSink& Sink)
     json Report = { {"schema","greyhound-models-from-json-v4"},{"source",File},{"output_directory",BatchRoot},{"layout","per_model_images_mat_info"},{"model_format","cast"},{"unique_models",Queue.size()},
         {"completed",Done},{"exported",Success},{"kept_existing",Kept},{"resumed",Resume},{"checkpoint_write_failed",CheckpointFailed},{"failed",Failed},{"missing",Missing},{"unavailable",Unavailable},
         {"duplicate_names",DuplicateNames},{"cancelled",Done < Queue.size()},{"models",Results} };
+    const auto& CacheCounts = ImageCache.Stats;
+    Report["model_image_cache"] = {{"enabled", ImageCache.IsEnabled()},
+        {"hits", CacheCounts.Hits}, {"misses", CacheCounts.Misses}, {"conversions", CacheCounts.Conversions},
+        {"invalidations", CacheCounts.Invalidations}, {"copy_failures", CacheCounts.CopyFailures},
+        {"admissions", CacheCounts.Admissions}, {"retained_bytes", ImageCache.BytesUsed()},
+        {"retained_entries", ImageCache.EntryCount()}};
     std::string ReportPath = FileSystems::CombinePath(BatchRoot, "model_export_report.json"); std::ofstream Output(ReportPath); Output << Report.dump(2); Output.close();
     std::string Summary = (Done < Queue.size() ? "Cancelled: " : "Finished: ") + std::to_string(Done) + " / " + std::to_string(Queue.size()) + "; kept " + std::to_string(Kept) + ", exported " + std::to_string(Success) + ", failed " + std::to_string(Failed) + ", missing " + std::to_string(Missing) + ", unavailable " + std::to_string(Unavailable) + ", duplicate names " + std::to_string(DuplicateNames);
     if (CheckpointFailed) Summary += "; checkpoint could not be saved";
@@ -432,5 +468,31 @@ JobResult ExportJobs::VerifyRuntime(const std::string& Report, JobSink& Sink)
     {
         Result.Status = std::string(Saved ? "Saved export check failed: " : "Runtime check failed: ") + E.what();
     }
+    return Result;
+}
+
+JobResult ExportJobs::ReviewPortMaterials(const std::string& Log, JobSink& Sink)
+{
+    JobResult Result;
+    try
+    {
+        // Reserve beside the chosen log, regardless of the global export folder.
+        SYSTEMTIME Time{};GetLocalTime(&Time);
+        const auto Parent=std::filesystem::u8path(Log).parent_path();
+        const auto Stem=Strings::Format("material_review_%04u%02u%02u_%02u%02u%02u_%lu",Time.wYear,Time.wMonth,Time.wDay,
+            Time.wHour,Time.wMinute,Time.wSecond,GetCurrentProcessId());
+        for(unsigned Attempt=0;Attempt<1000;++Attempt) {
+            auto Candidate=Parent/std::filesystem::u8path(Stem+(Attempt?"_"+std::to_string(Attempt):""));
+            if(std::filesystem::create_directory(Candidate)) {Result.Path=Candidate.u8string();break;}
+        }
+        if(Result.Path.empty())return Fail("Cannot reserve a fresh material review folder beside the log.");
+        Sink.Status("Checking packaged tools, then comparing ported materials...");
+        std::string Error;
+        Result.Ok=CWRadiantExport::ReviewPortMaterials(Log,Result.Path,Error);
+        Result.Status=Result.Ok?"Material review staged. Open the output folder for fixes and review: "+Result.Path:Error+" Output: "+Result.Path;
+        CoDAssets::LatestExportPath=Result.Path;
+        if(Result.Ok)Sink.Progress(100);
+    }
+    catch(const std::exception& E) {Result.Status=std::string("Material review failed: ")+E.what();}
     return Result;
 }

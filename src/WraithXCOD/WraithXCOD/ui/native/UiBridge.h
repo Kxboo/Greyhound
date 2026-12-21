@@ -70,6 +70,9 @@ private:
     std::mutex DataAccess;
     LatestPreviewWorker PreviewWorker;
     std::shared_ptr<std::atomic<bool>> Alive = std::make_shared<std::atomic<bool>>(true);
+    // (2026-12-21) the message being answered, and whether its reply comes later from a worker thread (plugins.query)
+    nlohmann::json CurrentId;
+    bool ReplyLater = false;
     bool PopupReply = false, PoppedOut = false, PreviewTargetReady = true;
     uint64_t PreviewSequence = 0;
     struct PreviewPacket
@@ -121,7 +124,8 @@ private:
     nlohmann::json Settings();
     void EmitState(bool Reset = false) { Emit("state", State(Reset)); }
 
-    void StartLoad(const std::string& File);
+    // File and OfflineMap empty: the running game. OfflineMap: a Black Ops 4 map read from the install's files.
+    void StartLoad(const std::string& File, const std::string& OfflineMap = std::string());
     void Query(const nlohmann::json& Args);
     nlohmann::json Rows(size_t Start, size_t Count);
     std::vector<CoDAsset_t*> Selection(const nlohmann::json& Args);
@@ -130,7 +134,7 @@ private:
     void StartJob(const std::string& Title, const std::string& Initial, bool Cancellable,
         std::function<JobResult(JobSink&)> Work, bool AssetExport = false,
         std::function<void(const JobResult&)> Done = {});
-    void RunTool(const std::string& Tool);
+    void RunTool(const std::string& Tool, const std::string& Profile = "");
     // Downloads names when Folder is empty, otherwise validates that folder.
     void UpdateNames(const std::string& Folder);
     void NamesChanged();

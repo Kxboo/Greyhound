@@ -23,7 +23,7 @@ from build_cw_door_model_prefab import parse,point_entity
 from build_cw_zone_progression import Prefab
 
 BO3=Path(r'C:\Program Files (x86)\Steam\steamapps\common\Call of Duty Black Ops III')
-ROOT=Path(r'C:\SuperTerrain\research\cw-clip')
+ROOT=Path.cwd()/'cw-clip'          # (2026-12-06) was a folder of the author's PC
 OUT=ROOT/'playable-volumes-v3'
 SUPPLIED=BO3/'map_source/_prefabs/zm/black_ops_5/zm_silver/other/zm_silver_volumes.map'
 GROUPS={

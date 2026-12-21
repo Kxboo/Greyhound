@@ -229,7 +229,10 @@ namespace
             const auto Lifetime = Life;
             PWSTR LocalAppData = nullptr;
             std::wstring DataFolder;
-            if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, nullptr, &LocalAppData)))
+            const auto CacheRoot = SettingsManager::GetSetting("datacacheroot", "");
+            if (!CacheRoot.empty())
+                DataFolder = Strings::ToUnicodeString(CacheRoot) + L"\\WebView2";
+            else if (SUCCEEDED(SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, nullptr, &LocalAppData)))
                 DataFolder = std::wstring(LocalAppData) + L"\\Greyhound\\WebView2";
             CoTaskMemFree(LocalAppData);
 

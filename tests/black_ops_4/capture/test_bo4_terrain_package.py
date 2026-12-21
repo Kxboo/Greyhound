@@ -8,6 +8,8 @@ _tool_sys.path.insert(0, str(TOOLS_ROOT))
 import tool_bootstrap as _tool_bootstrap
 _tool_bootstrap.activate(TOOLS_ROOT / "tool_bootstrap.py")
 import struct
+import hashlib
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -32,6 +34,105 @@ def grid(index, n, pointer, weight_hash):
          "height": side, "tiles_across": n, "hash": weight_hash,
          "dump": {"file": f"terrain_map_{weight_hash}.bin"}},
     ]
+
+
+class MaterialCaptureTests(unittest.TestCase):
+    def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.folder.cleanup)
+        self.root = Path(self.folder.name).resolve()
+        self.output = self.root / "package"
+        self.copied = []
+
+    def copy(self, source, relative):
+        target = self.output / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source, target)
+        self.copied.append(relative)
+        return relative
+
+    def fixture(self, size=32):
+        raw = bytearray(312)
+        struct.pack_into("<Q", raw, 0, 0xF000000000001234)
+        struct.pack_into("<I", raw, 0x120, size)
+        struct.pack_into("<Q", raw, 0x128, 0x2000 if size else 0)
+        (self.root / "material.bin").write_bytes(raw)
+        (self.root / "constants.bin").write_bytes(bytes(i % 256 for i in range(size)))
+        buffer = {"file": "constants.bin", "bytes": size, "declared_bytes": size,
+                  "pointer": "0x2000", "status": "dumped", "readback": "stable"}
+        return {"material": "0x1000", "material_hash": "0x1234", "material_dump": {
+            "file": "material.bin", "bytes": 312, "declared_bytes": 312,
+            "pointer": "0x1000", "status": "dumped", "readback": "stable",
+            "deep_follow_status": "not_requested_budget_limit",
+            "constant_buffer": buffer if size else {"status": "absent", "declared_bytes": 0}}}
+
+    def test_retains_exact_bytes_even_below_old_256_byte_dump_limit(self):
+        layer = self.fixture()
+        record = package.package_material_capture(layer, self.root, self.copy)
+        self.assertEqual(len(self.copied), 2)
+        for part, source in (("header", "material.bin"), ("constant_buffer", "constants.bin")):
+            data = (self.root / source).read_bytes()
+            self.assertEqual((self.output / record[part]["file"]).read_bytes(), data)
+            self.assertEqual(record[part]["sha256"], hashlib.sha256(data).hexdigest())
+            self.assertEqual(record[part]["readback"], "stable")
+        self.assertEqual(record["header"]["material_hash"], "0x1234")
+        self.assertEqual(record["deep_follow_status"], "not_requested_budget_limit")
+
+    def test_legacy_absence_is_explicit_and_does_not_invent_data(self):
+        record = package.package_material_capture({"material": "0x1000"}, self.root, self.copy)
+        self.assertEqual(record["header"]["status"], "not_captured")
+        self.assertEqual(record["constant_buffer"]["status"], "not_captured")
+        self.assertEqual(self.copied, [])
+
+    def test_legacy_file_does_not_gain_a_readback_claim(self):
+        layer = self.fixture()
+        for record in (layer["material_dump"], layer["material_dump"]["constant_buffer"]):
+            for key in ("readback", "status", "declared_bytes"):
+                record.pop(key)
+        record = package.package_material_capture(layer, self.root, self.copy)
+        self.assertEqual(record["header"]["readback"], "not_recorded")
+        self.assertEqual(record["constant_buffer"]["readback"], "not_recorded")
+
+    def test_rejects_truncated_header_or_constant_buffer(self):
+        for name in ("material.bin", "constants.bin"):
+            with self.subTest(file=name):
+                layer = self.fixture()
+                path = self.root / name
+                path.write_bytes(path.read_bytes()[:-1])
+                with self.assertRaisesRegex(ValueError, "size disagrees"):
+                    package.package_material_capture(layer, self.root, self.copy)
+
+    def test_rejects_wrong_material_identity_and_constant_pointer(self):
+        layer = self.fixture()
+        layer["material_hash"] = "0x1235"
+        with self.assertRaisesRegex(ValueError, "hash disagrees"):
+            package.package_material_capture(layer, self.root, self.copy)
+        layer["material_hash"] = "0x1234"
+        layer["material_dump"]["constant_buffer"]["pointer"] = "0x3000"
+        with self.assertRaisesRegex(ValueError, "metadata disagrees"):
+            package.package_material_capture(layer, self.root, self.copy)
+
+    def test_zero_length_constant_buffer_is_absent(self):
+        record = package.package_material_capture(self.fixture(0), self.root, self.copy)
+        self.assertEqual(record["constant_buffer"]["status"], "absent")
+        self.assertEqual(len(self.copied), 1)
+
+    def test_rejects_buffer_over_bound_and_unstable_readback(self):
+        with self.assertRaisesRegex(ValueError, "bounded capture"):
+            package.package_material_capture(self.fixture(65537), self.root, self.copy)
+        layer = self.fixture()
+        layer["material_dump"]["readback"] = "changed"
+        with self.assertRaisesRegex(ValueError, "stable readback"):
+            package.package_material_capture(layer, self.root, self.copy)
+
+    def test_rejects_escape_and_claimed_capture_without_file(self):
+        layer = self.fixture()
+        layer["material_dump"]["file"] = "../outside.bin"
+        with self.assertRaisesRegex(ValueError, "escapes capture"):
+            package.package_material_capture(layer, self.root, self.copy)
+        layer["material_dump"].pop("file")
+        with self.assertRaisesRegex(ValueError, "without a file"):
+            package.package_material_capture(layer, self.root, self.copy)
 
 
 class SectorPairingTests(unittest.TestCase):
@@ -94,6 +195,29 @@ class CutoutTests(unittest.TestCase):
 
 
 class RuntimeRecordTests(unittest.TestCase):
+    def test_streaming_mip_differences_preserve_both_records_and_exact_match_status(self):
+        # Same slots/arrays/tints; the registry and runtime upload observed
+        # minimum mip 8 and 4, as in zm_orange's ice layer.
+        derived=bytearray(112);captured=bytearray(112)
+        for offset,before,after in ((80,0x36080013,0x36040013),(84,0x36280007,0x36240007),(104,0x00080012,0x00040012)):
+            struct.pack_into('<I',derived,offset,before);struct.pack_into('<I',captured,offset,after)
+        before=bytes(derived),bytes(captured)
+        result=package.compare_layer_upload(derived,captured)
+        self.assertEqual(result['status'],'descriptor_min_mip_difference')
+        self.assertFalse(result['matches_captured_upload'])
+        self.assertTrue(result['non_residency_fields_match'])
+        self.assertEqual([d['byte_offset'] for d in result['differences']],[80,84,104])
+        self.assertEqual((bytes(derived),bytes(captured)),before)
+        self.assertTrue(package.compare_layer_upload(derived,derived)['matches_captured_upload'])
+
+    def test_mip_exception_rejects_changed_identity_array_tint_uv_flags_and_weights(self):
+        for offset,mask in ((80,1),(84,1<<20),(84,1<<22),(0,1<<16),(52,1<<16),(32,1<<16),(104,1<<21)):
+            with self.subTest(offset=offset,mask=mask):
+                changed=bytearray(112);struct.pack_into('<I',changed,offset,mask)
+                with self.assertRaises(ValueError):package.compare_layer_upload(bytes(112),changed)
+        for size in (0,111,113):
+            with self.assertRaises(ValueError):package.compare_layer_upload(bytes(112),bytes(size))
+
     def test_decodes_flags_blend_bytes_and_tint(self):
         words = [0] * 28
         words[0], words[5] = struct.unpack("<I", struct.pack("<f", 0.015625))[0], struct.unpack("<I", struct.pack("<f", -0.015625))[0]

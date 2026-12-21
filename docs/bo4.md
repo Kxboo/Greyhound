@@ -43,7 +43,7 @@ still needs testing in Radiant and in game.
 
 ```powershell
 & $gh assets list --type decal --json
-& $gh assets export --type decal --name '<exact listed name>' --export-root 'D:\_superterrain\exports' --json
+& $gh assets export --type decal --name '<exact listed name>' --export-root 'D:\exports' --json
 # Add --decal-placements for original world placements.
 ```
 
@@ -86,6 +86,51 @@ This command exports transforms, not meshes/images. Use **Models from JSON**
 for referenced assets. Static gfxworld data does not decode dynamic spawning,
 runtime visibility, proxy replacement or deformation.
 
+### Referenced model batches
+
+Use **Map & Model Export > Models from JSON** with the placement file and choose
+all LODs when preparing a final port. The batch keeps images and `_mat_info`
+beside each model. Vertex colors must be enabled when the destination materials
+use mesh color or blend weights. Retain the `bo4` folder when handing the models
+to Aperion so it can identify the source game.
+
+For scripts, `--names-file` accepts a JSON array of exact runtime model names,
+not the placement objects. It is case-sensitive and does not resolve hash
+aliases. Check the matched names before exporting:
+
+```powershell
+& $gh assets export --type model --names-file 'D:\ports\models.json' `
+  --model-batch-root 'D:\ports\map\bo4' `
+  --export-root 'D:\ports\map\reports' `
+  --model-format cast --all-lods --reverse-lod-numbering --vertex-colors `
+  --model-images --material-folders --image-names --local-images `
+  --image-format png --patch-normals --patch-color --skip-existing --jsonl
+# Add --dry-run to check the selection without exporting model files.
+```
+
+The CLI selects one usable record per exact model name and records duplicate
+candidates. Progress includes the current model and a completion for each
+model; `source_lod_count` allows the written CAST count to be checked against
+the loaded source. File lists are relative to each record's `output_directory`.
+
+BO4 PNG model exports reuse eligible shared texture conversions within the
+exporting thread. This applies to Library **Export selected/all**, **Models
+from JSON**, and CLI model batches on every BO4 map. The job is capped at
+128 MiB and 2,048 retained entries, divided between Library workers. Source snapshots, image
+usage and conversion settings must match; edited or missing seed files are not
+reused. Destinations remain independent editable files. The cache is discarded
+at the end of the batch, and resident-only images bypass reuse. The GUI batch
+report and CLI summary record cache counters; Library exports log their totals
+in `TheHoundsLog.txt`. For a controlled timing
+comparison, set `GREYHOUND_DISABLE_IMAGE_CACHE=1` before launching Greyhound.
+Actual benefit depends on texture sharing; unique model and image work remains.
+
+New settings default to all LODs, vertex colors and material data. Existing
+saved preferences remain explicit: check **Settings > Models** before a final
+port. **Models from JSON** always writes CAST, per-material textures and source
+material metadata, while following the LOD and vertex-color settings. Cache
+reuse does not alter geometry, source tints/constants or image assignments.
+
 ### Placement reader and audit
 
 The measured gfxworld pool is 14, with a 6,832-byte header. The static count
@@ -126,6 +171,17 @@ that the capture now saves: 48-byte instances behind gfxworld +0x460 (slot 0
 reserved) and 192-byte segments behind +0x468. Each pointer leads to a
 resource header `{data, stride, count}`. Rows carry `SplineInstanceIndex` and
 `RequiresSplineDeformation`; do not import them at their raw transform.
+
+Exported spline source folders, model filenames and placement `Name` fields
+use `splm_<name>` instead of `splm%2F<name>`. `SourceName` keeps the original
+`splm/<name>` runtime identity. Generated map references use the same exported
+stem. Legacy escaped placement names remain readable when their source identity
+is unambiguous; literal percent characters in runtime names are not decoded.
+Keep spline sources separate from ordinary models with the same basename:
+matching meshes can carry different native material names and techsets. Preserve
+those fields for material conversion and comparison before considering aliases.
+Renaming does not bake deformation: the source mesh and captured curve controls
+still need to be combined and checked before publishing a curved BO3 model.
 
 Instances hold `modelXExtent`, `instanceLength`, `modelSplineOrigin`,
 `distFromStartNode`, `modelScale`, up/down and left/right offsets, an exclusive

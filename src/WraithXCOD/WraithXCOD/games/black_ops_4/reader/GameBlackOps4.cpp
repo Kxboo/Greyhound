@@ -636,6 +636,7 @@ uint64_t BO4CalculateHash(const std::string& Name);
 #include "exporters/ExportRun.h"
 #include "games/black_ops_4/brushes/BO4ModelCollisionProbe.h"
 #include "games/black_ops_4/placements/BO4ModelPlacementCapture.h"
+#include "games/black_ops_4/placements/BO4AdditionalPlacementCapture.h"
 
 namespace
 {
@@ -786,8 +787,9 @@ namespace
     // v37: the two materials dumped whole are not enough to answer whether the
     // blend rule's lo/hi thresholds are per-layer constants.  That question
     // needs every layer's constant buffer side by side, so the buffer is read
-    // for all of them and decoded into the report; only the heavy per-material
-    // dumping stays capped at BO4MaterialsFollowed.
+    // for all of them and decoded into the report. Fixed material headers and
+    // bounded constant buffers are archived for every layer; only speculative
+    // pointer/shader exploration stays capped at BO4MaterialsFollowed.
     constexpr size_t BO4LayerConstantsCeiling = 64;
     constexpr size_t BO4LayerConstantFloats = 96;
 
@@ -2495,6 +2497,38 @@ bool GameBlackOps4::ExportTerrainProbe(const CoDTerrain_t* Terrain,
         return Region;
     };
 
+    // Known material records must never inherit the exploratory dump's shrinking
+    // reads or 256-byte minimum. Small constant buffers are valid source data.
+    const auto DumpMaterialRecord = [&](uint64_t Pointer, uint64_t Wanted,
+                                        const std::string& Name) -> nlohmann::json
+    {
+        nlohmann::json Record = {{"pointer", Hex(Pointer)}, {"declared_bytes", Wanted}};
+        if (!Pointer || !Wanted || Wanted > BO4MaterialCBufferCeiling)
+        {
+            Record["status"] = "invalid_pointer_or_size";
+            return Record;
+        }
+        uintptr_t FirstRead = 0, SecondRead = 0;
+        std::unique_ptr<int8_t[]> First(CoDAssets::GameInstance->Read(Pointer, static_cast<uintptr_t>(Wanted), FirstRead));
+        std::unique_ptr<int8_t[]> Second(CoDAssets::GameInstance->Read(Pointer, static_cast<uintptr_t>(Wanted), SecondRead));
+        if (!First || !Second || FirstRead != Wanted || SecondRead != Wanted)
+            Record["status"] = "incomplete_read";
+        else if (std::memcmp(First.get(), Second.get(), static_cast<size_t>(Wanted)))
+            Record["status"] = "changed_during_capture";
+        else
+        {
+            BinaryWriter Writer;
+            if (Writer.Create(FileSystems::CombinePath(ExportPath, Name)))
+            {
+                Writer.Write(First.get(), static_cast<uint32_t>(Wanted)); Writer.Close();
+                Record["status"] = "dumped"; Record["readback"] = "stable";
+                Record["file"] = Name; Record["bytes"] = Wanted;
+            }
+            else Record["status"] = "write_failed";
+        }
+        return Record;
+    };
+
     // Pull a whole resident mip in chunks.  Unlike DumpRegion this never
     // shrinks the request: a partial image is reported as partial rather than
     // written out as if it were the whole thing.
@@ -3018,10 +3052,9 @@ bool GameBlackOps4::ExportTerrainProbe(const CoDTerrain_t* Terrain,
                                     Material.NamePtr & 0xFFFFFFFFFFFFFFF;
                                 const auto Known =
                                     AssetNameCache.NameDatabase.find(MaterialHash);
+                                Layer["material_hash"] = Hex(MaterialHash);
                                 if (Known != AssetNameCache.NameDatabase.end())
                                     Layer["material_name"] = Known->second;
-                                else
-                                    Layer["material_hash"] = Hex(MaterialHash);
                                 Layer["image_count"] = Material.ImageCount;
 
                                 // The images the material binds, by semantic.
@@ -3146,19 +3179,20 @@ bool GameBlackOps4::ExportTerrainProbe(const CoDTerrain_t* Terrain,
                             {
                                 Layer["status"] = "null_or_unreadable";
                             }
-                            // Dump the material itself, and follow whatever
-                            // its unexplored region points at.
-                            if (MaterialPtr != 0 && L < BO4MaterialsFollowed)
+                            // Always retain the fixed record and full bounded
+                            // constants. Only speculative exploration is capped.
+                            if (MaterialPtr != 0)
                             {
-                                auto MatDump = DumpRegion(MaterialPtr,
+                                auto MatDump = DumpMaterialRecord(MaterialPtr,
                                     BO4MaterialDumpBytes,
                                     Strings::Format("sector%llu_material%llu.bin", s, L));
                                 nlohmann::json MatInfo;
                                 for (auto It = MatDump.begin(); It != MatDump.end(); ++It)
                                     MatInfo[It.key()] = It.value();
+                                MatInfo["deep_follow_status"] = L < BO4MaterialsFollowed ? "requested" : "not_requested_budget_limit";
 
                                 nlohmann::json Followed = nlohmann::json::array();
-                                for (uint64_t q = 0; q < BO4MaterialDumpBytes / 8 &&
+                                for (uint64_t q = 0; L < BO4MaterialsFollowed && q < BO4MaterialDumpBytes / 8 &&
                                      Followed.size() < BO4MaterialFollowCeiling; q++)
                                 {
                                     const auto Candidate =
@@ -3192,16 +3226,17 @@ bool GameBlackOps4::ExportTerrainProbe(const CoDTerrain_t* Terrain,
                                 const auto CBufferPtr =
                                     CoDAssets::GameInstance->Read<uint64_t>(
                                         MaterialPtr + BO4MaterialCBufferPointerOffset);
-                                std::string CBufferProbe;
+                                MatInfo["constant_buffer"] = {{"pointer", Hex(CBufferPtr)},
+                                    {"declared_bytes", CBufferBytes},
+                                    {"status", CBufferBytes == 0 ? "absent" : "invalid_pointer_or_size"}};
                                 if (CBufferPtr != 0 && CBufferBytes > 0 &&
-                                    CBufferBytes <= BO4MaterialCBufferCeiling &&
-                                    SampleAt(CBufferPtr, CBufferProbe))
+                                    CBufferBytes <= BO4MaterialCBufferCeiling)
                                 {
                                     nlohmann::json CBuffer = {
                                         {"pointer", Hex(CBufferPtr)},
                                         {"declared_bytes", CBufferBytes},
                                     };
-                                    auto Sub = DumpRegion(CBufferPtr, CBufferBytes,
+                                    auto Sub = DumpMaterialRecord(CBufferPtr, CBufferBytes,
                                         Strings::Format("sector%llu_material%llu_cbuffer.bin",
                                                         s, L));
                                     for (auto It = Sub.begin(); It != Sub.end(); ++It)
@@ -3214,7 +3249,7 @@ bool GameBlackOps4::ExportTerrainProbe(const CoDTerrain_t* Terrain,
                                     CoDAssets::GameInstance->Read<uint64_t>(
                                         MaterialPtr + BO4MaterialTechsetOffset);
                                 std::string TechsetProbe;
-                                if (TechsetPtr != 0 && SampleAt(TechsetPtr, TechsetProbe))
+                                if (L < BO4MaterialsFollowed && TechsetPtr != 0 && SampleAt(TechsetPtr, TechsetProbe))
                                 {
                                     nlohmann::json Techset = {{"pointer", Hex(TechsetPtr)}};
                                     auto TDump = DumpRegion(TechsetPtr, BO4TechsetBytes,
@@ -5212,6 +5247,105 @@ std::unique_ptr<XImageDDS> GameBlackOps4::ReadXImage(const CoDImage_t* Image)
     return LoadXImage(XImage_t(ImageUsageType::DiffuseMap, 0, Image->AssetPointer, Image->AssetName));
 }
 
+namespace
+{
+    uint32_t BO4MaterialArgumentHash(const std::string& Name)
+    {
+        uint32_t Hash = 0;
+        for (const auto C : Name) Hash = (Hash * 33) ^ (uint8_t(C) | 0x20);
+        return Hash;
+    }
+
+    std::string BO4MaterialArgumentName(uint32_t Hash)
+    {
+        auto Name = SalukiNameDatabase::ResolveMetadata("cod_constants", Hash, "");
+        if (BO4MaterialArgumentHash(Name) == Hash) return Name;
+        // Some name databases append the default-layer zero. BO4 hashes the
+        // actual shader identifier; accept the shorter spelling only on a match.
+        if (!Name.empty() && Name.back() == '0')
+        {
+            Name.pop_back();
+            if (BO4MaterialArgumentHash(Name) == Hash) return Name;
+        }
+        for (const auto* Known : {"colorTint", "colorTint1", "colorTint2", "glossRange",
+            "glossRange2", "treeCanopyScatterColor", "backlightScatterColor", "emissiveTint1"})
+            if (BO4MaterialArgumentHash(Known) == Hash) return Known;
+        return Strings::Format("unk_constant_0x%08X", Hash);
+    }
+
+    void BO4ReadNamedMaterialConstants(uint64_t MaterialPointer, XMaterial_t& Result)
+    {
+        // BO4's retail DXBC lacks RDEF. The technique retains its own named
+        // constant bindings: 12-byte records, following the first two argument
+        // groups (counts +0x10/+0x11); named count is +0x12. Do not scan until a
+        // sentinel or include +0x13 in that count: adjacent data can look valid.
+        const auto Stable = [](uint64_t Pointer, size_t Size, std::vector<uint8_t>& Bytes) {
+            std::vector<uint8_t> Again;
+            return BO4ReadExact(Pointer, Size, Bytes) && BO4ReadExact(Pointer, Size, Again) && Bytes == Again;
+        };
+        const auto U64 = [](const std::vector<uint8_t>& B, size_t O) { uint64_t V; std::memcpy(&V, B.data()+O, 8); return V; };
+        const auto U32 = [](const std::vector<uint8_t>& B, size_t O) { uint32_t V; std::memcpy(&V, B.data()+O, 4); return V; };
+        std::vector<uint8_t> Header, Techset, Constants;
+        if (!Stable(MaterialPointer, 0x138, Header)) return;
+        const auto TechsetPointer = U64(Header, 0x30);
+        if (!TechsetPointer || !Stable(TechsetPointer, 0xA8, Techset)) return;
+        // Technique-set names use the full 64-bit hash, unlike masked asset names.
+        const auto TechsetHash = U64(Techset, 0);
+        Result.TechsetName = SalukiNameDatabase::ResolveMetadata("cod_techsets", TechsetHash,
+            Strings::Format("xtechset_%llx", TechsetHash));
+        const auto Size = U32(Header, 0x120);
+        if (!Size || Size > BO4MaterialCBufferCeiling || !Stable(U64(Header, 0x128), Size, Constants)) return;
+        struct Value { uint32_t Bytes; std::array<float, 4> Data{}; };
+        std::map<uint32_t, Value> Values;
+        std::set<uint32_t> Conflicts;
+        for (size_t PassOffset = 0x30; PassOffset <= 0x80; PassOffset += 8)
+        {
+            const auto TechniquePointer = U64(Techset, PassOffset);
+            const auto PerPassPointer = U64(Header, 0x98 + PassOffset);
+            if (!TechniquePointer || !PerPassPointer) continue;
+            std::vector<uint8_t> Technique, PerPass, Range, Arguments;
+            if (!Stable(TechniquePointer, 0x40, Technique) || !Technique[0x12]) continue;
+            const auto First = size_t(Technique[0x10]) + Technique[0x11];
+            const auto Count = size_t(Technique[0x12]);
+            if (!Stable(U64(Technique, 0x28), (First+Count)*12, Arguments) ||
+                !Stable(PerPassPointer, 0x40, PerPass)) return;
+            // 0x81/0 is the observed pixel-stage float binding. Other types or
+            // stages stay unresolved, rather than being reinterpreted as floats.
+            const auto RangePointer = U64(PerPass, 0x10);
+            if (!RangePointer) continue;
+            if (!Stable(RangePointer, 8, Range)) return;
+            const auto Base = U32(Range, 0), RangeSize = U32(Range, 4);
+            if (uint64_t(Base) + RangeSize > Constants.size()) return;
+            for (size_t I = First; I < First+Count; ++I)
+            {
+                const auto A = I*12;
+                if (Arguments[A] != 0x81 || Arguments[A+1] != 0) continue;
+                uint16_t Offset; std::memcpy(&Offset, Arguments.data()+A+2, 2);
+                const auto Bytes = U32(Arguments, A+4), Hash = U32(Arguments, A+8);
+                if (!Bytes || Bytes > 16 || Bytes%4 || uint64_t(Offset)+Bytes > RangeSize) return;
+                Value V; V.Bytes = Bytes;
+                std::memcpy(V.Data.data(), Constants.data()+Base+Offset, Bytes);
+                if (std::any_of(V.Data.begin(), V.Data.end(), [](float X) { return !std::isfinite(X); })) return;
+                const auto Existing = Values.find(Hash);
+                if (Existing != Values.end() && (Existing->second.Bytes != Bytes ||
+                    std::memcmp(Existing->second.Data.data(), V.Data.data(), Bytes))) Conflicts.insert(Hash);
+                else Values[Hash] = V;
+            }
+            std::vector<uint8_t> After;
+            if (!Stable(TechniquePointer, Technique.size(), After) || After != Technique ||
+                !Stable(PerPassPointer, PerPass.size(), After) || After != PerPass) return;
+        }
+        std::vector<uint8_t> After;
+        if (!Stable(MaterialPointer, Header.size(), After) || After != Header ||
+            !Stable(TechsetPointer, Techset.size(), After) || After != Techset ||
+            !Stable(U64(Header, 0x128), Constants.size(), After) || After != Constants) return;
+        for (const auto& Item : Values)
+            if (!Conflicts.count(Item.first))
+                Result.Settings.emplace_back(BO4MaterialArgumentName(Item.first).c_str(), "float",
+                    Item.second.Data.data(), Item.second.Bytes/4);
+    }
+}
+
 const XMaterial_t GameBlackOps4::ReadXMaterial(uint64_t MaterialPointer)
 {
     // Prepare to parse the material
@@ -5226,7 +5360,11 @@ const XMaterial_t GameBlackOps4::ReadXMaterial(uint64_t MaterialPointer)
 
     // Check for an override in the name DB
     if (AssetNameCache.NameDatabase.find(MaterialData.NamePtr) != AssetNameCache.NameDatabase.end())
-        Result.MaterialName = FileSystems::GetFileNamePurgeExtensions(AssetNameCache.NameDatabase[MaterialData.NamePtr]);
+    {
+        Result.MaterialSourceName = AssetNameCache.NameDatabase[MaterialData.NamePtr];
+        Result.MaterialName = FileSystems::GetFileNamePurgeExtensions(Result.MaterialSourceName);
+    }
+    BO4ReadNamedMaterialConstants(MaterialPointer, Result);
 
     // Iterate over material images, assign proper references if available
     for (uint32_t m = 0; m < MaterialData.ImageCount; m++)
@@ -5444,8 +5582,9 @@ void GameBlackOps4::LoadXModel(const XModelLod_t& ModelLOD, const std::unique_pt
     // Vertex has extended vertex information
     bool HasExtendedVertexInfo = (MeshInfo.StatusFlag & 64) != 0;
 
-    // Determine if we need to load the mesh or not (Seems flag == 8 is loaded)
-    if ((MeshInfo.StatusFlag & 0x3F) == 8)
+    // Resident-only LODs can have status zero and no stream key. Their
+    // complete CPU buffer is still readable; key zero is not an XPAK object.
+    if ((MeshInfo.StatusFlag & 0x3F) == 8 || ModelLOD.LODStreamKey == 0)
     {
         // Result size
         uintptr_t ResultSize = 0;
@@ -5453,7 +5592,7 @@ void GameBlackOps4::LoadXModel(const XModelLod_t& ModelLOD, const std::unique_pt
         auto TemporaryBuffer = CoDAssets::GameInstance->Read(MeshInfo.XModelMeshBufferPtr, MeshInfo.XModelMeshBufferSize, ResultSize);
 
         // Copy and clean up
-        if (TemporaryBuffer != nullptr)
+        if (TemporaryBuffer != nullptr && ResultSize == MeshInfo.XModelMeshBufferSize)
         {
             // Allocate safe
             MeshDataBuffer = std::make_unique<uint8_t[]>(MeshInfo.XModelMeshBufferSize);
@@ -5462,15 +5601,13 @@ void GameBlackOps4::LoadXModel(const XModelLod_t& ModelLOD, const std::unique_pt
             // Set size
             MeshDataBufferSize = ResultSize;
 
-            // Clean up
-            delete[] TemporaryBuffer;
         }
+        delete[] TemporaryBuffer;
     }
-    else
+    if (!MeshDataBuffer && ModelLOD.LODStreamKey != 0)
     {
-        // Result size
+        // Fall back to the package if a streamed resident buffer was evicted.
         uint32_t ResultSize = 0;
-        // We must read from the cache
         MeshDataBuffer = CoDAssets::GamePackageCache->ExtractPackageObject(ModelLOD.LODStreamKey, MeshInfo.XModelMeshBufferSize, ResultSize);
         // Set size
         MeshDataBufferSize = ResultSize;
@@ -6614,7 +6751,7 @@ std::string GameBlackOps4::ExportModelPlacements(const std::string& Directory, c
 }
 
 
-std::string GameBlackOps4::ExportRadiantBrushes(const std::function<void(uint32_t, const std::string&)>& Progress, bool* Succeeded)
+std::string GameBlackOps4::ExportRadiantBrushes(const std::function<void(uint32_t, const std::string&)>& Progress, bool* Succeeded, bool EditableBo3, bool SourceOnly)
 {
     if(Succeeded)*Succeeded=false;
     if(CoDAssets::GameID!=SupportedGames::BlackOps4 || !CoDAssets::GameInstance || !BO4DBAssetPoolsOffset)
@@ -6631,7 +6768,7 @@ std::string GameBlackOps4::ExportRadiantBrushes(const std::function<void(uint32_
     };
     // Reserve the final map-named folder before capture so absolute provenance
     // never depends on a subsequent rename. Resolve only an occupied slot.
-    std::string MapName="bo4_map";
+    std::string MapName="bo4_map";uint64_t MapHash=0,MapPointer=0;
     const auto& G=Pools[14];std::set<uint64_t> Free;
     uint64_t At=G.PoolFreeHeadPtr;bool Valid=G.AssetSize==6832 && G.AssetsLoaded==1;
     while(At && Valid){
@@ -6642,8 +6779,9 @@ std::string GameBlackOps4::ExportRadiantBrushes(const std::function<void(uint32_
         for(uint32_t I=0;I<G.PoolSize;++I){
             const uint64_t P=G.PoolPtr+uint64_t(I)*G.AssetSize;if(Free.count(P))continue;
             const uint64_t H=CoDAssets::GameInstance->Read<uint64_t>(P)&0xfffffffffffffff;
+            MapHash=H;MapPointer=P;
             auto Name=Resolve(H);
-            if(Name.empty())for(const char* Candidate:{"maps/zm/zm_white.d3dbsp","maps/zm/zm_towers.d3dbsp","maps/zm/zm_red.d3dbsp"})if(BO4CalculateHash(Candidate)==H)Name=Candidate;
+            if(Name.empty())for(const char* Candidate:{"maps/zm/zm_white.d3dbsp","maps/zm/zm_orange.d3dbsp","maps/zm/zm_towers.d3dbsp","maps/zm/zm_red.d3dbsp","maps/zm/zm_blue.d3dbsp","maps/zm/zm_gla.d3dbsp","maps/zm/zm_mansion.d3dbsp","maps/zm/zm_zod.d3dbsp"})if(BO4CalculateHash(Candidate)==H)Name=Candidate;
             MapName=Name.empty()?Strings::Format("bo4_map_%llx",H):FileSystems::GetFileNamePurgeExtensions(Name);break;
         }
     const auto Output=ExportRun::Reserve("brushes",MapName);
@@ -6663,9 +6801,26 @@ std::string GameBlackOps4::ExportRadiantBrushes(const std::function<void(uint32_
     Progress(20,"BO4: capturing model-attached physics separately...");
     if(!CaptureBO4ModelCollisionReferences(Pools,Physics,Resolve,true))
         return "BO4 model physics capture failed. Retained diagnostics: "+Physics;
-    const bool Types=SettingsManager::GetSetting("cwradianttypes","true")=="true";
-    const bool Volumes=SettingsManager::GetSetting("cwradiantvolumes","true")=="true";
-    const bool ModelTriangles=SettingsManager::GetSetting("cwmodeltriangles","false")=="true";
+    // Profile choices belong to this job; do not rewrite saved expert options.
+    const bool Types=EditableBo3 || SettingsManager::GetSetting("cwradianttypes","true")=="true";
+    const bool Volumes=EditableBo3 || SettingsManager::GetSetting("cwradiantvolumes","true")=="true";
+    const bool ModelTriangles=!EditableBo3 && SettingsManager::GetSetting("cwmodeltriangles","false")=="true";
+    if(EditableBo3)
+    {
+        const auto Placements=FileSystems::CombinePath(Output,"placements");
+        const auto Source=FileSystems::CombinePath(Placements,"source");
+        const auto Evidence=FileSystems::CombinePath(Capture,"placements");
+        FileSystems::CreateDirectory(Placements);FileSystems::CreateDirectory(Source);FileSystems::CreateDirectory(Evidence);
+        Progress(25,"BO4: capturing static placements and original spline controls...");
+        std::string Failure;
+        if(!CaptureBO4ModelPlacements(Pools,Evidence,Resolve,Source,ActiveNameDatabase,&Failure))
+            return "BO4 placement capture failed: "+Failure+". Retained diagnostics: "+Evidence;
+        const auto Additional=FileSystems::CombinePath(Capture,"additional_placements");
+        FileSystems::CreateDirectory(Additional);
+        Progress(28,"BO4: capturing additional instanced foliage and dynamic definitions for review...");
+        if(!CaptureBO4AdditionalPlacements(Pools,Additional,Resolve,&Failure))
+            return "BO4 additional placement capture failed: "+Failure+". Retained diagnostics: "+Additional;
+    }
     // The triangle-surface decode needs the full collision reference probe, not
     // the physics-only one. It shares file names with that probe, so it gets its
     // own folder; it is a second walk and stays opt-in for that reason.
@@ -6677,9 +6832,30 @@ std::string GameBlackOps4::ExportRadiantBrushes(const std::function<void(uint32_
         if(!CaptureBO4ModelCollisionReferences(Pools,Collision,Resolve,false))
             return "BO4 model collision capture failed. Retained diagnostics: "+Collision;
     }
-    if(!CWRadiantExport::Run(Capture,Output,"",Progress,Types,Volumes?World:std::string(),"",true,false,ModelTriangles))
+    if(SourceOnly)
+    {
+        if(!EditableBo3 || !MapPointer || !MapHash ||
+            (CoDAssets::GameInstance->Read<uint64_t>(MapPointer)&0xfffffffffffffff)!=MapHash)
+            return "BO4 source capture map identity changed or is unavailable. Retained diagnostics: "+Capture;
+        const auto Record=nlohmann::json({{"schema","greyhound-bo4-map-source-v1"},{"status","captured"},
+            {"map_name",MapName},{"map_hash",Strings::Format("0x%llx",MapHash)},
+            {"model_assets_exported",false},{"terrain_included",false},{"converted",false},
+            {"scope","World, source render materials, model physics, static/spline and additional placement evidence. Terrain is a separate source capture; conversion and integrity checks follow offline."}});
+        std::ofstream SourceReport(FileSystems::CombinePath(Capture,"source_capture.json"));
+        SourceReport<<Record.dump(2);SourceReport.close();
+        if(!SourceReport)return "Could not write BO4 source capture completion record.";
+        if(Succeeded)*Succeeded=true;
+        Progress(100,"BO4 source capture saved; ready for offline verification and conversion.");
+        return "BO4 source capture saved. No model meshes or terrain reconstruction; offline conversion remains separate.";
+    }
+    if(!CWRadiantExport::Run(Capture,Output,"",Progress,Types,Volumes?World:std::string(),"",true,false,ModelTriangles,EditableBo3))
         return "BO4 brush conversion failed. See diagnostics/radiant_error.log in "+Output;
     if(Succeeded)*Succeeded=true;
+    if(EditableBo3)
+    {
+        Progress(100,"Editable surfaces and sorted placements saved; open START_HERE.txt for the handoff.");
+        return "Editable BO4 surfaces, collision, materials and sorted placements saved. Open START_HERE.txt; deferred splines and remaining coverage limits are listed in metadata/editable_workflow.json.";
+    }
     Progress(100,"BO4 separate prefabs saved; review limitations are in metadata/export_report.json.");
     return "BO4 brush, clip and model-physics prefabs exported. Trigger/volume association and unsupported primitives remain flagged in metadata/export_report.json. Open latest export folder.";
 }

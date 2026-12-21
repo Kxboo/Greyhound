@@ -16,6 +16,15 @@ int main()
     assert(FileStem("*x.maple") == "%2Ax.maple");
     assert(FileStem("*.map_bad") == "%2A.map_bad");
     assert(FileStem("*folder/thing.map_id") == "folder%2Fthing");
+    assert(Stem("splm/track") == "splm_track");
+    assert(FileStem("splm/track") == "splm_track");
+    assert(FileStem("SplM/Track") == "splm_Track");
+    assert(FileStem("splm/track/part") == "splm_track%2Fpart");
+    assert(FileStem("splm_track") == "splm_track");
+    assert(FileStem("splm%2Ftrack") == "splm%252Ftrack");
+    assert(FileStem("*splm/track.map_variant") == "splm_track");
+    assert(Escape(Stem("splm/track") + "_LOD3") == "splm_track_LOD3");
+    assert(SplineName("splm/track", 7) == "splm_track_7");
     assert(FileStem("*stairs.map_a") == FileStem("*stairs.map_b")); // Requires identity guard, never dedup by this stem.
     assert(LodSuffix(false, false, 0).empty());
     assert(LodSuffix(false, false, 3).empty());
@@ -39,6 +48,12 @@ int main()
     assert(Row["Position"] == Original["Position"] && Row["RotationQuaternion"] == Original["RotationQuaternion"] && Row["ModelScale"] == Original["ModelScale"]);
     assert(!Row.contains("ExportName"));
     const auto Published = Row; PublishPlacementName(Row); assert(Row == Published);
+    nlohmann::json Spline = {{"Name","splm%2Ftrack"},{"SourceName","splm/track"},
+        {"SplineInstanceIndex",42},{"Position",{0,0,0}}};
+    PublishPlacementName(Spline);
+    assert(Spline["Name"] == "splm_track" && Spline["SourceName"] == "splm/track");
+    assert(Spline["SplineInstanceIndex"] == 42 && Spline["Position"] == nlohmann::json({0,0,0}));
+    const auto PublishedSpline = Spline; PublishPlacementName(Spline); assert(Spline == PublishedSpline);
     SourceLookup Lookup; Lookup.Add("*stairs.map_a"); Lookup.Add("*stairs.map_a");
     assert(Lookup.Resolve("stairs", "") == "*stairs.map_a");
     assert(Lookup.Resolve("*stairs.map_a", "") == "*stairs.map_a");
@@ -52,5 +67,13 @@ int main()
     assert(Lookup.Resolve("xmodel_123abc", "") == "splm/decoded_track");
     assert(Lookup.Resolve("xmodel_123abc", "xmodel_123abc") == "splm/decoded_track");
     assert(Lookup.Resolve("unused", "splm/decoded_track") == "splm/decoded_track");
+    assert(Lookup.Resolve("splm_decoded_track", "") == "splm/decoded_track");
+    assert(Lookup.Resolve("splm%2Fdecoded_track", "") == "splm/decoded_track");
+    SourceLookup SplineCollision;
+    SplineCollision.Add("splm/track"); SplineCollision.Add("*splm_track.map_variant");
+    Ambiguous = false;
+    try { SplineCollision.Resolve("splm_track", ""); } catch (const std::runtime_error&) { Ambiguous = true; }
+    assert(Ambiguous);
+    assert(SplineCollision.Resolve("splm_track", "splm/track") == "splm/track");
     std::cout << "model export naming tests passed\n";
 }

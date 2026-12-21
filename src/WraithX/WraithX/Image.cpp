@@ -11,6 +11,111 @@
 #include "DDS.h"
 // We need the private library for utils
 #include "DirectXTexP.h"
+#include "MiniZ_TDef.h"
+#include <vector>
+// (2026-12-16, export speed) a PNG of an 8-bit RGBA / BGRA picture through miniz (WraithX's MiniZ_TDef), with the ancillary chunks Windows'
+// encoder wrote for DirectXTex (checked on 400 of Greyhound's pictures: gAMA 100000, pHYs 2835 x 2835 per metre, tEXt Software DirectXTex)
+namespace
+{
+    uint32_t PngCrc(const uint8_t* Data, size_t Length, uint32_t Crc = 0xFFFFFFFFu)
+    {
+        static uint32_t Table[256];
+        static bool Ready = false;
+        if (!Ready)
+        {
+            for (uint32_t n = 0; n < 256; n++)
+            {
+                uint32_t c = n;
+                for (int k = 0; k < 8; k++)
+                    c = (c & 1) ? 0xEDB88320u ^ (c >> 1) : c >> 1;
+                Table[n] = c;
+            }
+            Ready = true;
+        }
+        for (size_t i = 0; i < Length; i++)
+            Crc = Table[(Crc ^ Data[i]) & 0xFF] ^ (Crc >> 8);
+        return Crc;
+    }
+
+    void PngChunk(std::vector<uint8_t>& Out, const char* Type, const std::vector<uint8_t>& Data)
+    {
+        const uint32_t Length = (uint32_t)Data.size();
+        const uint8_t Len[4] = { (uint8_t)(Length >> 24), (uint8_t)(Length >> 16), (uint8_t)(Length >> 8), (uint8_t)Length };
+        Out.insert(Out.end(), Len, Len + 4);
+        std::vector<uint8_t> Body(Type, Type + 4);
+        Body.insert(Body.end(), Data.begin(), Data.end());
+        Out.insert(Out.end(), Body.begin(), Body.end());
+        const uint32_t Crc = PngCrc(Body.data(), Body.size()) ^ 0xFFFFFFFFu;
+        const uint8_t C[4] = { (uint8_t)(Crc >> 24), (uint8_t)(Crc >> 16), (uint8_t)(Crc >> 8), (uint8_t)Crc };
+        Out.insert(Out.end(), C, C + 4);
+    }
+
+    bool WriteFastPng(const DirectX::Image& Img, const std::string& OutputFile)
+    {
+        const bool Rgba = Img.format == DXGI_FORMAT_R8G8B8A8_UNORM || Img.format == DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+        const bool Bgra = Img.format == DXGI_FORMAT_B8G8R8A8_UNORM || Img.format == DXGI_FORMAT_B8G8R8A8_UNORM_SRGB;
+        if ((!Rgba && !Bgra) || Img.pixels == nullptr || Img.width == 0 || Img.height == 0 || Img.width > 0x7FFFFFFF || Img.height > 0x7FFFFFFF)
+            return false;
+        int Level = 2;          // (2026-12-16 A/B, 131 hub pictures: Windows 11.9-13.5 s, level 2 8.5-9.1 s and 16% smaller files, level 3 as slow as Windows)
+        char* Env = nullptr;
+        size_t EnvLength = 0;
+        if (_dupenv_s(&Env, &EnvLength, "GREYHOUND_PNG_LEVEL") == 0 && Env != nullptr)
+        {
+            if (Env[0] == 'w' || Env[0] == 'W')          // GREYHOUND_PNG_LEVEL=wic: Windows' encoder, as before 12-16
+            {
+                free(Env);
+                return false;
+            }
+            Level = atoi(Env);
+            free(Env);
+            if (Level < 0 || Level > 10)
+                Level = 2;
+        }
+        const size_t RowBytes = Img.width * 4;
+        std::vector<uint8_t> Pixels(RowBytes * Img.height);
+        for (size_t y = 0; y < Img.height; y++)
+        {
+            const uint8_t* Src = Img.pixels + y * Img.rowPitch;
+            uint8_t* Dst = Pixels.data() + y * RowBytes;
+            if (Rgba)
+            {
+                memcpy(Dst, Src, RowBytes);
+            }
+            else
+            {
+                for (size_t x = 0; x < Img.width; x++)
+                {
+                    Dst[x * 4 + 0] = Src[x * 4 + 2];
+                    Dst[x * 4 + 1] = Src[x * 4 + 1];
+                    Dst[x * 4 + 2] = Src[x * 4 + 0];
+                    Dst[x * 4 + 3] = Src[x * 4 + 3];
+                }
+            }
+        }
+        size_t Length = 0;
+        void* Png = tdefl_write_image_to_png_file_in_memory_ex(Pixels.data(), (int)Img.width, (int)Img.height, 4, &Length, (mz_uint)Level, 0);
+        if (Png == nullptr || Length < 8 + 25)
+        {
+            if (Png != nullptr)
+                free(Png);
+            return false;
+        }
+        const uint8_t* Bytes = (const uint8_t*)Png;
+        std::vector<uint8_t> Out(Bytes, Bytes + 8 + 25);          // signature + IHDR
+        PngChunk(Out, "gAMA", { 0x00, 0x01, 0x86, 0xA0 });
+        PngChunk(Out, "pHYs", { 0x00, 0x00, 0x0B, 0x12, 0x00, 0x00, 0x0B, 0x12, 0x01 });
+        PngChunk(Out, "tEXt", { 'S', 'o', 'f', 't', 'w', 'a', 'r', 'e', 0, 'D', 'i', 'r', 'e', 'c', 't', 'X', 'T', 'e', 'x' });
+        Out.insert(Out.end(), Bytes + 8 + 25, Bytes + Length);          // IDAT ... IEND
+        free(Png);
+        FILE* File = nullptr;
+        if (_wfopen_s(&File, Strings::ToUnicodeString(OutputFile).c_str(), L"wb") != 0 || File == nullptr)
+            return false;
+        const bool Ok = fwrite(Out.data(), 1, Out.size(), File) == Out.size();
+        fclose(File);
+        return Ok;
+    }
+}
+
 
 
 bool Image::ConvertImageMemory(int8_t* ImageBuffer, uint64_t ImageSize, ImageFormat InFormat, const std::string& OutputFile, ImageFormat OutFormat, ImagePatch Patch)
@@ -329,6 +434,11 @@ bool Image::ConvertToFormat(std::unique_ptr<DirectX::ScratchImage>& Image, Direc
                 // We can exit out
                 break;
             case ImageFormat::Standard_PNG:
+                // (2026-12-16, export speed) 8-bit RGBA / BGRA through miniz's PNG writer: no per-row filter trials, deflate level 2, the
+                // same ancillary chunks WIC wrote (gAMA 1.0, pHYs 72 dpi, tEXt Software=DirectXTex): the decoded pixels are identical. Anything
+                // else (16-bit, float, other layouts) and any failure: Windows' encoder, as before. GREYHOUND_PNG_LEVEL 0..10 (miniz levels).
+                if (WriteFastPng(FirstImage[0], OutputFile))
+                    break;
                 // Write to a PNG file
                 DirectX::SaveToWICFile(FirstImage, ImageCount, DirectX::WIC_FLAGS::WIC_FLAGS_NONE, DirectX::GetWICCodec(DirectX::WICCodecs::WIC_CODEC_PNG), Strings::ToUnicodeString(OutputFile).c_str(), nullptr, nullptr);
                 // We can exit out

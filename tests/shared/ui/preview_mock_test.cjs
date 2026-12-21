@@ -14,6 +14,8 @@ const server = http.createServer((req, res) => {
     const page = await browser.newPage({ viewport: { width: 1440, height: 960 } }), errors = [];
     page.on("pageerror", e => errors.push(e.message));
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
+    await page.waitForFunction(() => S.settings.previewlibraryversion === "1");
+    await page.evaluate(() => setSettings({ previewlayout: "list" }));
     await page.locator('#libEmpty [data-click="btnLoad"]').click();
     await page.locator('#filters [data-type="model"]').click();
     await page.waitForFunction(() => document.querySelector('.trow[data-i="0"] .name')?.textContent !== "…");
@@ -90,7 +92,7 @@ const server = http.createServer((req, res) => {
     // Unload overtakes a newly requested decode.
     await row1.click(); await page.locator("#btnClear").click(); await page.waitForTimeout(350);
     assert.equal(await page.locator("#previewName").textContent(), "Asset preview");
-    assert.equal(await page.locator("#previewMessage span").textContent(), "Select a model or image to preview it.");
+    assert.equal(await page.locator("#previewMessage span").textContent(), "Select a model, image, or terrain to preview it.");
     await page.reload(); await page.waitForFunction(() => !!S.settings.previewlayout);
     assert.equal(await page.locator("#libraryWorkspace").getAttribute("data-layout"), "split");
     assert.equal(await page.evaluate(() => Number(S.settings.previewdivider)), share);

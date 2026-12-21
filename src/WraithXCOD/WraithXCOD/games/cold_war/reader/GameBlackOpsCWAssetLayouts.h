@@ -140,9 +140,18 @@ struct BOCWXModel
     uint64_t UnknownPtr4;
     uint16_t NumLods;
     uint16_t UnkValue01;
-    uint8_t Padding3[0x74];
+    // +0x74: per LOD slot (the same slots as ModelLodPtrs, slot 0 the coarsest), the SQUARE of the farthest distance in
+    // inches that slot is drawn at; beyond it the next coarser slot is drawn. A slot's value is a per-model constant times
+    // the slot's mean triangle area (the "triangles too small on screen" rule BO3's picker uses on XModel +0x64), so the
+    // finest slot has the smallest. Repeated slots repeat it. Unused slots are 0. Measured 2026-12-03 on all 3,331 xmodels
+    // of mp_miami's zone (docs/model-lod-numbering.md "LOD switch distances").
+    float LodFarDistanceSq[8];
+    // +0x94: the model's LOD scale (powers of 2^(1/4): 0.4204 on most), already multiplied into LodFarDistanceSq
+    float LodScale;
+    uint8_t Padding3[0x50];
 };
 #pragma pack(pop)
+static_assert(sizeof(BOCWXModel) == 0xE8, "BOCWXModel is 0xE8 bytes");
 
 #pragma pack(push, 1)
 struct BOCWXModelLod
@@ -153,6 +162,8 @@ struct BOCWXModelLod
     uint64_t UnknownPtr;
     uint64_t LODStreamKey;
     uint8_t Padding[0x10];
+    // +0x38: NOT a distance. The level's typical triangle area in square inches (within a few % of the median triangle
+    // area of its decoded mesh; 2026-12-03). The switch distances are BOCWXModel::LodFarDistanceSq.
     float LodDistance;
     uint8_t NumSurfs;
     uint8_t SurfacesIndex;
