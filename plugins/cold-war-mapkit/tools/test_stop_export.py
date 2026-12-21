@@ -16,7 +16,9 @@ def alive(pid):
 def start(mode):
     out = os.path.join(data, mode + '.json')
     line = 'cmd /c "%s %s %s %s %s"' % (PY, FAKE, MK, mode, out)
-    subprocess.Popen(line, env=env, creationflags=subprocess.CREATE_NEW_CONSOLE)
+    # (2026-12-21, the user: "what are these cmd prompts popping up wth") a console of its own, as a real export has, but never shown
+    hidden = subprocess.STARTUPINFO(dwFlags=subprocess.STARTF_USESHOWWINDOW, wShowWindow=subprocess.SW_HIDE)
+    subprocess.Popen(line, env=env, creationflags=subprocess.CREATE_NEW_CONSOLE, startupinfo=hidden)
     for _ in range(60):
         if os.path.exists(out) and os.path.getsize(out): break
         time.sleep(0.5)
