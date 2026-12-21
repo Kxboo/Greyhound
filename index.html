@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greyhound: What's new</title>
+<style>
+  :root {
+    --bg: #fbfbfd; --card: #ffffff; --text: #1d1d1f; --soft: #6e6e73; --faint: #86868b; --line: #d2d2d7;
+    --accent: #e0662f; --accent-soft: rgba(224, 102, 47, .10); --ok: #248a3d;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 28px rgba(0,0,0,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #000000; --card: #161617; --text: #f5f5f7; --soft: #a1a1a6; --faint: #86868b; --line: #2c2c2e;
+            --accent: #ff8a4c; --accent-soft: rgba(255, 138, 76, .14); --ok: #30d158; --shadow: none; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased;
+         font: 17px/1.47 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+         letter-spacing: -.01em; }
+  main { max-width: 980px; margin: 0 auto; padding: 80px 24px 96px; }
+  .eyebrow { color: var(--accent); font-weight: 600; margin: 0 0 8px; }
+  h1, .section-title, .update h2 { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; }
+  h1 { font-size: 72px; line-height: 1.04; font-weight: 700; letter-spacing: -.035em; margin: 0 0 16px; }
+  .lede { font-size: 26px; line-height: 1.3; color: var(--soft); margin: 0 0 28px; max-width: 760px; letter-spacing: -.017em; }
+  .pills { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; color: var(--faint); font-size: 14px; }
+  .pill { border: 1px solid var(--line); border-radius: 980px; padding: 5px 14px; color: var(--soft); background: var(--card); }
+  .pill b { color: var(--text); font-weight: 600; }
+
+  .card { background: var(--card); border-radius: 22px; box-shadow: var(--shadow); border: 1px solid var(--line); }
+  @media (prefers-color-scheme: dark) { .card { border-color: transparent; } }
+  .update { margin-top: 56px; padding: 36px 40px; display: grid; grid-template-columns: 1fr 1.5fr; gap: 36px; }
+  .update h2 { font-size: 32px; line-height: 1.12; margin: 0 0 10px; letter-spacing: -.025em; font-weight: 700; }
+  .update p { color: var(--soft); margin: 0 0 6px; }
+  .update .alt { font-size: 15px; margin-top: 14px; }
+  .steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+  .steps li { counter-increment: s; position: relative; padding: 0 0 18px 46px; }
+  .steps li:last-child { padding-bottom: 0; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: -1px; width: 28px; height: 28px; border-radius: 50%;
+                      background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: 15px; display: grid; place-items: center; }
+  .steps b { font-weight: 600; }
+  .steps span { display: block; color: var(--soft); font-size: 15px; margin-top: 2px; }
+
+  .section-title { font-size: 44px; line-height: 1.08; letter-spacing: -.03em; margin: 104px 0 32px; font-weight: 700; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .tile { padding: 30px 28px; }
+  .icon { width: 46px; height: 46px; border-radius: 13px; background: var(--accent-soft); display: grid; place-items: center; margin-bottom: 20px; }
+  .icon svg { width: 24px; height: 24px; stroke: var(--accent); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tile h3 { font-size: 21px; line-height: 1.22; margin: 0 0 8px; letter-spacing: -.017em; }
+  .tile p { margin: 0; color: var(--soft); font-size: 16px; line-height: 1.45; }
+  .seen { display: inline-flex; align-items: center; gap: 5px; margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--ok); }
+  .seen::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+  li .seen { margin: 0 0 0 6px; vertical-align: 1px; }
+
+  .band-note { color: var(--soft); margin: -16px 0 28px; }
+  .notes { border-top: 1px solid var(--line); }
+  .row { display: grid; grid-template-columns: 250px 1fr; gap: 36px; padding: 34px 0; border-bottom: 1px solid var(--line); }
+  .row h3 { font-size: 21px; margin: 0; letter-spacing: -.017em; line-height: 1.25; }
+  .row h3 small { display: block; font-size: 14px; color: var(--faint); font-weight: 400; margin-top: 6px; letter-spacing: 0; line-height: 1.4; }
+  .row ul { list-style: none; margin: 0; padding: 0; }
+  .row li { padding: 0 0 13px 20px; position: relative; }
+  .row li:last-child { padding-bottom: 0; }
+  .row li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+  .row li b { font-weight: 600; }
+  .tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); margin-right: 6px; }
+  .tag.off { color: var(--faint); }
+  code { font: 14px/1.4 ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; background: var(--accent-soft); color: var(--text); border-radius: 6px; padding: 1px 6px; }
+  a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
+  footer { margin-top: 72px; color: var(--faint); font-size: 14px; text-align: center; line-height: 1.6; }
+
+  @media (max-width: 860px) {
+    main { padding-top: 52px; } h1 { font-size: 48px; } .lede { font-size: 21px; }
+    .update { grid-template-columns: 1fr; padding: 28px 26px; gap: 24px; }
+    .grid { grid-template-columns: 1fr; } .section-title { font-size: 34px; margin-top: 80px; }
+    .row { grid-template-columns: 1fr; gap: 14px; padding: 28px 0; }
+  }
+</style>
+</head>
+<body>
+<main>
+
+  <p class="eyebrow">Greyhound · Cold War to Black Ops III</p>
+  <h1>What's new.</h1>
+  <p class="lede">A flicker-free world, sounds that behave like Cold War, and fixes for your finished maps without exporting again.</p>
+  <div class="pills"><span class="pill"><b>21 December 2026</b></span><span class="pill">Release <b>cw-bo3-20261221-e</b></span><span class="pill">Changes since <b>13 December</b></span></div>
+
+  <section class="card update">
+    <div>
+      <h2>Update in one click.</h2>
+      <p>Already using Greyhound? The update button does it all. Your settings, exports and caches stay.</p>
+      <p class="alt">New here? Download Greyhound from <a href="https://github.com/Kxboo/Greyhound/releases/latest">GitHub Releases</a>, unzip it and run Greyhound.exe.</p>
+    </div>
+    <ol class="steps">
+      <li>Open <b>Diagnostics</b>, press <b>Check for updates</b>, then <b>Update</b>.
+        <span>It downloads the full release (149&nbsp;MB), checks it, and restarts Greyhound.</span></li>
+      <li>Coming from a 13 Dec build? Delete the <b>Greyhound (previous version)</b> folder once you're happy.
+        <span>That build's updater keeps a copy of the old version; newer updates tidy up by themselves.</span></li>
+      <li>Maps already in Black Ops III: press <b>Repair</b> on them.
+        <span>Then use <b>More &gt; Update parts</b> to get the new sound, effect and decal fixes without exporting again.</span></li>
+    </ol>
+  </section>
+
+  <h2 class="section-title">Highlights</h2>
+  <div class="grid">
+    <div class="card tile">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3 3 7.5l9 4.5 9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg></div>
+      <h3>No more flickering world</h3>
+      <p>Inject world puts walls, floors and roads into the compiled map as real world surfaces. The flicker is gone and the lighting is kept.</p>
+      <span class="seen">Seen in game</span>
+    </div>
+    <div class="card tile">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></div>
+      <h3>Sounds that behave like Cold War</h3>
+      <p>Holiday and Dark Aether versions stay out of normal matches. Pan, probability and stop-on-death come from Cold War's own data.</p>
+    </div>
+    <div class="card tile">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-3.9L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14.9 3.9L21 15"/><path d="M21 20v-5h-5"/></svg></div>
+      <h3>Update parts</h3>
+      <p>Redo the sounds, lights, effects, entities, ropes, decals or the UV fix on a finished map. No re-export.</p>
+    </div>
+    <div class="card tile">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14"/><path d="M15 6v14"/></svg></div>
+      <h3>Install into your own map</h3>
+      <p>Put a Cold War map into a map you already have in Radiant. Uninstall removes exactly what it added.</p>
+    </div>
+    <div class="card tile">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="m3 19 6-9 4 5 3-3 5 7H3Z"/><circle cx="16.5" cy="6" r="2"/></svg></div>
+      <h3>Ground stays under floors</h3>
+      <p>Terrain no longer pokes through plazas and car parks. On by default, using Cold War's real heights.</p>
+      <span class="seen">Seen in game</span>
+    </div>
+    <div class="card tile">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></div>
+      <h3>Much faster exports</h3>
+      <p>The UV check is about 11× faster and the vertex colour step about 12×. On Amsterdam that's about 26 minutes saved.</p>
+    </div>
+  </div>
+
+  <h2 class="section-title">Also in Greyhound</h2>
+  <p class="band-note">On by default, with the Extras chip "Entities + sounds".</p>
+  <div class="grid">
+    <div class="card tile">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3c1.5 3-2 4.5-2 7.5a2 2 0 0 0 4 0c0-1-.5-1.7-1-2.3 2.5 1 4 3.3 4 5.8a5 5 0 0 1-10 0c0-4.2 3.5-6.5 5-11Z"/></svg></div>
+      <h3>Effect sounds</h3>
+      <p>Effects play their own sounds: fire crackle, sparks, steam. Sound volumes follow Cold War's own mix.</p>
+    </div>
+    <div class="card tile">
+      <div class="icon"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="m10 3-1.5 6 4 2.5L10 21"/><path d="m12.5 11.5 4.5-2"/></svg></div>
+      <h3>Breakable glass</h3>
+      <p>Cold War's window panes become real Black Ops III glass that breaks. Or keep them solid, under Advanced &gt; Glass panes.</p>
+    </div>
+    <div class="card tile">
+      <div class="icon"><svg viewBox="0 0 24 24"><path d="M3 9c1.5 1.3 3 1.3 4.5 0s3-1.3 4.5 0 3 1.3 4.5 0 3-1.3 4.5 0"/><path d="M3 14c1.5 1.3 3 1.3 4.5 0s3-1.3 4.5 0 3 1.3 4.5 0 3-1.3 4.5 0"/><path d="M3 19c1.5 1.3 3 1.3 4.5 0s3-1.3 4.5 0 3 1.3 4.5 0 3-1.3 4.5 0"/></svg></div>
+      <h3>Swimmable water</h3>
+      <p>Pools and jacuzzis you can swim in, with Treyarch's own underwater look. Rivers and puddles flow the way they do in Cold War.</p>
+    </div>
+  </div>
+
+  <h2 class="section-title">All changes</h2>
+  <div class="notes">
+    <div class="row">
+      <h3>Speed &amp; reliability</h3>
+      <ul>
+        <li>Faster everywhere, with the same results:
+          <ul>
+            <li>model files unpacked 8× faster and read only once</li>
+            <li>pictures converted in parallel</li>
+            <li>world and spline pieces written straight to Black Ops III's binary format</li>
+            <li>quicker collision and spline bending</li>
+          </ul>
+        </li>
+        <li>An export always reads fresh from the game, never from an earlier run's cache.</li>
+        <li>If Cold War leaves the map mid-export, the export says so instead of reading the wrong map. Models the game swapped for placeholder boxes are refused.</li>
+      </ul>
+    </div>
+
+    <div class="row">
+      <h3>Greyhound</h3>
+      <ul>
+        <li><b>Plugins</b> has its own page. Every plugin has a <b>Check</b> button that shows what it needs and whether it's there.</li>
+        <li>Updates come from GitHub releases, with an <b>Updates</b> link at the bottom left. The download is checked before anything changes.</li>
+        <li>The download is smaller: about 450 fewer files.</li>
+        <li>The Map export card has a game switch: <b>Cold War</b> / <b>Black Ops 4 (experimental)</b>.</li>
+      </ul>
+    </div>
+
+    <div class="row">
+      <h3>World<small>Your exports &gt; More &gt; Inject world</small></h3>
+      <ul>
+        <li>The world goes into the compiled map as world surfaces instead of thousands of placed models: no flicker, lighting kept. <span class="seen">Seen in game</span></li>
+        <li>Run it after <b>Compile + Light</b>, then <b>Link only</b>. Don't Light again after it. A new Compile undoes it, so inject again.</li>
+        <li>Works when the package folder is gone ("Installed, package gone"), and for a Cold War map inside one of your own maps.</li>
+        <li>Exactly the pieces taken out go back in. A piece you moved or turned stays a model, and a missing piece stops the run before anything is written.</li>
+        <li>Frosted glass never hides what's behind it, and shadow-only boxes aren't drawn.</li>
+        <li>Fixed for maps whose compiled data is stored out of order (Hijacked, Towers). The window doesn't ask you to type YES any more.</li>
+        <li><b>Inject collision</b> sits next to it, for packages that have it.</li>
+      </ul>
+    </div>
+
+    <div class="row">
+      <h3>Sounds<small>Extras chip "Entities + sounds" (off by default)</small></h3>
+      <ul>
+        <li><b>Sound contexts:</b> the Christmas, Halloween and Dark Aether versions of a sound no longer play in normal matches. That was Nuketown's "bit-crushed" wind: 85 of its 269 sounds were seasonal.</li>
+        <li>Contexts that both games share (water, first or third person, player impacts) are written so Black Ops III picks the same version Cold War would.</li>
+        <li><b>Pan, probability, stop-on-death and timescale</b> come from Cold War's own sound data. Drive's sounds now play 80%, 50% or 10% of the time, as in Cold War, instead of always.</li>
+        <li>Curves and Treyarch's other columns (doppler, pausing, occlusion) are filled with Treyarch's usual values instead of being left empty.</li>
+        <li><b>Sound check</b> (command line: <code>cw_bo3.py sound-check</code>) finds wrong-season sounds, missing, silent or clipping files, clicking loops and duplicates.</li>
+        <li>Already-installed maps get all of this with <b>Update parts &gt; Sounds</b>.</li>
+      </ul>
+    </div>
+
+    <div class="row">
+      <h3>Materials &amp; colours</h3>
+      <ul>
+        <li>World surfaces keep Cold War's own tints (wood, pipes, trims), and work together with Inject world. <span class="seen">Seen in game</span></li>
+        <li>Decals get Cold War's roughness: no more wet, plastic-looking dirt.</li>
+        <li>Road-edge blends (Drive's dirt road, tyre marks) are no longer mirror-shiny.</li>
+        <li>Every material gets a surface type. That fixes the Link stop <i>"doesn't have surfacetype set"</i>, which shows up after Steam verifies the Mod Tools. Repair adds it to older maps.</li>
+        <li>Cold War materials named like Black Ops III tool materials (<code>nodraw</code>, <code>shadowcaster</code>, <code>caulk</code>) get their own names, so they no longer clash.</li>
+      </ul>
+    </div>
+
+    <div class="row">
+      <h3>Effects &amp; lights</h3>
+      <ul>
+        <li>Effect props (tumbleweeds, foliage cards) get the right materials: cut-out, two-sided, Cold War's tint. No more dark blobs.</li>
+        <li>Lamps whose distant model has no glass glow too (Amsterdam, Amerika).</li>
+      </ul>
+    </div>
+
+    <div class="row">
+      <h3>Models, collision &amp; entities</h3>
+      <ul>
+        <li>Spline paths are read from Cold War's files first, so a map no longer gets another map's paths. Seams at spline joints are fixed.</li>
+        <li>Campaign maps' clutter can be read (Takedown). Clutter is still off by default.</li>
+        <li>Campaign co-op spawns become multiplayer spawns when a map has none.</li>
+        <li>The collision step shows each stage and how long it took. It used to sit silent for minutes.</li>
+        <li>New link checks before you build: name length, effect tables, dots in names, a surface type on every material.</li>
+      </ul>
+    </div>
+
+    <div class="row">
+      <h3>Test switches<small>Advanced, all off by default</small></h3>
+      <ul>
+        <li><span class="tag">New</span><b>Umbra settings like Treyarch</b>: Treyarch's rules for what hides what in game.</li>
+        <li><span class="tag">New</span><b>Shadow boxes as shadowcaster brushes</b>.</li>
+        <li><span class="tag">New</span><b>Cold War FFT sea &gt; Our FFT shader</b>: our own animated ocean, instead of Treyarch's ocean water.</li>
+        <li><span class="tag off">Removed</span>The fences and railings see-through test. It never worked.</li>
+      </ul>
+    </div>
+
+    <div class="row">
+      <h3>Still to come<small>Sounds</small></h3>
+      <ul>
+        <li>Room reverb and sound ducking taken from Cold War's own data. Both are decoded but not written yet: reverb is still chosen by name.</li>
+      </ul>
+    </div>
+
+    <div class="row">
+      <h3>Water<small>Armada, Hijacked</small></h3>
+      <ul>
+        <li>Cold War's FFT sea now uses Treyarch's ocean water with Cold War's waves and highlights.</li>
+        <li>Its swell waves are off by default, because they drew stripes. <b>Advanced &gt; Ocean waves &gt; On everywhere</b> brings them back. <span class="seen">Seen in game</span></li>
+        <li>Sea models keep only the detail levels Black Ops III draws cleanly, and the distant vista sea is exported too.</li>
+      </ul>
+    </div>
+
+    <div class="row">
+      <h3>Terrain</h3>
+      <ul>
+        <li><b>Terrain under floors</b> is on by default: the ground stays under plazas and car parks. <span class="seen">Seen in game</span></li>
+        <li>Amerika's plain-coloured terrain is fixed: a control picture the game streams is taken from Cold War's own files.</li>
+        <li>Road edges whose mask picture is missing are no longer left out (Drive's dirt road).</li>
+        <li>A map with no terrain at all says so calmly instead of showing an error.</li>
+      </ul>
+    </div>
+
+    <div class="row">
+      <h3>Export card<small>Map export</small></h3>
+      <ul>
+        <li>The card has tabs: <b>Export</b>, <b>Your exports</b>, <b>Folders</b>, <b>Advanced</b>, <b>Help</b>. Help walks through every step.</li>
+        <li>Advanced shows how many options you've changed, and has <b>Back to defaults</b>. The line above Export says what's set.</li>
+        <li><b>Your exports</b>: pick a map, then Install, Repair, Uninstall, Open or <b>More</b>. More holds Inject world, Inject collision, Install into my map, Update parts, Add clutter and ZM/MP copy.</li>
+        <li><b>Folders</b>: one Export folder to choose. Temporary files, the Map Kit cache and the Cold War folder are under More folders, always shown.</li>
+        <li><b>Resume an export</b> finds an unfinished export in every export folder.</li>
+      </ul>
+    </div>
+  </div>
+
+  <footer>Something wrong? Send <code>&lt;map&gt;_export_log.txt</code> from the export folder and a screenshot.<br><a href="https://github.com/Kxboo/Greyhound">Greyhound on GitHub</a> · Cold War to Black Ops III · 21 December 2026</footer>
+</main>
+</body>
+</html>
