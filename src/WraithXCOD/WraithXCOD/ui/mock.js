@@ -206,7 +206,10 @@
     "plugins.file": a => fetch(new URL((window.GREYHOUND_MOCK_PLUGINS || "../plugins/") + a.id + "/" + a.path, location.href)).then(r => r.ok ? r.text().then(text => ({ ok: true, text })) : { ok: false, message: "HTTP " + r.status }),
     "plugins.settings": a => { const k = "greyhound-mock-plugin-" + a.id; let v = {}; try { v = JSON.parse(localStorage.getItem(k) || "{}"); } catch (_) {} if (a.values) { Object.assign(v, a.values); localStorage.setItem(k, JSON.stringify(v)); } return { ok: true, values: v }; },
     // (2026-12-21) a doctor answer: what the Check button on a plugin card shows
-    "plugins.query": a => a.command === "doctor" ? { ok: true, result: { schema: "greyhound-plugin-doctor-v1", ok: false, rows: [
+    "plugins.query": a => a.command === "whats-new" ? { ok: true, result: { ok: true, page: "https://kxboo.github.io/Greyhound/" } }
+      // (2026-12-21) Check for updates: window.GREYHOUND_MOCK_UPDATE overrides any field (e.g. { newer: false } = up to date)
+      : a.command === "update-check" ? { ok: true, result: Object.assign({ ok: true, current: "Greyhound-cw-bo3-20261213-night", can_update: true, newer: true, latest: "Greyhound-cw-bo3-20261221-f", size_mb: 149, notes: "", message: "", page: "https://kxboo.github.io/Greyhound/", last: null }, window.GREYHOUND_MOCK_UPDATE || {}) }
+      : a.command === "doctor" ? { ok: true, result: { schema: "greyhound-plugin-doctor-v1", ok: false, rows: [
         { name: "numpy", ok: true, detail: "2.1.3", fix: "" }, { name: "cold-war-bo3-materials", ok: true, detail: "0.4.0", fix: "" },
         { name: "bin\\cw_view.exe", ok: false, detail: "not found", fix: "Extract the release zip again (a source checkout: cargo build --release in viewer)" }] } }
       : ({ ok: true, result: { game_running: true, map_id: "cw_1139c7bf798a62b4", label: "map 1139c7bf", default_name: "mp_map_1139c7bf",

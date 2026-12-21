@@ -648,26 +648,34 @@ async function updaterKit() {
 (function updateCard() {
   const card = $("#updateCard");
   if (!card) return;
-  const state = $("#updState"), chk = $("#updCheck"), go = $("#updGo");          // by id: the UI tests' page knows ids only
-  const lastLine = l => l ? (l.mode === "rollback" ? "Rolled back" : "Updated") + " from " + (l.from || "?") + " to " + (l.to || "?") + " (" + new Date(l.at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + ")." + (l.previous ? (l.removed === false ? " The old version could not be removed completely: delete " + l.previous + " in Explorer." : " The version before is still in " + l.previous + " (an older updater kept it): delete it in Explorer if you no longer need it.") : "") + (l.kept_from_old_version ? " Your copies of files the new build also has: " + l.kept_from_old_version : "") : "";
+  const state = $("#updState"), chk = $("#updCheck"), go = $("#updGo"), notes = $("#updNotes");          // by id: the UI tests' page knows ids only
+  // (2026-12-21, the user: "why so wordy") one line; the release notes are the What's new page. "…-20261221-f" reads "December 21 (f)"
+  const nice = l => { const m = /(\d{4})(\d\d)(\d\d)(?:-([a-z0-9]+))?$/i.exec(l || ""); return m ? new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString([], { month: "long", day: "numeric" }) + (m[4] ? " (" + m[4] + ")" : "") : l || ""; };
+  // only what needs the user after an update: an old version left behind, copies of their files
+  const lastLine = l => l ? [l.previous ? "The old version is still in " + l.previous + ": delete it when you like." : "", l.kept_from_old_version ? "Your copies of files the new version also has: " + l.kept_from_old_version : ""].filter(Boolean).join("\n") : "";
   chk.addEventListener("click", async () => {
     const kit = await updaterKit();
     if (!kit) { state.textContent = "No plugin that updates Greyhound is beside this Greyhound (the Greyhound Updater plugin does), so it cannot look for updates."; return; }
-    chk.disabled = true; state.textContent = "Looking for a newer release…"; go.hidden = true;
+    chk.disabled = true; state.textContent = "Checking…"; go.hidden = notes.hidden = true;
     let r;
     try { r = await run("plugins.query", { id: kit.id, command: "update-check" }); } finally { chk.disabled = false; }
     const u = r && r.ok ? r.result : null;
     if (!u) { state.textContent = "Could not check: " + ((r && r.message) || "unknown error"); return; }
     state.textContent = [
-      "This Greyhound: " + (u.current || "not from a release zip") + (u.made ? " · built " + new Date(u.made).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : ""),
-      u.message || "", lastLine(u.last), u.newer && u.notes ? "\n" + u.notes : ""].filter(Boolean).join("\n");
+      !u.latest ? "Could not check: " + (u.message || "no release was found")
+        : !u.can_update ? "This copy can't update itself: it wasn't unzipped from a release. Newest: " + nice(u.latest) + "."
+        : u.newer ? "New version: " + nice(u.latest) + " · " + Math.round(u.size_mb) + " MB"
+        : "You're up to date · " + nice(u.current),
+      lastLine(u.last)].filter(Boolean).join("\n");
     go.hidden = !(u.newer && u.can_update);
-    go.textContent = "Update to " + (u.latest || "the newest release");
+    notes.hidden = !(u.latest && u.page);
   });
+  // Greyhound's window opens no web page itself: the plug-in opens it in the user's browser
+  notes.addEventListener("click", async () => { const kit = await updaterKit(); if (kit) await run("plugins.query", { id: kit.id, command: "whats-new" }); });
   // (2026-12-14, the user: "put it next to about or have both options") both: the Updates link beside Wiki / About opens this card and checks
   $("#updatesLink").addEventListener("click", () => { showPage("diagnostics"); card.scrollIntoView?.({ block: "center" }); if (!chk.disabled) chk.click(); });
   go.addEventListener("click", async () => {
-    const answer = await dialog("Update Greyhound?", "A window opens: it downloads the full release, checks it, then closes Greyhound, puts the new build in this folder's place and starts it again. Your settings, exports and caches move over; the old version is then removed.",
+    const answer = await dialog("Update Greyhound?", "Greyhound closes, updates and opens again. Your settings, exports and caches stay.",
       [{ id: "cancel", label: "Cancel" }, { id: "go", label: "Update", primary: true }]);
     if (answer !== "go") return;
     const kit = await updaterKit();

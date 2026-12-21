@@ -101,11 +101,17 @@ def _utc(text, local_time=False):
     return d.astimezone(datetime.timezone.utc)
 
 
+def page():
+    """the What's new page of update.json ("page"), or '' - only an https address is ever opened"""
+    p = str(config().get('page') or '')
+    return p if p.startswith('https://') else ''
+
+
 def check():
     """-> dict for the card (always ok=True with a sentence when something is missing)"""
     me = local()
     out = dict(ok=True, current=(me or {}).get('package') or '', made=(me or {}).get('made') or '', can_update=me is not None,
-               newer=False, latest='', size_mb=0.0, notes='', message='', folder=str(root()))
+               newer=False, latest='', size_mb=0.0, notes='', message='', folder=str(root()), page=page())
     try:
         r = latest()
     except RuntimeError as e:

@@ -37,5 +37,17 @@ with tempfile.TemporaryDirectory() as td:
     ok(a.get('latest') == 'Greyhound-cw-bo3-test' and a.get('ok') is True, 'the answer names the newest release', a.get('latest'))
     ok('message' in a and 'last' in a, 'the answer has the message and the last update result the card shows')
     ok(json.loads(r.stdout.strip().splitlines()[-1]) == a, 'what is printed is the same answer (for a command line)')
+# the card is one line and a What's new button (the user: "why so wordy"): the page comes from update.json, only https is opened
+sys.path.insert(0, str(HERE))
+import updater  # noqa: E402
+ok(a.get('page') == 'https://kxboo.github.io/Greyhound/' == updater.page(), "the answer names the What's new page of update.json", a.get('page'))
+real, updater.config = updater.config, lambda: {'page': 'file:///C:/Windows/System32/calc.exe'}
+ok(updater.page() == '', 'anything but an https address is never opened')
+updater.config = real
+names = {c['name']: c for c in json.loads((HERE / 'plugin.json').read_text(encoding='utf8'))['commands']}
+ok('whats-new' in names and not names['whats-new']['detached'], "plugin.json has the whats-new command (a question: no window)")
+ui = next((p for p in (HERE.parents[1] / 'ui', HERE.parents[1] / 'src' / 'WraithXCOD' / 'WraithXCOD' / 'ui') if (p / 'app.js').is_file()), None)
+js = (ui / 'app.js').read_text(encoding='utf8') if ui else ''
+ok('u.notes' not in js and 'id="updNotes"' in ((ui / 'index.html').read_text(encoding='utf8') if ui else ''), 'the card never shows the raw release notes, it has a What\'s new button')
 print('%d bad' % bad)
 sys.exit(1 if bad else 0)

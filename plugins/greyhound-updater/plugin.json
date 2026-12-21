@@ -24,6 +24,14 @@
       "detached": false
     },
     {
+      "name": "whats-new",
+      "description": "Opens the patch notes page in your browser.",
+      "args": [
+        "whats-new"
+      ],
+      "detached": false
+    },
+    {
       "name": "update",
       "description": "Download the newest Greyhound release, check its SHA-256 and put it in this Greyhound's place; your settings, exports and caches move over (a window shows each step).",
       "args": [
