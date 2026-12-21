@@ -355,7 +355,9 @@ def inject(raw, pieces, args, say=print):
     L32 = b"".join(MODEL.pack(*r) for r in m)
     # ---- lumps 19 / 20
     cells, seen = parse_cells(L[19], L[20])
-    last = max(range(len(cells)), key=lambda i: cells[i]["root"][0])
+    # the new surfaces join the cell whose range ends at model 0's last surface (the largest one on a tie). (2026-12-21) not "the cell
+    # that starts last": on mp_hijacked_rm both cells start at surface 0 and that picked the EMPTY one
+    last = max(range(len(cells)), key=lambda i: (cells[i]["root"][0] + cells[i]["root"][1], cells[i]["root"][1]))
     old_root = cells[last]["root"]
     if old_root[0] + old_root[1] != n0:
         raise SystemExit("STOPPED: the last cell does not end at model 0's last surface")

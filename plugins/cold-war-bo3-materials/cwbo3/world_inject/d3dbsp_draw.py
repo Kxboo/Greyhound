@@ -129,11 +129,15 @@ def emit_cells(cells):
             for i, ch in enumerate(kids):
                 emit(ch, base + i)
 
-    roots = []
-    for cell in cells:
-        roots.append(len(out))
+    # (2026-12-21, mp_hijacked_rm: "STOPPED: the input does not pass the decode's own checks") cod2map does not always write the cells'
+    # trees in cell order: Hijacked's 2 cells have cell 1's tree (its 6 world surfaces) as record 0 and cell 0's empty tree as record 1.
+    # The trees are written back in the order they had (root_index); lump 20 keeps its own order and gets the new root indices.
+    order = sorted(range(len(cells)), key=lambda k: (cells[k].get("root_index", k), k))
+    roots = [0] * len(cells)
+    for k in order:
+        roots[k] = len(out)
         out.append(None)
-        emit(cell["root"], roots[-1])
+        emit(cells[k]["root"], roots[k])
     l19 = np.array(out, TREE).tobytes() if out else b""
     l20 = b"".join(c["head"] + struct.pack("<i", r) + c["tail"] for c, r in zip(cells, roots))
     return l19, l20, roots
