@@ -10,7 +10,7 @@ its progress on screen, and tells the Cold War to BO3 plug-in where the toolkit 
 
 Where each folder comes from, in this order. Nothing is guessed silently and nothing of a particular PC is written in here:
     1. the command line (--cw, --bo3, --toolkit)
-    2. what was chosen in Greyhound (Map export > Plugins > "Prepare Cold War maps for offline use"; kept in greyhound.json)
+    2. what was chosen in Greyhound (Plugins page > "Prepare Cold War maps for offline use"; kept in greyhound.json)
     3. what the toolkit's own setup finds (Steam libraries, its config file), shown before it is used
     4. a folder window that asks for it
 Started from Greyhound's button there is no console, so the command opens one for itself (--in-window is that second start).

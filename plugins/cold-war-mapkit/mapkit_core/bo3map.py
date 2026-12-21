@@ -1,4 +1,4 @@
-"""Export the map that is loaded in Cold War to Black Ops 3: one command, started by the card in Greyhound (Map export > Plugins).
+"""Export the map that is loaded in Cold War to Black Ops 3: one command, started by the Cold War card on Greyhound's Map export page.
 
     mapkit.py export-bo3 [--kind map|gallery] [--name NAME]
 

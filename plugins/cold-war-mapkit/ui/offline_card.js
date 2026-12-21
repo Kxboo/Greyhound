@@ -1,4 +1,4 @@
-// Cold War Map Kit: "Prepare Cold War maps for offline use", one small card under Greyhound's plugin list (Map export > Plugins).
+// Cold War Map Kit: "Prepare Cold War maps for offline use", one small card under Greyhound's plugin list (the Plugins page).
 // (2026-12-21) moved here from Greyhound's ui\app.js; plugin.json "cards": [{ "where": "plugins", "card": "ui/offline_card.js" }].
 // The folders are found by the offline command itself and asked for in a folder window only when they are not found.
 export function mount(root, api) {
