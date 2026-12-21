@@ -75,3 +75,11 @@
   .exp-adv-nav { flex-direction: row; flex-wrap: wrap; border-right: 0; border-bottom: 1px solid var(--border); }
   .exp-adv-reset { margin: 0 0 0 auto; }
 }
+
+/* (2026-12-21) Folders: one Export folder; the others under a closed "More folders" */
+.exp-others { margin-top: 8px; font-size: calc(12px * var(--text-scale, 1)); color: var(--text-faint); overflow-wrap: anywhere; }
+.exp-more-folders { border: 1px solid var(--border); border-radius: 11px; }
+.exp-more-folders > summary { cursor: pointer; padding: 10px 14px; font-size: calc(13px * var(--text-scale, 1)); color: var(--text-soft); list-style-position: inside; }
+.exp-more-folders > summary:hover { color: var(--text); }
+.exp-more-folders .exp-more-what { margin-left: 6px; color: var(--text-faint); font-size: calc(12px * var(--text-scale, 1)); }
+.tool .exp-more-folders > .opts { border: 0; border-top: 1px solid var(--border); border-radius: 0; }

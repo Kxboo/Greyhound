@@ -8,7 +8,7 @@
 // The element with data-slot="game-switch" is where Greyhound puts its game switch (Cold War / Black Ops 4).
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const CHECK = `<svg><use href="#i-check"/></svg>`;          // Greyhound's own check mark (index.html)
-const KEEP = { expTab: "", expAdvGroup: "" };
+const KEEP = { expTab: "", expAdvGroup: "", moreFolders: false, moreFoldersSeen: false };
 
 export function mount(root, api) {
   root.appendChild(exportCard(api));
@@ -170,24 +170,32 @@ function exportCard(api) {
       <div class="exp-list-box"><div class="exp-list"></div></div>
     </div>
     <div class="exp-pane exp-folders" data-pane="folders" role="tabpanel" hidden>
+      <!-- (2026-12-21, the user: "why not streamline ... less is much better") ONE folder to choose; the others follow by default and sit
+           under More folders, always named on the line below so nothing is hidden -->
       <div class="opts rows">
         <div class="row stack exp-dest-row">
-          <div class="lbl"><div class="t">Output destination</div><div class="h">Each export gets its own new folder here (its name ends in _bo3_map). Inside: the package (install.bat, uninstall.bat, READ ME.txt) and the export log.</div></div>
-          <div class="path-controls"><div class="path exp-root"></div><button class="btn sm exp-open">Open</button><button class="btn sm exp-pick">Choose…</button><button class="btn sm exp-reset" title="Back to the Map Kit's own exports folder">Default</button></div>
-        </div>
-        <div class="row stack exp-work-row">
-          <div class="lbl"><div class="t">Temporary files</div><div class="h">What the export reads from the game while it runs (about 20 GB at most); deleted when the map is complete. An SSD is faster.</div></div>
-          <div class="path-controls"><div class="path exp-work"></div><button class="btn sm exp-work-pick">Choose…</button><button class="btn sm exp-work-reset" title="Back to the default: Windows' temp folder">Default</button></div>
-        </div>
-        <div class="row stack exp-cache-row">
-          <div class="lbl"><div class="t">Map Kit cache</div><div class="h exp-cache-what">What the Map Kit keeps for each map (placements, prepared game files, the model library).</div></div>
-          <div class="path-controls"><div class="path exp-cache"></div><button class="btn sm exp-cache-open">Open</button></div>
-        </div>
-        <div class="row stack exp-cw-row">
-          <div class="lbl"><div class="t">Cold War folder</div><div class="h exp-cw-what"></div></div>
-          <div class="path-controls"><div class="path exp-cw"></div><button class="btn sm exp-cw-pick">Choose…</button><button class="btn sm exp-cw-reset" title="Back to the folder found by itself">Found one</button></div>
+          <div class="lbl"><div class="t">Export folder</div><div class="h">Each export gets a folder of its own here, with the package (install.bat, uninstall.bat, READ ME.txt) and its log.</div></div>
+          <div class="path-controls"><div class="path exp-root"></div><button class="btn sm exp-open">Open</button><button class="btn sm exp-dest-pick">Choose…</button><button class="btn sm exp-reset" title="Back to the default: map_kit\exports in Greyhound's export folder">Default</button></div>
+          <div class="h exp-others"></div>
         </div>
       </div>
+      <details class="exp-more-folders">
+        <summary>More folders <span class="exp-more-what">temporary files, Map Kit cache, Cold War</span></summary>
+        <div class="opts rows">
+          <div class="row stack exp-work-row">
+            <div class="lbl"><div class="t">Temporary files</div><div class="h">What the export reads from the game while it runs (up to about 20 GB), deleted when the map is done. Default: Windows' temp folder. A fast drive (SSD) helps.</div></div>
+            <div class="path-controls"><div class="path exp-work"></div><button class="btn sm exp-work-pick">Choose…</button><button class="btn sm exp-work-reset" title="Back to the default: Windows' temp folder">Default</button></div>
+          </div>
+          <div class="row stack exp-cache-row">
+            <div class="lbl"><div class="t">Map Kit cache</div><div class="h exp-cache-what"></div></div>
+            <div class="path-controls"><div class="path exp-cache"></div><button class="btn sm exp-cache-open">Open</button></div>
+          </div>
+          <div class="row stack exp-cw-row">
+            <div class="lbl"><div class="t">Cold War folder</div><div class="h exp-cw-what"></div></div>
+            <div class="path-controls"><div class="path exp-cw"></div><button class="btn sm exp-cw-pick">Choose…</button><button class="btn sm exp-cw-reset" title="Back to the folder found by itself">Found one</button></div>
+          </div>
+        </div>
+      </details>
     </div>
     <div class="exp-pane exp-adv" data-pane="adv" role="tabpanel" hidden>
       <div class="exp-adv-wrap">
@@ -428,17 +436,21 @@ function exportCard(api) {
     q(".exp-cw").title = cwPath;
     q(".exp-cw-reset").hidden = !cwSet;
     const cwBad = cwSet && gf && gf.cw !== cwSet;
-    q(".exp-cw-what").textContent = "The folder with BlackOpsColdWar.exe in it. "
+    q(".exp-cw-what").textContent = "The folder with BlackOpsColdWar.exe. Found by itself; choose it only if that fails. "
       + (cwBad ? "!! There is no BlackOpsColdWar.exe in the folder you chose: it is not used. " : "")
       + (!gf ? "" : gf.ready ? `Game files ready for ${gf.zone}.` : gf.zone ? `Game files for ${gf.zone} are set up first (once per map, a few minutes).` : (status && status.game_running ? `Game files: ${gf.why}.` : ""));
     // (2026-12-19, the user: "why the fuck is that even a default especially when its not shown any where in greyhound") the Map Kit's cache
     // folder: chosen in the Map Kit's own settings (plugin_data\cold-war-mapkit\settings.json "folder"), shown here so it is never hidden
     const cache = (status && status.cache_root) || "";
     q(".exp-cache").textContent = cache || (status ? "Not reported (an older Map Kit)" : "Checking…"); q(".exp-cache").title = cache;
-    q(".exp-cache-what").textContent = "What the Map Kit keeps for each map (placements, prepared game files, the model library). "
-      + (status && status.home_source === "custom" ? "Set in the Map Kit's own storage-folder setting (its launcher)." : status && status.home_source === "export" ? "Follows Greyhound's export folder." : "");
+    q(".exp-cache-what").textContent = "Placements, prepared game files and the model library, for each map. "
+      + (status && status.home_source === "custom" ? "Chosen in the Map Kit's launcher (Map Kit… on its plugin card)." : status && status.home_source === "export" ? "Follows Greyhound's export folder." : "");
+    // the line under the Export folder: where the other folders are (never hidden), and a wrong Cold War folder opens More folders itself
+    q(".exp-others").textContent = "Temporary files: " + (w || "Windows' temp folder") + "  ·  Map Kit cache: " + (cache || (status ? "not reported" : "checking…"))
+      + (cwBad ? "  ·  !! Cold War folder: the one you chose has no BlackOpsColdWar.exe (More folders)" : "");
+    if (cwBad && !KEEP.moreFoldersSeen) { q(".exp-more-folders").open = true; KEEP.moreFoldersSeen = true; }
     q(".exp-folders-sum").textContent = (k === "resume" ? "into " + (short(resumeFolder()) || "the export you choose") : "into " + (short(d) || "the Map Kit's exports folder"))
-      + (cwBad ? " · !! Cold War folder: there is no BlackOpsColdWar.exe in the folder you chose (Folders tab)" : "");
+      + (cwBad ? " · !! Cold War folder: the one you chose has no BlackOpsColdWar.exe (Folders tab, More folders)" : "");
     q(".exp-folders-n").textContent = cwBad ? "!!" : "";
     const r = resumeFolder();
     q(".exp-resume").textContent = r || "No unfinished export of the loaded map was found. Choose its folder."; q(".exp-resume").title = r;
@@ -675,7 +687,9 @@ function exportCard(api) {
   playQ.addEventListener("change", async () => { await api.app.setSettings({ cwbo3playarea: playQ.value }); showSum(); });
   q(".exp-open").addEventListener("click", () => open(dest()));
   q(".exp-cache-open").addEventListener("click", () => open(status && status.cache_root));
-  q(".exp-pick").addEventListener("click", async () => { const v = await api.pickFolder("Where the export folders are made", dest()); if (v) { await api.app.setSettings({ cwbo3dest: v }); show(); } });
+  q(".exp-more-folders").open = !!KEEP.moreFolders;
+  q(".exp-more-folders").addEventListener("toggle", () => { KEEP.moreFolders = q(".exp-more-folders").open; });
+  q(".exp-dest-pick").addEventListener("click", async () => { const v = await api.pickFolder("Your export folder (each export gets a folder of its own in it)", dest()); if (v) { await api.app.setSettings({ cwbo3dest: v }); show(); } });
   q(".exp-reset").addEventListener("click", async () => { await api.app.setSettings({ cwbo3dest: "" }); show(); });
   q(".exp-work-pick").addEventListener("click", async () => { const v = await api.pickFolder("Where the export keeps its temporary files", S.settings.cwbo3work || dest()); if (v) { await api.app.setSettings({ cwbo3work: v }); show(); } });
   q(".exp-work-reset").addEventListener("click", async () => { await api.app.setSettings({ cwbo3work: "" }); show(); });
