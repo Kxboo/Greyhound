@@ -34,6 +34,18 @@ PLUGIN_SKIP_FILES = {'settings.json', 'local_paths.json', 'cw_material_db.json.g
 TEXT = {'.py', '.json', '.md', '.txt', '.js', '.html', '.css', '.bat', '.ps1', '.cmd', '.hlsl', '.h', '.techsetdef', '.gdt', '.map', '.csv',
         '.cfg', '.ini', '.toml', '.yaml', '.yml', '.in', '.hlsli', '.gdf'}
 ABS = re.compile(r'(?<![A-Za-z0-9_])[A-Za-z]:[\\/]{1,2}[^"\'<>|*?\r\n]{2,120}')
+# (2026-12-21, the user: "remove any bloat") what only BUILDING Python extensions needs (C headers, Cython declarations, static libraries,
+# type stubs) and the standard library's own installers and GUI: never imported at run time; about 400 files of the bundled Python
+RUNTIME_SKIP_DIRS = {'__pycache__', 'include', 'tests', 'venv', 'ensurepip', 'idlelib', 'tkinter', 'turtledemo', 'test', 'lib2to3'}
+RUNTIME_SKIP_SUFFIXES = ('.pyc', '.pyo', '.log', '.pyi', '.h', '.hpp', '.pxd', '.pxi', '.a', '.lib', '.c', '.cpp')
+
+
+def skip_tools(parts, name):
+    if '__pycache__' in parts or name.endswith(('.pyc', '.pyo', '.log')):
+        return True
+    if parts[:1] == ('runtime',):          # tools\runtime: the bundled Python
+        return any(d in RUNTIME_SKIP_DIRS for d in parts[1:]) or name.lower().endswith(RUNTIME_SKIP_SUFFIXES)
+    return False
 
 
 def sha(p):
@@ -126,7 +138,7 @@ def main():
             if not s.is_file() or s.read_bytes() != p.read_bytes():
                 raise SystemExit('STOPPED: ui\\%s beside Greyhound.exe differs from the source copy (%s): copy the source over first' % (p.name, s))
             shutil.copy2(p, stage / 'ui' / p.name)
-    n_tools = copy_tree(rel / 'tools', stage / 'tools', lambda parts, name: '__pycache__' in parts or name.endswith(('.pyc', '.pyo', '.log')))
+    n_tools = copy_tree(rel / 'tools', stage / 'tools', skip_tools)
     (stage / 'package_index').mkdir()
     wni = [p for p in (rel / 'package_index').glob('*.wni')]
     for p in wni:
@@ -205,7 +217,7 @@ sys.exit(1 if bad else 0)
     with tempfile.TemporaryDirectory() as td:
         cf = Path(td) / 'check_imports.py'
         cf.write_text(checker, encoding='utf-8')
-        r = subprocess.run([str(py), '-I', str(cf), str(stage)], capture_output=True, text=True)
+        r = subprocess.run([str(py), '-I', '-B', str(cf), str(stage)], capture_output=True, text=True)          # -B: no .pyc left in the zip
     say(r.stdout.rstrip())
     if r.returncode:
         raise SystemExit('STOPPED: the bundled Python lacks a package a plug-in imports at run time (MISSING above): add it with tools/shared/runtime/package_runtime.py')
@@ -218,38 +230,21 @@ sys.exit(1 if bad else 0)
             raise SystemExit('STOPPED: the bundled runtime check failed:\n' + r.stdout[-2000:] + r.stderr[-2000:])
         say('bundled runtime check passed (%d checks)' % len(rep.get('checks') or []))
 
+    # (2026-12-21, the user: "streamline the release") short: the card's own Help tab has the steps, so they are not repeated here
     (stage / 'README-START-HERE.txt').write_text('\r\n'.join([
-        'GREYHOUND with the Cold War -> Black Ops 3 map export (test build %s)' % datetime.date.today().isoformat(), '',
-        'Extract the whole Greyhound folder somewhere you can write to (not inside Program Files), then run Greyhound.exe.',
-        'Keep ui, tools, plugins and package_index beside Greyhound.exe. Do not run it from inside the zip.',
-        'Needs: Microsoft Edge WebView2 Runtime; Black Ops III with its Mod Tools; Cold War installed (and running with the map loaded',
-        'for a live export). Python, NumPy, SciPy, Pillow and the other helpers are bundled in tools\\runtime: nothing to install.', '',
-        'QUICK START (a Cold War map into Black Ops 3)',
-        '  1. Start Cold War and load the map (a custom match is enough). Stay in it until the export has finished.',
-        '  2. Run Greyhound.exe > Map export page > the card "Export map to Black Ops 3". Open "Step by step" on it: it explains every step.',
-        '     Not needed first: the first Export of a map sets up its game files itself (a few minutes, about 1 GB, once per map).',
-        '     "Prepare this map" (card "Prepare Cold War maps for offline use") only does that ahead of time and makes the 3D viewer\'s copies.',
-        '  3. Press Export. A window shows each step in colour; a full map takes about 20 - 60 minutes. It ends with COMPLETE or INCOMPLETE.',
-        '  4. In the export folder (it ends in _bo3_map): double-click install.bat in the package and pick your Black Ops III folder',
-        '     (the one with BlackOps3.exe, bin and radiant in it).',
-        '  5. Black Ops III Mod Tools Launcher: pick the map, tick Compile, Light and Link (and Run), press Build.', '',
-        'PARTS, EXTRAS AND ADVANCED OPTIONS (on the card)',
-        '  Parts: Models, World pieces, Splines, Terrain - all exported; untick one to leave it out.',
-        '  Extras chips are EXPERIMENTAL and off unless you turn them on: Lights, Effects, Probes, Sun and sky (part of "all"), and',
-        '  Animated props, Colour grade, Entities + sounds, Clutter (only by their own chip). Clutter (oil cans, hub caps, grass) is off by',
-        '  default because it takes a lot of Black Ops 3\'s model space.',
-        '  "Advanced options" (closed by default): which entity types to write, the terrain lift (OFF by default), and every other export',
-        '  switch with a description. Most people never need them; whatever you change is written at the top of the export log.', '',
-        'REMOVING A MAP: uninstall.bat in its package (or Uninstall under "Your exports" on the card). It lists first and asks; the map and',
-        '  any replaced file are MOVED to a folder inside the package, nothing is deleted. If another installed map still uses something',
-        '  only this one has, it stops and says which map and why.',
-        'SENDING A MAP TO SOMEONE: the package is complete on its own (the export log ends with "STANDALONE: yes"). Not installed yet:',
-        '  send the package folder. Already installed on your PC: make a clean copy first with the plug-in command  handoff',
-        '  (tools\\runtime\\python.exe plugins\\cold-war-bo3-materials\\cw_bo3.py handoff "<package folder>" --zip).',
-        'SOMETHING WENT WRONG: send the author <map>_export_log.txt from the export folder (the red banner at the end names it), plus a',
-        '  screenshot. Without the name tables in package_index the export stops at once and says so: extract the WHOLE folder again.', '',
-        'Your settings, exports and caches are your own: this package starts with none of the author\'s.',
-        'Oodle DLLs are not included (see NOTICE.md); Greyhound finds them in your own game install.',
+        'GREYHOUND with the Cold War -> Black Ops 3 plug-ins  (%s)' % a.label, '',
+        'INSTALL',
+        '  Unzip the whole Greyhound folder somewhere you can write to (not Program Files) and run Greyhound.exe.',
+        '  Keep ui, tools, plugins and package_index beside it. Needs the Microsoft Edge WebView2 Runtime (Windows 10 and 11 have it).',
+        '  Python and its helpers are inside tools\\runtime: nothing else to install.', '',
+        'EXPORT A COLD WAR MAP',
+        '  Map export > "Export map to Black Ops 3". Its Help tab has every step: load the map in Cold War, Export, Install,',
+        '  then Compile, Light and Link in the Black Ops III Mod Tools Launcher.', '',
+        'UPDATES',
+        '  Diagnostics > Check for updates. Your settings, exports and caches are kept.', '',
+        'SOMETHING WENT WRONG',
+        '  Send <map>_export_log.txt from the export folder and a screenshot.', '',
+        'Oodle DLLs are not included (NOTICE.md): Greyhound uses the ones in your own game install.',
         'RELEASE-MANIFEST.json lists every file with its SHA-256.', '']), encoding='utf-8', newline='')          # (12-09) newline='': the
     # lines are joined with CRLF already; text mode turned each into CR CR LF (a blank line after every line in Notepad)
     files = sorted(p for p in stage.rglob('*') if p.is_file())
