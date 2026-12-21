@@ -313,7 +313,7 @@ def inject(raw, pieces, args, say=print):
     new_vert_bytes = b"".join(v.tobytes() for v in vblocks)
     probe = new_vert_bytes[:68 * 16]
     if probe and probe in L[10]:
-        raise SystemExit("STOPPED: this compiled map is already injected (the first new vertices are in lump 10 already). Compile again for a clean map, or inject_world.bat -Undo.")
+        raise SystemExit("STOPPED: this compiled map is already injected (the first new vertices are in lump 10 already). Compile again for a clean map (or put back the copy of the compiled map made beside it: <map>.d3dbsp.before_world_inject).")
     # ---- soup order: Morton of the surface centres, so each tree node is one area
     cen = np.array([(s["lo"][:2] + s["hi"][:2]) / 2 for s in soups])
     sorder = np.argsort(morton(cen, lo, hi), kind="stable")

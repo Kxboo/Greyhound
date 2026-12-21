@@ -278,7 +278,9 @@ def exports_list(this_label=None):
         out.append(dict(map=x.parent.parent.name if x.parent.parent.name.startswith('map_') else '', name=name, kind='map', state='done',
                         parts_made=[], parts_left=[], folder=str(x.parent), package=str(x), this_map=False, installed=installed_state(x),
                         elsewhere=True))
-    out += installed_without_package(e['name'] for e in out)          # (2026-12-21) package gone: Inject world still works from Black Ops III
+    # (2026-12-21) package gone: Inject world still works from Black Ops III. Only an INSTALLED row of the same name covers it (review: a stale
+    # "Not installed" export of that name hid the installed map, and no row offered Inject world)
+    out += installed_without_package(e['name'] for e in out if e.get('installed') in ('installed', 'partly installed'))
     # (2026-12-14, the user: "add inject collision there too") which packages carry Cold War's collision (inject_collision.bat): the card's
     # More menu offers Inject collision only for those
     for e in out:
@@ -444,7 +446,8 @@ def package_action(a):
     action = (getattr(a, 'action', None) or gs.get('cwbo3pkgaction') or '').strip().lower()
     given = (getattr(a, 'package', None) or gs.get('cwbo3pkgfolder') or '').strip().strip('"')
     mapname = (getattr(a, 'map', None) or gs.get('cwbo3pkgmap') or '').strip().lower()
-    if action == 'world' and not given and mapname:
+    # (2026-12-21 review) --map on the command line wins over a package the card chose earlier (it stays in greyhound.json)
+    if action == 'world' and mapname and (not given or (getattr(a, 'map', None) and not getattr(a, 'package', None))):
         return inject_world_by_name(mapname)
     if not given:
         print('!! no package was chosen (press Install or Uninstall beside an export on the card in Greyhound)')
@@ -580,8 +583,12 @@ def inject_world_by_name(name):
     if plug is None:
         print(mexport.bo3_missing('injecting the world'))
         return 2
+    bo3 = bo3_folder()          # (2026-12-21 review) the folder the list found it in, passed on: never looked up twice
+    if bo3 is None:
+        print('!! no Black Ops III folder found: choose it in Greyhound\'s settings')
+        return 2
     from .common import window_line
-    cmd = window_line(subprocess.list2cmdline([sys.executable, '-u', str(plug), 'inject-world', '--map', name]))
+    cmd = window_line(subprocess.list2cmdline([sys.executable, '-u', str(plug), 'inject-world', '--map', name, '--bo3', str(bo3)]))
     new_console = getattr(subprocess, 'CREATE_NEW_CONSOLE', 0)
     try:
         subprocess.Popen(cmd, cwd=str(Path(plug).parent), creationflags=new_console | 0x01000000)          # CREATE_BREAKAWAY_FROM_JOB

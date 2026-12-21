@@ -69,8 +69,25 @@ try:
         bo3map.greyhound_settings = lambda: {'cwbo3pkgaction': 'install', 'cwbo3pkgfolder': '', 'cwbo3pkgmap': 'mp_gone'}
         r = bo3map.package_action(N(action=None, package=None, map=None, part=None))
         check('Install without a package still says no package was chosen', r == 2 and not seen, seen)
+        # (2026-12-21 review) --map on the command line wins over the package an earlier card action left in greyhound.json
+        bo3map.greyhound_settings = lambda: {'cwbo3pkgaction': 'install', 'cwbo3pkgfolder': str(tmp / 'old_bo3_package'), 'cwbo3pkgmap': ''}
+        r = bo3map.package_action(N(action='world', package=None, map='mp_gone', part=None))
+        check('--map wins over a package the card chose earlier', r == 0 and seen and '--map mp_gone' in seen[0][0], seen)
+        check('... and the window gets the Black Ops III folder the list used (--bo3)', seen and '--bo3' in seen[0][0] and str(bo3) in seen[0][0], seen)
+        seen.clear()
     finally:
         bo3map.subprocess.Popen = real_popen
+    # (2026-12-21 review) a stale "Not installed" export of the same name does not hide the installed map (no row offered Inject world)
+    d = tmp / 'exports' / 'map_12345678' / '20261201_000000_bo3_map'
+    (d / 'mp_gone_bo3_package' / 'installer').mkdir(parents=True)
+    (d / 'mp_gone_bo3_package' / 'install.bat').write_text('@echo off\r\n')
+    (d / 'mp_gone_bo3_package' / 'installer' / 'map.json').write_text('{"maps": [{"name": "mp_gone"}]}')
+    (d / 'job.json').write_text('{"name": "mp_gone"}')
+    bo3map.greyhound_settings = lambda: {}
+    bo3map.installed_state = lambda x: 'not installed'
+    rows = bo3map.exports_list()
+    check('an old "Not installed" export of mp_gone and the installed mp_gone (package gone) are both listed',
+          sorted((r['name'], bool(r.get('no_package'))) for r in rows if r['name'] == 'mp_gone') == [('mp_gone', False), ('mp_gone', True)], rows)
 
     # the materials plug-in's side, run for real on the made-up folder: it reads Black Ops III, finds no compiled map and stops before writing
     # cw_bo3.py's own code runs here; the injector it starts runs for real with its output read (in a test there is no console for it to show in)
@@ -103,6 +120,9 @@ try:
     card = (PLUGIN / 'ui' / 'export_card.js').read_text(encoding='utf8')
     check('the card offers Inject world on such a row and passes the map name', 'if (e.no_package) btn("Inject world"' in card
           and 'cwbo3pkgmap: e.no_package ? e.name : ""' in card)
+    check('a Greyhound started before this Map Kit says to restart (instead of "no package was chosen")', '"cwbo3pkgmap" in api.app.settings()' in card
+          and 'Restart Greyhound first' in card)
+    check('the Inject world dialog says Link only, no Light after it', 'Link only, do not run Light again after it' in card)
     import json
     m = json.loads((PLUGIN / 'plugin.json').read_text(encoding='utf-8-sig'))
     check('cwbo3pkgmap is one of the Map Kit\'s own Greyhound settings', 'cwbo3pkgmap' in m.get('app_settings', {}))

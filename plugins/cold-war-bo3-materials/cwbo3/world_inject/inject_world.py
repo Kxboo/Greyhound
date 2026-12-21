@@ -14,11 +14,13 @@ the compiled map with the terrain injector of 2026-12-06 (inject_terrain.inject,
   - one surface per <= 2,000 triangles of one material, vertex bases <= 65,535, Morton order, quadtree beside the old cells, lump 64 Umbra
     scene meshes + objects (opaque materials occluder + target = 3, see-through ones target only = 2, from the material's type in the GDT);
   - every other lump byte-identical (collision included), 44 + 13 checks before anything is written;
-  - NOT lit by the light bake (Radiant's Light does not read the compiled map): lightmap uv 0. Expect the world to look unlit / wrongly lit.
+  - no lightmap of its own (lightmap uv 0): the light bake made BEFORE the injection (Compile + Light with the world prefab) lights it, as seen
+    on Drive 12-14. Light DOES read the compiled map (Raid 12-13: Light after injection made a 675 MB .led): after injecting, Link only.
 
     python inject_world.py <backup.d3dbsp> <compiled .d3dbsp> --bo3 <BO3 folder> --map <name> [--dry-run] [--replace-compiled]
 """
 import argparse
+import collections
 import json
 import os
 import re
@@ -176,15 +178,20 @@ def missing_in_gdts(bo3, name, materials):
     return sorted(want - found)
 
 
-def load_world(bo3, name, prefab, say=print):
+def load_world(bo3, name, prefab, say=print, only=None):
+    """the world pieces' triangles from the installed model files, per material. only = the model names taken out of the compiled map
+    (2026-12-21 review: inject exactly those, nothing else, so no piece is drawn twice or lost); None = every piece the prefab places"""
     placed = world_models(prefab)
+    if only is not None:
+        only = {m.lower() for m in only}
+        placed = [(m, o, a) for m, o, a in placed if m.lower() in only and not any(abs(x) > 1e-6 for x in o + a)]
     root = Path(bo3) / 'model_export' / 'cold_war' / name
     files = {}
     for d, _sub, fs in os.walk(root):
         for f in fs:
             if f.lower() == 'lod0.xmodel_bin':
                 files[os.path.basename(d).lower()] = Path(d) / f
-    acc, missing, moved = {}, [], 0
+    acc, missing, moved, empty = {}, [], 0, []
     for model, o, a in placed:
         f = files.get(model.lower())
         if f is None:
@@ -192,25 +199,38 @@ def load_world(bo3, name, prefab, say=print):
             continue
         if any(abs(x) > 1e-6 for x in o + a):
             moved += 1          # the export places every world piece at 0 0 0; anything else is moved by its origin only (said)
-        for mat, v in world_bins.read_piece(f).items():
+        got = world_bins.read_piece(f)
+        if not got:
+            empty.append(model)          # (2026-12-21) no faces read from the file: said, and the one-step mode stops (it would leave a hole)
+        for mat, v in got.items():
             acc.setdefault(mat, []).append((v, np.asarray(o, np.float64)))
     if missing:
         say('!! %d world pieces of the prefab have no LOD0 model file installed (left out): %s' % (len(missing), ', '.join(missing[:6])))
+    if empty:
+        say('!! %d world pieces have a model file with no triangles read from it: %s' % (len(empty), ', '.join(empty[:6])))
     if moved:
         say('!! %d world pieces are not at 0 0 0 in the prefab: moved by their origin, their angles are NOT applied' % moved)
     types = material_types(bo3, name, set(acc))
-    pieces = []
+    pieces, tools = [], collections.Counter()
     for mat, parts in acc.items():
+        ty = types.get(mat, '')
+        if ty.lower() in TOOL_TYPES:          # (2026-12-13 rule of load_raw, 2026-12-21 here too) shadow-only geometry is never drawn: a world
+            tools[mat] += sum(len(v['tris']) for v, _o in parts)          # surface with BO3's shadowcaster material is a black box
+            continue
         n0, P, N, C, U, T = 0, [], [], [], [], []
         for v, o in parts:
             P.append(v['pos'] + o); N.append(v['nrm']); C.append(v['col']); U.append(v['uv']); T.append(v['tris'] + n0)
             n0 += len(v['pos'])
-        ty = types.get(mat, '')
-        see = any(w in ty.lower() for w in SEE_THROUGH) or not ty
+        # (2026-12-13 rule of load_raw, 2026-12-21 here too) frosted glass comes as lit_backlit / lit_plus: the type says nothing, the name does.
+        # A glass never hides what is behind it in Umbra.
+        see = any(w in ty.lower() for w in SEE_THROUGH) or not ty or 'glass' in mat.lower()
         pieces.append(dict(material=mat, pos=np.concatenate(P), nrm=np.concatenate(N), col=np.concatenate(C), uv=np.concatenate(U),
                            tris=np.concatenate(T), b5=2 if see else 3, what='world %s (%s)' % (mat, ty or 'type not found'),
                            stats=dict(material_type=ty, umbra='target' if see else 'occluder + target')))
-    return pieces, dict(placed=len(placed), missing=missing, materials=len(pieces),
+    if tools:
+        say('!! not drawn (shadow-only tool materials; as world surfaces they would be black boxes): %s triangles of %s' % (
+            format(sum(tools.values()), ','), ', '.join('%s x%d' % kv for kv in tools.most_common())))
+    return pieces, dict(placed=len(placed), missing=missing, empty=empty, moved=moved, materials=len(pieces), not_drawn=dict(tools),
                         no_type=sorted(m for m in acc if m not in types))
 
 
@@ -263,9 +283,17 @@ def find_compiled(bo3, name):
     raise SystemExit('STOPPED: %s.d3dbsp is not compiled yet (share\\raw\\maps): Compile and Light the map first' % name)
 
 
-def drop_world(raw, names):
-    """the compiled map without the placed world pieces (misc_model, model in names, at 0 0 0) -> (bytes, dropped, entities before);
-    every other entity kept byte for byte in order, every other lump byte-identical (checked)"""
+def _zero(v):
+    try:
+        return all(abs(float(x)) < 1e-6 for x in v.split())
+    except ValueError:
+        return False
+
+
+def drop_world(raw, names, dropped_out=None):
+    """the compiled map without the placed world pieces (misc_model, model in names, at 0 0 0, not turned) -> (bytes, dropped, entities
+    before); every other entity kept byte for byte in order, every other lump byte-identical (checked). dropped_out (a list) gets the model
+    names taken out: exactly those are injected (2026-12-21 review)"""
     bsp = IT.Bsp(raw)
     text, tail = bsp.lumps[ENTS], b''
     while text.endswith(b'\x00'):
@@ -277,8 +305,11 @@ def drop_world(raw, names):
     def world(b):
         kv = dict(re.findall(rb'^"([^"]+)" "([^"]*)"\r?$', b, re.M))
         return (kv.get(b'classname') == b'misc_model' and kv.get(b'model', b'').decode('latin-1').lower() in names
-                and kv.get(b'origin', b'0 0 0').split() in ([b'0', b'0', b'0'], [b'0.0', b'0.0', b'0.0']))
+                and _zero(kv.get(b'origin', b'0 0 0').decode('latin-1')) and _zero(kv.get(b'angles', b'0 0 0').decode('latin-1')))
     keep = [b for b in blocks if not world(b)]
+    if dropped_out is not None:
+        dropped_out.extend(dict(re.findall(rb'^"([^"]+)" "([^"]*)"\r?$', b, re.M)).get(b'model', b'').decode('latin-1').lower()
+                           for b in blocks if world(b))
     dropped = len(blocks) - len(keep)
     bsp.lumps[ENTS] = b''.join(keep) + tail
     new = bsp.write()
@@ -310,18 +341,30 @@ def in_place(a):
         raise SystemExit('STOPPED: the world prefab %s_world.map is not installed (install the package first). Nothing was changed.' % name)
     placed = world_models(prefab)
     names = {m.lower() for m, o, ang in placed if not any(abs(x) > 1e-6 for x in o + ang)}
+    turned = len(placed) - len(names)
+    if turned:
+        print('!! %d world pieces are moved or turned inside the world prefab: they stay placed models (not injected)' % turned, flush=True)
     if not names:
         raise SystemExit('STOPPED: %s places no world pieces: put the world back in the prefab, Compile + Light, then run this. Nothing was changed.' % prefab)
     compiled = find_compiled(bo3, target)
     raw = compiled.read_bytes()
-    dropped_raw, dropped, ents = drop_world(raw, names)
+    taken = []
+    dropped_raw, dropped, ents = drop_world(raw, names, taken)
     if not dropped:
-        raise SystemExit('STOPPED: the compiled map has no world pieces in it: it is already injected, or it was compiled without the world '
-                         'prefab%s. Compile + Light the map with its world prefab, then run this again. Nothing was changed.' % (
-                             '' if target == name else ', or the Cold War prefab was moved from 0 0 0 in your map (Inject world needs it there)'))
+        raise SystemExit('STOPPED: the compiled map has no world pieces in it: it is already injected, it was compiled without the world '
+                         'prefab, or the world prefab was moved or turned away from 0 0 0%s (Inject world needs it at 0 0 0, not turned). Compile + '
+                         'Light the map with its world prefab, then run this again. Nothing was changed.' % ('' if target == name else ' in your map'))
+    if dropped != len(names):
+        print('!! the prefab places %d world pieces, the compiled map has %d of them: only those %d are injected (the prefab changed since the '
+              'last Compile? Compile + Light again to include the rest)' % (len(names), dropped, dropped), flush=True)
     print('compiled map: %s (%s bytes, %s); %d world pieces placed by the prefab, %d found in the compiled map' % (
         compiled, format(len(raw), ','), time.strftime('%Y-%m-%d %I:%M %p', time.localtime(compiled.stat().st_mtime)), len(names), dropped), flush=True)
-    pieces, led = load_world(bo3, name, prefab)
+    pieces, led = load_world(bo3, name, prefab, only=taken)
+    if led['missing'] or led['empty']:
+        raise SystemExit('STOPPED: %d world pieces taken out of the compiled map have %s: injecting would leave holes in the world (%s). Repair '
+                         'the map (or install its package again), Compile + Light, then run this again. Nothing was changed.' % (
+                             len(led['missing']) + len(led['empty']), 'no installed model file' if led['missing'] else 'no triangles in their model file',
+                             ', '.join((led['missing'] + led['empty'])[:6])))
     tri = sum(len(p['tris']) for p in pieces)
     if led['no_type']:
         print('!! %d materials have no material entry in the installed GDTs (taken as see-through, no Umbra occluder): %s' % (
@@ -365,10 +408,14 @@ def in_place(a):
                   world_pieces_dropped=dropped, entities_before=ents, backup=str(backup), mode='in place', linked=False,
                   started=time.strftime('%Y-%m-%d %I:%M:%S %p'))
     rdir = (Path(package) / 'installer') if package else Path(prefab).parent          # (2026-12-21) no package: beside the map's world prefab
-    rdir.mkdir(parents=True, exist_ok=True)
     receipt = rdir / ('world_injection_%s.json' % time.strftime('%Y%m%d_%H%M%S'))
-    receipt.write_text(json.dumps(report, indent=1, default=str), encoding='utf8')
-    print('\nDone: %s now draws the world as world surfaces. Next: LINK the map (Link only).' % compiled.name)
+    try:
+        rdir.mkdir(parents=True, exist_ok=True)
+        receipt.write_text(json.dumps(report, indent=1, default=str), encoding='utf8')
+    except OSError as e:          # (2026-12-21) the map IS written; only its receipt is missing
+        print('!! the receipt could not be written (%s): the compiled map was injected all the same' % e, flush=True)
+    print('\nDone: %s now draws the world as world surfaces. Next: LINK the map (Link only: do NOT run Light again now, it would bake '
+          'over the injected map).' % compiled.name)
     print('A new Compile undoes this: after every Compile + Light, run inject_world.bat again before you Link.')
     print('inject_collision.bat compiles the map again too: when you use both, run inject_collision.bat FIRST, then this, then Link.')
     print('The compiled map as it was: %s   (receipt: %s)' % (backup, receipt))
