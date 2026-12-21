@@ -737,7 +737,7 @@ function mountPluginCard(p, root) {
 }
 
 // (2026-12-21) cards a plugin brings: its page (above), a side of the Map export card ("cards" "where": "map-export") or a card under the
-// plugin list ("where": "plugins"). The module (an ES module in the plugin's own folder, export function mount(root, api)) is imported once
+// plugin list on the Plugins page ("where": "plugins"). The module (an ES module in the plugin's own folder, export function mount(root, api)) is imported once
 // per Greyhound run, so it keeps its own state between mounts; its optional style sheet is added once. When it cannot be loaded, the place
 // says so: which plugin, which file, what went wrong.
 function pluginCards(list, where) {
@@ -847,10 +847,12 @@ async function loadPlugins() {
   refreshBo3Chip();
   const sec = $("#pluginsSection");
   if (!sec) return;
-  sec.hidden = !list.length;
+  // (2026-12-21, the user: "why is plugins under map export?") the list has its own page now; with no plugin it says so instead of hiding
+  sec.hidden = false;
   $("#pluginsCount").textContent = list.length ? (shownList.length < list.length ? shownList.length + " of " : "") + list.length + (list.length === 1 ? " plugin" : " plugins") : "";
   const box = $("#pluginsList");
   box.innerHTML = "";
+  if (!list.length) box.textContent = "No plugins are in the plugins folder beside Greyhound.";
   for (const p of shownList) {
     const card = document.createElement("div");
     card.className = "card tool";
@@ -979,7 +981,7 @@ async function mapExportCard(list) {
 }
 
 loadPlugins();
-$$('.nav button[data-page="tools"]').forEach(b => b.addEventListener("click", loadPlugins));
+$$('.nav button[data-page="tools"], .nav button[data-page="plugins"]').forEach(b => b.addEventListener("click", loadPlugins));
 
 async function pickExportRoot() {
   const p = await run("dialog.folder", { title: "Choose where Greyhound writes exports", initial: S.exportRoot });

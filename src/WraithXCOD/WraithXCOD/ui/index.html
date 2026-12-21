@@ -60,6 +60,7 @@
       <button data-page="library" class="active"><svg><use href="#i-library"/></svg><span>Library</span></button>
       <button data-page="tools"><svg><use href="#i-map"/></svg><span>Map export</span></button>
       <div class="sep"></div>
+      <button data-page="plugins"><svg><use href="#i-cube"/></svg><span>Plugins</span></button>
       <button data-page="server"><svg><use href="#i-pulse"/></svg><span>Server</span></button>
       <button data-page="settings"><svg><use href="#i-sliders"/></svg><span>Settings</span></button>
       <button data-page="diagnostics"><svg><use href="#i-pulse"/></svg><span>Diagnostics</span></button>
@@ -205,16 +206,9 @@
               <div class="h">Pick the game the map is from. The map loaded in that game is exported as a package for the Black Ops 3 Mod Tools. First time? The Help tab covers export, install, building in the Launcher, and taking a map out again.</div></div>
           </div>
           <div class="opts rows" id="mapExportGameRow" style="border-bottom:0"><div class="row"><div class="lbl"><div class="t">Game</div></div><div class="seg" id="mapExportGame"></div></div></div>
-          <div class="opts rows" id="mapExportNoPlugin" style="border-bottom:0" hidden><div class="row"><div class="lbl"><div class="h">Map exports for other games come from plugins in the <code>plugins</code> folder beside Greyhound. None is there now.</div></div></div></div>
+          <div class="opts rows" id="mapExportNoPlugin" style="border-bottom:0" hidden><div class="row"><div class="lbl"><div class="h">Map exports for other games come from plugins in the <code>plugins</code> folder beside Greyhound (see the <b>Plugins</b> page). None is there now.</div></div></div></div>
           <div id="mapExportPanePlugin"></div>
           <div id="mapExportPaneBo4" hidden></div>
-        </div>
-
-        <div id="pluginsSection" hidden>
-          <div class="page-head"><h2>Plugins</h2><span class="tag muted" id="pluginsCount"></span></div>
-          <p class="lede">Add-ons that live in the <code>plugins</code> folder next to Greyhound. They run as their own programs and use Greyhound through its command line.</p>
-          <div class="seg" id="pluginsFilter" style="margin-bottom:12px" hidden></div>
-          <div class="grid2" id="pluginsList"></div>
         </div>
 
         <div class="card tool" id="editableMapCard">
@@ -311,6 +305,18 @@
         </div>
         </details>
 
+      </div></div>
+    </section>
+
+    <!-- ================= PLUGINS (2026-12-21, the user: "why is plugins under map export? shouldn't it have its own tab?") ================= -->
+    <section class="page" id="page-plugins">
+      <div class="scroll"><div class="doc">
+        <div id="pluginsSection">
+          <div class="page-head"><h2>Plugins</h2><span class="tag muted" id="pluginsCount"></span></div>
+          <p class="lede">Add-ons that live in the <code>plugins</code> folder next to Greyhound. They run as their own programs and use Greyhound through its command line.</p>
+          <div class="seg" id="pluginsFilter" style="margin-bottom:12px" hidden></div>
+          <div class="grid2" id="pluginsList"></div>
+        </div>
       </div></div>
     </section>
 

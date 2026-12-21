@@ -4,7 +4,7 @@ A plugin is a folder with a `plugin.json`. Greyhound finds it, lists it, checks 
 process**, so a plugin can never crash Greyhound and needs no special ABI. A plugin talks to Greyhound the same way any script
 does: through the command line (`assets ...`, `placements`, `superterrain`) and its `--json` output.
 
-**Plug and play:** drop a plugin folder into `plugins\` and it appears the next time the Map export page is opened; take the
+**Plug and play:** drop a plugin folder into `plugins\` and it appears the next time the Plugins or Map export page is opened; take the
 folder out and nothing else breaks. Plugins never find each other by folder name: they declare what they need (`needs`), what
 they do (`provides`), and Greyhound tells each one where the others are.
 
@@ -78,7 +78,7 @@ background, and a question (`query`, below) is answered off the window thread.
 | `commands` | optional shortcuts. A first argument equal to a command `name` is replaced by that command's `args`; any other arguments go to the entry point unchanged |
 | `menu` | the command the plugin card's main button runs |
 | `page` | a page of its own in the sidebar: `card` is an ES module in the plugin folder (`export function mount(root, api)`), `icon` an SVG file in the plugin folder (or a Greyhound `i-*` symbol), `after` the page it follows, `style` an optional CSS file |
-| `cards` | cards it adds to Greyhound's own pages (2026-12-21): `"where": "map-export"` = a game side of the **Export map to Black Ops 3** card (`label` is its button in the game switch), `"where": "plugins"` = a card under the plugin list. `card` / `style` as for `page`. An element with `data-slot="game-switch"` in a map-export card is where Greyhound puts the game switch |
+| `cards` | cards it adds to Greyhound's own pages (2026-12-21): `"where": "map-export"` = a game side of the **Export map to Black Ops 3** card (`label` is its button in the game switch), `"where": "plugins"` = a card under the plugin list on the **Plugins** page. `card` / `style` as for `page`. An element with `data-slot="game-switch"` in a map-export card is where Greyhound puts the game switch |
 | `app_settings` | settings the plugin keeps in Greyhound's own `greyhound.json` (its Python side reads that file), with their defaults (strings). Greyhound stores them; only these can be saved through the plugin's cards (`api.app.setSettings`). A name Greyhound itself uses is never the plugin's |
 | `bundled` | `false`: not put into Greyhound's release zip by `package_test_release.py` (a plugin shared on its own). Default `true` |
 | anything else | the plugin's own; passed to the window untouched (`manifest`) and readable by other plugins (e.g. `cwbo3_plan_hooks`) |
@@ -159,7 +159,7 @@ Put another plugin's folder on `sys.path` with `append` (not `insert(0, ...)`), 
 
 ## In the window
 
-* **Map export > Plugins** shows one card per plugin: its games, its description (or why it is not usable), notes about
+* The **Plugins** page (sidebar, above Server) shows one card per plugin: its games, its description (or why it is not usable), notes about
   optional plugins it lacks, other copies that are not used, its `menu` button, **Open folder**, and **Check** (its doctor).
 * A plugin `page` and its `cards` get an `api`: `plugin` (id, name, version, folder, games), `run(command, args)` (in the
   background), `query(command, args)` (runs the command to its end and returns the JSON it wrote to
