@@ -1,8 +1,8 @@
 """Makes a script function name that hashes to a given value.
 
 Workshop scripts only keep name hashes. To supply a function a map links to, give it a name with the same hash:
-    python forge_script_name.py ef7f0034 mzo_map_mule_cb_
-Prints the prefix plus 8 characters. Guide: _handoff/custom-map-fixes.md
+    python forge_script_name.py ef7f0034 mymod_cb_
+Prints the prefix plus 8 characters (lowercase letters and digits).
 """
 import itertools
 import string
@@ -46,7 +46,10 @@ def forge(target, prefix):
 def main():
     if len(sys.argv) != 3:
         sys.exit(__doc__)
-    target = int(sys.argv[1], 16)
+    try:
+        target = int(sys.argv[1], 16) & MASK
+    except ValueError:
+        sys.exit('not a hash: %s (give 8 hex digits, e.g. ef7f0034)' % sys.argv[1])
     prefix = sys.argv[2].lower()
     name = forge(target, prefix)
     if name is None or script_hash(name) != target:

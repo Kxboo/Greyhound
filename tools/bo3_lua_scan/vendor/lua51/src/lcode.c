@@ -624,6 +624,13 @@ void luaK_indexed (FuncState *fs, expdesc *t, expdesc *k) {
 }
 
 
+/* BO3SCAN: a number as a 64-bit integer for the bit operators: NaN and out-of-range values give 0 (a C cast of those is
+   undefined), as HavokScript would have to give something */
+static long long bo3scan_int (lua_Number n) {
+  if (n != n || n >= 9.2e18 || n <= -9.2e18) return 0;
+  return (long long)n;
+}
+
 static int constfolding (OpCode op, expdesc *e1, expdesc *e2) {
   lua_Number v1, v2, r;
   if (!isnumeral(e1) || !isnumeral(e2)) return 0;
@@ -640,10 +647,10 @@ static int constfolding (OpCode op, expdesc *e1, expdesc *e2) {
       if (v2 == 0) return 0;  /* do not attempt to divide by 0 */
       r = luai_nummod(v1, v2); break;
     case OP_POW: r = luai_numpow(v1, v2); break;
-    case OP_BAND: r = (lua_Number)((long long)(v1) & (long long)(v2)); break;  /* BO3SCAN */
-    case OP_BOR: r = (lua_Number)((long long)(v1) | (long long)(v2)); break;
-    case OP_SHL: r = (lua_Number)((long long)(v1) << (long long)(v2)); break;
-    case OP_SHR: r = (lua_Number)((long long)(v1) >> (long long)(v2)); break;
+    case OP_BAND: r = (lua_Number)(bo3scan_int(v1) & bo3scan_int(v2)); break;  /* BO3SCAN, as lvm.c */
+    case OP_BOR: r = (lua_Number)(bo3scan_int(v1) | bo3scan_int(v2)); break;
+    case OP_SHL: r = (lua_Number)(long long)((unsigned long long)bo3scan_int(v1) << (bo3scan_int(v2) & 63)); break;
+    case OP_SHR: r = (lua_Number)(bo3scan_int(v1) >> (bo3scan_int(v2) & 63)); break;
     case OP_UNM: r = luai_numunm(v1); break;
     case OP_LEN: return 0;  /* no constant folding for 'len' */
     default: lua_assert(0); r = 0; break;

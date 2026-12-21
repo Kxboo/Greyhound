@@ -384,6 +384,13 @@ static void Arith (lua_State *L, StkId ra, const TValue *rb,
 
 
 
+/* BO3SCAN: a number as a 64-bit integer for the bit operators: NaN and out-of-range values give 0 (a C cast of those is
+   undefined), as HavokScript would have to give something */
+static long long bo3scan_int (lua_Number n) {
+  if (n != n || n >= 9.2e18 || n <= -9.2e18) return 0;
+  return (long long)n;
+}
+
 void luaV_execute (lua_State *L, int nexeccalls) {
   LClosure *cl;
   StkId base;
@@ -750,18 +757,19 @@ void luaV_execute (lua_State *L, int nexeccalls) {
         Protect(luaC_checkGC(L));
         continue;
       }
-      /* BO3SCAN: HavokScript bit operators. Non-numbers go the arithmetic way: metamethods, or the usual error */
+      /* BO3SCAN: HavokScript bit operators. Numbers and numeric strings ("3" & 1 is 1, as arithmetic converts them);
+         anything else goes the arithmetic way: metamethods, or the usual error. Shift counts are taken mod 64 */
 #define bit_op(expr) { \
-        TValue *rb = RKB(i); TValue *rc = RKC(i); \
-        if (ttisnumber(rb) && ttisnumber(rc)) { \
-          long long v1 = (long long)nvalue(rb); long long v2 = (long long)nvalue(rc); \
+        TValue *rb = RKB(i); TValue *rc = RKC(i); TValue n1, n2; const TValue *b1, *c1; \
+        if ((b1 = luaV_tonumber(rb, &n1)) != NULL && (c1 = luaV_tonumber(rc, &n2)) != NULL) { \
+          long long v1 = bo3scan_int(nvalue(b1)); long long v2 = bo3scan_int(nvalue(c1)); \
           setnvalue(ra, (lua_Number)(expr)); \
         } else Protect(Arith(L, ra, rb, rc, TM_ADD)); \
         continue; }
       case OP_BAND: bit_op(v1 & v2)
       case OP_BOR: bit_op(v1 | v2)
-      case OP_SHL: bit_op(v1 << v2)
-      case OP_SHR: bit_op(v1 >> v2)
+      case OP_SHL: bit_op((long long)((unsigned long long)v1 << (v2 & 63)))
+      case OP_SHR: bit_op(v1 >> (v2 & 63))
       case OP_VARARG: {
         int b = GETARG_B(i) - 1;
         int j;

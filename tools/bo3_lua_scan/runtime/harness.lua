@@ -5,6 +5,12 @@
 
 local MARK = "\1BO3SCAN "
 local real_io, real_stdout, real_exit = io, io.stdout, os.exit
+-- (2026-12-21 review) the output and the hang limit keep their own copies of these: a scanned file that sets a global of
+-- the same name can neither break nor forge a result
+local type, pairs, next, tostring, select, unpack, rawget = type, pairs, next, tostring, select, unpack, rawget
+local s_gsub, s_format, s_byte, t_concat = string.gsub, string.format, string.byte, table.concat
+local raw_error, real_xpcall = error, xpcall
+local HUNG = false
 local INSTRUCTION_LIMIT = 40000000 -- per call into scanned code; past this it's reported as a hang
 
 local config = dofile( arg[1] )
@@ -21,16 +27,17 @@ local function json( value )
 			for i = 1, #value do
 				out[i] = json( value[i] )
 			end
-			return "[" .. table.concat( out, "," ) .. "]"
+			return "[" .. t_concat( out, "," ) .. "]"
 		end
 		for k, v in pairs( value ) do
 			out[#out + 1] = json( tostring( k ) ) .. ":" .. json( v )
 		end
-		return "{" .. table.concat( out, "," ) .. "}"
+		return "{" .. t_concat( out, "," ) .. "}"
 	elseif t == "string" then
-		return '"' .. string.gsub( value, '[%c"\\\128-\255]', function ( c )
-			return string.format( "\\u%04x", string.byte( c ) )
-		end ) .. '"'
+		-- bytes 128..255 go out as they are: they are UTF-8 (a path or a message), which scan.py reads as UTF-8
+		return '"' .. ( s_gsub( value, '[%c"\\]', function ( c )
+			return s_format( "\\u%04x", s_byte( c ) )
+		end ) ) .. '"'
 	elseif t == "number" or t == "boolean" then
 		return tostring( value )
 	end
@@ -128,10 +135,12 @@ end
 local function guarded( fn, ... )
 	local args = { n = select( "#", ... ), ... }
 	handler_frames = nil
+	HUNG = false
 	hook_lib.sethook( function ()
-		error( "hang: gave up after " .. INSTRUCTION_LIMIT .. " instructions (an endless loop?)", 2 )
+		HUNG = true
+		raw_error( "hang: gave up after " .. INSTRUCTION_LIMIT .. " instructions (an endless loop?)", 0 )          -- where: the frames
 	end, "", INSTRUCTION_LIMIT )
-	local ok, message = xpcall( function ()
+	local ok, message = real_xpcall( function ()
 		return fn( unpack( args, 1, args.n ) )
 	end, on_error )
 	hook_lib.sethook()
@@ -377,6 +386,9 @@ package.loaded.os = os
 package.loadlib = function ()
 	return nil, "bo3_lua_scan: DLLs are off during a scan"
 end
+package.cpath = ""
+package.loaders[4] = nil          -- (2026-12-21 review) the C loaders reached LoadLibrary through package.cpath
+package.loaders[3] = nil
 local real_dofile = dofile
 dofile, loadfile = nil, nil
 
@@ -622,7 +634,7 @@ error = function ( message, level )
 	if caller and caller.what == "main" and not BUILDABLE[normal( string.sub( caller.source, 2 ) )] then
 		return
 	end
-	real_error( message, ( level or 1 ) + 1 )
+	real_error( message, level == 0 and 0 or ( level or 1 ) + 1 )          -- (2026-12-21 review) level 0 stays 0
 end
 
 -- what any running game has loaded by now: a stock global, CoD.<name> or LUI.<name> loads its file when first read.
@@ -697,19 +709,32 @@ local function report( stage, target, message, frames )
 end
 
 -- a pcall can hide a real bug from the game's log and from this scan: note what it catches in scanned files
+local function pack( ... )
+	return { n = select( "#", ... ), ... }
+end
 pcall = function ( fn, ... )
 	local args = { n = select( "#", ... ), ... }
 	local caught
-	local results = { xpcall( function ()
+	local results = pack( real_xpcall( function ()
 		return fn( unpack( args, 1, args.n ) )
 	end, function ( message )
 		caught = frames_from( 2 )
 		return message
-	end ) }
+	end ) )
 	if not results[1] then
+		if HUNG then
+			raw_error( results[2], 0 )          -- a hang is not the scanned code's to catch
+		end
 		report( "pcall", "", tostring( results[2] ), caught )
 	end
-	return unpack( results, 1, table.maxn( results ) )
+	return unpack( results, 1, results.n )          -- (2026-12-21 review) trailing nils kept
+end
+xpcall = function ( fn, handler )
+	local results = pack( real_xpcall( fn, handler ) )
+	if not results[1] and HUNG then
+		raw_error( "hang: gave up after " .. INSTRUCTION_LIMIT .. " instructions (an endless loop?)", 0 )
+	end
+	return unpack( results, 1, results.n )
 end
 
 local function module_name( path )
@@ -786,7 +811,8 @@ for _, path in ipairs( config.context or {} ) do
 	to_load[#to_load + 1] = path
 end
 for _, path in ipairs( to_load ) do
-	local rel_ok = string.sub( normal( path ), 1, #config.root ) == normal( config.root )
+	local root_slash = string.gsub( normal( config.root ), "/$", "" ) .. "/"
+	local rel_ok = string.sub( normal( path ), 1, #root_slash ) == root_slash
 	local chunk, err = load_source( path )
 	if not chunk then
 		if TARGETS[normal( path )] then
@@ -808,7 +834,15 @@ end
 -- 2: build everything they defined, and fire what it subscribed to
 local built = 0
 local seen_builders = {}
-for name, value in pairs( CoD or {} ) do
+local function names_of( tbl )          -- (2026-12-21 review) walked from a copy: building can add keys
+	local names = {}
+	for k in pairs( tbl or {} ) do
+		names[#names + 1] = k
+	end
+	return names
+end
+for _, name in ipairs( names_of( CoD ) ) do
+	local value = rawget( CoD, name )
 	if type( value ) == "table" then
 		local new = rawget( value, "new" )
 		local target = source_of( new )
@@ -821,7 +855,8 @@ for name, value in pairs( CoD or {} ) do
 		end
 	end
 end
-for name, value in pairs( LUI and LUI.createMenu or {} ) do
+for _, name in ipairs( names_of( LUI and LUI.createMenu ) ) do
+	local value = rawget( LUI.createMenu, name )
 	local target = source_of( value )
 	if target and not seen_builders[value] then
 		seen_builders[value] = true

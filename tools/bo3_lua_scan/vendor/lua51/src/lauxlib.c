@@ -566,7 +566,14 @@ LUALIB_API int luaL_loadfile (lua_State *L, const char *filename) {
   }
   c = getc(lf.f);
   if (c == 0xEF) {  /* BO3SCAN: skip a UTF-8 BOM, the linker takes them */
-    getc(lf.f); getc(lf.f); c = getc(lf.f);
+    int c2 = getc(lf.f), c3 = getc(lf.f);
+    if (c2 != 0xBB || c3 != 0xBF) {  /* not a BOM: such a file is no Lua source either; say it instead of skipping bytes */
+      fclose(lf.f);
+      lua_pushfstring(L, "cannot read %s: it starts with byte 0xEF but no UTF-8 BOM", lua_tostring(L, fnameindex) + 1);
+      lua_remove(L, fnameindex);
+      return LUA_ERRFILE;
+    }
+    c = getc(lf.f);
   }
   if (c == '#') {  /* Unix exec. file? */
     lf.extraline = 1;
