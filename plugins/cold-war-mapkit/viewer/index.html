@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Placement Budget Viewer</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<style>
+:root{--bg:#14171c;--panel:#1c2027;--line:#2d333d;--text:#e6e9ee;--mute:#8d96a3;--ok:#3fb27f;--warn:#e0a030;--bad:#e5534b;--acc:#5aa9ff}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/1.4 system-ui,Segoe UI,sans-serif}
+#app{display:grid;grid-template-columns:380px minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:100%}
+aside{background:var(--panel);border-right:1px solid var(--line);overflow:auto;padding:12px 14px}
+h1{font-size:15px;margin:0 0 2px}small,.mute{color:var(--mute)}
+#view{position:relative;min-width:0;min-height:0;overflow:hidden}canvas{display:block;position:absolute;left:0;top:0;width:100%;height:100%}
+.meter{margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:8px;background:#171b21}
+.bar{height:10px;border-radius:5px;background:#2a303a;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--ok);width:0}
+.big{font-size:22px;font-weight:600}.row{display:flex;justify-content:space-between;gap:8px;align-items:center;margin:4px 0}
+label{display:flex;gap:6px;align-items:center}input[type=range]{width:100%}
+table{width:100%;border-collapse:collapse;margin-top:6px}th,td{text-align:right;padding:3px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+tr.sel{background:#243142}tr:hover{background:#222a35;cursor:pointer}
+button{background:#2a3340;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:5px 9px;cursor:pointer}button:hover{background:#344052}
+h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:14px 0 4px}
+.tag{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+#hud{position:absolute;left:10px;bottom:10px;background:#000a;padding:6px 9px;border-radius:6px;pointer-events:none}
+body.mini #app{grid-template-columns:minmax(0,1fr)}body.mini aside{display:none}body.mini #hud{pointer-events:none;font-size:12px}body.mini.menu aside{display:block;position:absolute;left:0;top:0;bottom:0;width:380px;z-index:5;box-shadow:0 0 30px #000a}#menubtn{display:none;position:fixed;top:8px;left:8px;z-index:9;background:#000a;color:#fff;border:1px solid #fff5;border-radius:6px;padding:4px 9px;cursor:pointer;font-size:13px}body.mini #menubtn{display:block}body.mini.menu #menubtn{left:392px}#prep{display:none;position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:20;background:#1b3a5c;color:#fff;border:1px solid #5aa9ff;border-radius:8px;padding:8px 14px;max-width:80%;box-shadow:0 4px 20px #000a}#prep i{display:block;height:5px;background:#5aa9ff;border-radius:3px;margin-top:6px;width:0}#prep.ready{background:#1f4d36;border-color:#3fb27f}#selpanel{display:none;position:absolute;right:10px;top:10px;width:350px;max-height:calc(100% - 20px);overflow:auto;background:#000d;border:1px solid var(--line);border-radius:8px;padding:8px 10px;z-index:6;font-size:12px}#selpanel table{margin:4px 0}#selpanel td{white-space:normal;word-break:break-all;text-align:left;max-width:none}#selpanel td:first-child{white-space:nowrap;width:40%}.sh{display:flex;justify-content:space-between;gap:8px;word-break:break-all;align-items:flex-start}.acts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.cd{padding:3px 5px;border-radius:4px;cursor:pointer;word-break:break-all}.cd:hover,.cd.on{background:#243142}#selpanel details{margin-top:8px}#selpanel summary{cursor:pointer}</style></head><body>
+<button id="menubtn" title="Show or hide the menu (M)">&#9776; menu (M)</button><div id="prep"><span id="prepmsg"></span><i id="prepbar"></i></div><div id="app"><aside>
+<h1>Placement Budget Viewer</h1><small id="maptitle">most detailed LOD (game LOD0) of every exported model</small><div id="notcached" style="display:none;margin:8px 0 0;padding:8px 10px;border:1px solid #a8842a;border-radius:8px;background:#2b2412;color:#f1d58a;font-size:12.5px;line-height:1.4"></div>
+<div class="meter" style="border-color:#2f6fb5"><button id="popout" style="width:100%;padding:9px;font-size:14px;background:#2563b8;border-color:#3b7be0">&#10697; Pop out mini viewer</button><div class="mute" id="popinfo" style="margin-top:6px;font-size:12px">A small window that follows your game camera and stays on top of the game.</div></div>
+<div class="meter"><div class="row"><span>Static models after cuts</span><span class="mute">BO3 limit <b id="lim">65,536</b></span></div>
+<div class="big" id="kept">-</div><div class="bar"><i id="fill"></i></div><div id="verdict" class="mute"></div></div>
+
+<div class="meter"><label><input type="checkbox" id="follow"> <b>Follow live game camera</b></label><div class="mute" id="followinfo">off. Needs Cold War running in this map; run live_server.py.</div><div class="row"><label>Eye offset <input id="eyeoff" type="range" min="-100" max="100" value="0" style="width:120px"> <span id="eyev">0</span></label></div></div>
+<div class="meter"><b>Map cache</b> <span class="mute">(models, terrain, brushes, world; no textures)</span>
+<div class="mute" id="cacheinfo">checking...</div>
+<div class="row"><a href="/" style="color:var(--acc)">All maps</a><button id="clearbtn">Clear this map's cache</button></div>
+<div class="mute" id="cachemsg">Keep it and this map opens instantly next time. Clearing deletes everything cached for this map.</div></div>
+<div class="meter"><b>Performance</b> <span class="mute" id="perfinfo"></span>
+<div class="row"><label>Max frame rate <select id="pfps"><option value="60">60</option><option value="45">45</option><option value="30" selected>30</option><option value="20">20</option><option value="15">15</option></select></label><label title="The picture is never drawn larger than this, whatever the window size: it is stretched to fit. Keeps the graphics card free for the game.">Picture height <select id="pres"><option value="480">480p</option><option value="600">600p</option><option value="720" selected>720p</option><option value="1080">1080p</option></select></label><label><input type="checkbox" id="pauto" checked> auto resolution</label></div>
+<div id="gpuinfo" class="mute" style="font-size:12px;margin:4px 0"></div>
+<div class="row"><label><input type="checkbox" id="paa"> smooth edges (antialiasing; slower, reloads the page)</label></div>
+<div class="row"><label>Full detail within <b id="pd0v"></b></label></div><input id="pd0" type="range" min="200" max="12000" step="100" value="900">
+<div class="row"><label>Draw heavy models out to <b id="pdrv"></b></label></div><input id="pdr" type="range" min="5000" max="140000" step="1000" value="70000">
+<div class="mute">Foliage and other big or numerous models draw as distance tiers (full, about 12% of the triangles, then a bare blob) and are skipped outside the view. The picture only redraws when something changes, so an idle viewer costs the game nothing.</div></div>
+<div class="meter" id="inprev"></div><h2>Cuts</h2>
+<div class="row"><label>Foliage kept within <b id="rv">all</b> units of play area <span class="mute">(max = no cut)</span></label></div>
+<input id="rad" type="range" min="0" max="140000" step="250" value="140000">
+<div class="row"><label>Beyond that keep 1 in <b id="kv">0</b> <span class="mute">(0 = none)</span></label></div>
+<input id="thin" type="range" min="0" max="200" step="1" value="0">
+<div class="row"><label><input id="tgSpl" type="checkbox" checked> Count baked spline models (<span id="splN"></span>)</label></div>
+<div class="row"><label><input id="tgAll" type="checkbox"> Also apply radius to every class</label></div>
+
+<h2>Source</h2><div class="row"><label><input type="checkbox" data-s="static" checked>static</label><label><input type="checkbox" data-s="entity" checked>entity / script_model</label><label><input type="checkbox" data-s="dynamic" checked>dynamic</label><label><input type="checkbox" data-s="assembly" checked>vehicle assemblies</label></div><h2>Layers</h2>
+<div id="layers"></div>
+
+<h2>World surfaces <small>(render sort)</small></h2><div class="row"><label>Colour by <select id="wcolor"><option value="cls">render class</option><option value="tech">shader technique</option><option value="flags">surface flags</option><option value="mover">static / mover</option></select></label></div><div id="wcls"></div><details><summary class="mute">shader techniques (<span id="ntech"></span>)</summary><div id="wtech" class="mute"></div></details><h2>Entities <small>(by class)</small></h2><div id="ents"></div><h2>Collision <small>(decoded meshes at their instances)</small></h2><div id="colinfo" class="mute"></div><h2>Vehicle assemblies <small>(decoded asset data)</small></h2><div id="asm"></div><h2>Classes</h2><table id="classes"></table>
+<h2>Models <small>(click to highlight, tick to drop entirely)</small></h2>
+<div class="row"><button id="exp">Export keep list (JSON)</button><span class="mute" id="mdl"></span></div>
+<table id="models"></table>
+<p class="mute">Limit measured by compiling a test map: cod2map stops with "Exceeded 65536 static map models". Draw surfaces are far lower (see numbers in the table), so the instance count is the constraint.</p>
+</aside><div id="view"><div id="selpanel"></div><div id="hud" class="mute">drag: orbit &middot; wheel: zoom &middot; right-drag: pan &middot; click: select / hide / info</div></div></div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from './vendor/OrbitControls.js';
+const $=id=>document.getElementById(id);
+const COL={animated:0x35c6e0,foliage:0x4caf50,shingles:0xd9822b,debris:0xb08968,vehicle:0xc04a4a,other:0x8fa3b8,spline:0xe0c040};
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x14171c);
+const root=new THREE.Group();root.rotation.x=-Math.PI/2;scene.add(root);   // CoD Z-up -> three Y-up
+const cam=new THREE.PerspectiveCamera(50,1,5,400000);cam.position.set(0,9000,9000);
+const AA=(()=>{try{return localStorage.getItem('cw_aa')==='1'}catch(e){return false}})();const ren=new THREE.WebGLRenderer({antialias:AA,powerPreference:'high-performance'});ren.sortObjects=false;ren.setPixelRatio(Math.min(devicePixelRatio,2));$('view').prepend(ren.domElement);
+const ctl=new OrbitControls(cam,ren.domElement);ctl.target.set(0,0,-600);
+scene.add(new THREE.HemisphereLight(0xffffff,0x334455,1.1));const sun=new THREE.DirectionalLight(0xffffff,1.4);sun.position.set(3000,6000,2000);scene.add(sun);
+function fit(){const r=$('view').getBoundingClientRect();if(r.width<2||r.height<2)return;const P=window.__PERF||(window.__PERF={ratio:1,dirty:true,fps:30,maxh:720,dist:[900,3150],draw:70000,auto:true,ema:16});try{const v=+localStorage.getItem('cw_maxh');if(v>=240&&!P.maxhSet){P.maxh=v;P.maxhSet=true}const f=+localStorage.getItem('cw_fps');if(f>=5&&!P.fpsSet){P.fps=f;P.fpsSet=true}}catch(e){}ren.setPixelRatio(Math.min(devicePixelRatio,2,(P.maxh||720)/r.height)*P.ratio);ren.setSize(r.width,r.height,false);P.dirty=true;cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}
+addEventListener('resize',fit);fit();new ResizeObserver(fit).observe($('view'));
+const S=await (await fetch('data/scene.json')).json();
+const buf=new Float32Array(await (await fetch('data/inst.bin')).arrayBuffer());
+const [px0,py0,px1,py1]=S.play;
+function rectDist(x,y){const dx=Math.max(px0-x,0,x-px1),dy=Math.max(py0-y,0,y-py1);return Math.hypot(dx,dy)}
+// play-area outline
+{const g=new THREE.BufferGeometry().setFromPoints([[px0,py0],[px1,py0],[px1,py1],[px0,py1],[px0,py0]].map(p=>new THREE.Vector3(p[0],p[1],40)));
+ root.add(new THREE.Line(g,new THREE.LineBasicMaterial({color:0x5aa9ff})));
+ const grid=new THREE.GridHelper(131000,131,0x2d333d,0x232830);grid.rotation.x=Math.PI/2;grid.position.z=-70;root.add(grid)}
+async function loadMesh(name){const b=await (await fetch('data/meshes/'+name+'.bin')).arrayBuffer();const dv=new DataView(b);
+ const nv=dv.getUint32(4,true),ni=dv.getUint32(8,true);const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(b,12,nv*3),3));g.setIndex(new THREE.BufferAttribute(new Uint32Array(b,12+nv*12,ni),1));
+ g.computeVertexNormals();return g}
+const M=S.models;const state={drop:new Set(),hideI:new Set(),sel:null,layers:{},src:{static:true,entity:true,dynamic:true,assembly:true}};
+const hash=i=>{i=Math.imul(i^(i>>>16),0x45d9f3b);i=Math.imul(i^(i>>>16),0x45d9f3b);return (i^(i>>>16))>>>0};
+const mats={};for(const c in COL)mats[c]=new THREE.MeshLambertMaterial({color:COL[c],flatShading:true});
+const hiMat=new THREE.MeshLambertMaterial({color:0xff3b30,flatShading:true});
+const orig=M.map(m=>new Uint32Array(m.count));const objs=[];const tmpM=new THREE.Matrix4(),tp=new THREE.Vector3(),tq=new THREE.Quaternion(),ts=new THREE.Vector3();
+let HVN=new Set();try{HVN=new Set(await (await fetch('data/lod_index.json')).json())}catch(e){}
+const CH=[],HV=[],CELL=1600;
+async function loadTier(name,tier){try{const r=await fetch('data/meshes_lod/'+name+'.t'+tier+'.bin');if(!r.ok)return null;const b=await r.arrayBuffer();const dv=new DataView(b);
+ const nv=dv.getUint32(4,true),ni=dv.getUint32(8,true);const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(b,12,nv*3),3));g.setIndex(new THREE.BufferAttribute(new Uint32Array(b,12+nv*12,ni),1));g.computeVertexNormals();return g}catch(e){return null}}
+await Promise.all(M.map(async(m,mi)=>{try{const g=await loadMesh(m.name);
+ if(true){const g1=(await loadTier(m.name,1))||g,g2=(await loadTier(m.name,2))||g1;g.computeBoundingSphere();const gr=g.boundingSphere.radius+g.boundingSphere.center.length();
+  const cells=new Map();for(let i=0;i<m.count;i++){const o=(m.offset+i)*8,k=Math.floor(buf[o]/CELL)+','+Math.floor(buf[o+1]/CELL);let a=cells.get(k);if(!a)cells.set(k,a=[]);a.push(i)}
+  const list=[];for(const a of cells.values()){const all=Uint32Array.from(a);const im=new THREE.InstancedMesh(g,mats[m.cls],all.length);im.count=0;im.visible=false;
+   let x0=1e18,y0=1e18,z0=1e18,x1=-1e18,y1=-1e18,z1=-1e18,sm=1;for(const i of a){const o=(m.offset+i)*8;x0=Math.min(x0,buf[o]);x1=Math.max(x1,buf[o]);y0=Math.min(y0,buf[o+1]);y1=Math.max(y1,buf[o+1]);z0=Math.min(z0,buf[o+2]);z1=Math.max(z1,buf[o+2]);sm=Math.max(sm,buf[o+7]||1)}
+   const ctr=new THREE.Vector3((x0+x1)/2,(y0+y1)/2,(z0+z1)/2),r=Math.hypot(x1-x0,y1-y0,z1-z0)/2+gr*sm;im.boundingSphere=new THREE.Sphere(ctr.clone(),r);im.matrixAutoUpdate=false;
+   const c={mi,mesh:im,all,ids:new Uint32Array(all.length),c:ctr,r,tiers:[g,g1,g2],tier:0,k:Math.max(.2,Math.min(1,Math.sqrt(1500/Math.max(1,g.index.count/3))))};im.userData={mi,ids:c.ids,on:false};root.add(im);list.push(c);CH.push(c)}
+  HV[mi]=list}
+ else{const im=new THREE.InstancedMesh(g,mats[m.cls],m.count);im.frustumCulled=false;im.count=0;root.add(im);objs[mi]=im}}catch(e){m.failed=true}}));
+let spl=null;{const b=await (await fetch('data/splines.bin')).arrayBuffer();const dv=new DataView(b);const nv=dv.getUint32(4,true),ni=dv.getUint32(8,true);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(b,12,nv*3),3));g.setIndex(new THREE.BufferAttribute(new Uint32Array(b,12+nv*12,ni),1));g.computeVertexNormals();
+ spl=new THREE.Mesh(g,mats.spline);root.add(spl)}
+$('splN').textContent=S.splines.toLocaleString();
+let terr=null;{const b=await (await fetch('data/terrain.bin')).arrayBuffer();const dv=new DataView(b);const nv=dv.getUint32(4,true),ni=dv.getUint32(8,true);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(b,12,nv*3),3));g.setIndex(new THREE.BufferAttribute(new Uint32Array(b,12+nv*12,ni),1));g.computeVertexNormals();
+ terr=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:0x6b6354,side:THREE.DoubleSide}));terr.position.z=-3;root.add(terr)}
+const MK=await (await fetch('data/markers.json')).json();const mk={};
+for(const [k,c] of [['fx',0xffd23f],['lights',0xffffff],['probes',0x7ad7ff],['vehicles',0xff3030],['scenes',0xff69b4]]){const g=new THREE.BufferGeometry();const a=new Float32Array(MK[k].length*3);MK[k].forEach((p,i)=>{a[i*3]=p[0];a[i*3+1]=p[1];a[i*3+2]=p[2]});g.setAttribute('position',new THREE.BufferAttribute(a,3));
+ mk[k]=new THREE.Points(g,new THREE.PointsMaterial({color:c,size:9,sizeAttenuation:false}));root.add(mk[k]);state.layers[k]=true}
+const BR={};const BRI=await (await fetch('data/brushes.json')).json();
+for(const [k,c] of [['reference',0xff8c42],['volumes',0x4cd964],['triggers',0xb07aff]]){const b=await (await fetch('data/brush_'+k+'.bin')).arrayBuffer();const dv=new DataView(b);const nv=dv.getUint32(4,true),ni=dv.getUint32(8,true);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(b,12,nv*3),3));g.setIndex(new THREE.BufferAttribute(new Uint32Array(b,12+nv*12,ni),1));
+ const grp=new THREE.Group();grp.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.22,side:THREE.DoubleSide,depthWrite:false})));grp.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:c,wireframe:true})));root.add(grp);BR[k]=grp;state.layers['brush '+k]=false}
+const wp=new Float32Array(await (await fetch('data/world_points.bin')).arrayBuffer());const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.BufferAttribute(wp,3));
+const wpts=new THREE.Points(wg,new THREE.PointsMaterial({color:0xf5a3ff,size:2,sizeAttenuation:false}));root.add(wpts);state.layers['world mesh vertices']=false;
+const wmb=await (await fetch('data/world_mesh.bin')).arrayBuffer();{const dv=new DataView(wmb);const nv=dv.getUint32(4,true),ni=dv.getUint32(8,true);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(wmb,12,nv*3),3));g.setIndex(new THREE.BufferAttribute(new Uint32Array(wmb,12+nv*12,ni),1));g.computeVertexNormals();
+ window.__wm=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:0xc9a7ff,flatShading:true,side:THREE.DoubleSide}));root.add(window.__wm);state.layers['world mesh (surfaces)']=true;window.__wmTris=ni/3}
+const UNX=await (await fetch('data/unexported.json')).json();const unx=new THREE.Group();root.add(unx);
+UNX.forEach(u=>{const m=new THREE.Mesh(new THREE.BoxGeometry(120,120,240),new THREE.MeshBasicMaterial({color:0xff00ff}));m.position.set(u.x,u.y,u.z+120);unx.add(m)});
+const classes=[...new Set(M.map(m=>m.cls))];classes.forEach(c=>state.layers[c]=true);state.layers.spline=true;state.layers.terrain=true;state.layers.unexported=true;
+$('layers').innerHTML=[...classes,'spline','terrain','fx','lights','probes','vehicles','scenes','brush reference','brush volumes','brush triggers','world mesh (surfaces)','world mesh vertices','unexported'].map(c=>`<label><input type="checkbox" data-c="${c}" title="${c==='unexported'?'placements whose model could not be read from the game: not exportable yet':''}" ${(c.startsWith('brush ')||c==='world mesh vertices')?'':'checked'}><span class="tag" style="background:#${(COL[c]||({terrain:0x6b6354,fx:0xffd23f,lights:0xffffff,probes:0x7ad7ff,vehicles:0xff3030,scenes:0xff69b4,'brush reference':0xff8c42,'world mesh vertices':0xf5a3ff,'world mesh (surfaces)':0xc9a7ff,'brush volumes':0x4cd964,'brush triggers':0xb07aff}[c]||0xff00ff)).toString(16).padStart(6,'0')}"></span>${c==='unexported'?'not exportable yet ('+UNX.length+')':(MK[c]?c+' ('+MK[c].length+' markers)':(c.startsWith('brush ')?c+' ('+BRI[c.slice(6)].brushes+')':(c==='world mesh vertices'?c+' ('+(wp.length/3).toLocaleString()+')':(c==='world mesh (surfaces)'?c+' ('+window.__wmTris.toLocaleString()+' tris)':c))))}</label>`).join('');
+document.querySelector('[data-s]').closest('.row').onchange=e=>{state.src[e.target.dataset.s]=e.target.checked;update()};
+$('layers').onchange=e=>{if(!e.target.dataset.c)return;state.layers[e.target.dataset.c]=e.target.checked;update()};
+function update(){
+ const R=+$('rad').value,K=+$('thin').value,all=$('tgAll').checked;
+ $('rv').textContent=R>=140000?'all':R;$('kv').textContent=K;
+ let kept=0;const perCls={},tot={},perModel=new Array(M.length).fill(0);
+ window.__PERF.dirty=true;M.forEach((m,mi)=>{let n=0;tot[m.cls]=(tot[m.cls]||0)+m.count;
+  const ok=state.layers[m.cls]&&state.src[m.source]&&!state.drop.has(m.name);const mat=(state.sel===m.name)?hiMat:mats[m.cls];
+  const put=i=>{if(state.hideI.has(m.offset+i))return false;const o=(m.offset+i)*8;const x=buf[o],y=buf[o+1];
+   if(m.cls==='foliage'||all){if(rectDist(x,y)>R){if(!(K>0&&hash(m.offset+i)%K===0))return false}}
+   tp.set(x,y,buf[o+2]);tq.set(buf[o+3],buf[o+4],buf[o+5],buf[o+6]);const s=buf[o+7]||1;ts.set(s,s,s);tmpM.compose(tp,tq,ts);return true};
+  const hc=HV[mi];
+  if(hc){for(const c of hc){let k=0;if(ok){const al=c.all;for(let j=0;j<al.length;j++){const i=al[j];if(put(i)){c.ids[k]=i;c.mesh.setMatrixAt(k++,tmpM)}}}
+    c.mesh.count=k;c.mesh.instanceMatrix.needsUpdate=true;c.mesh.userData.on=k>0;c.mesh.material=mat;n+=k}}
+  else{const im=objs[mi];if(im){if(ok){for(let i=0;i<m.count;i++){if(put(i)){orig[mi][n]=i;im.setMatrixAt(n++,tmpM)}}}
+    im.count=n;im.instanceMatrix.needsUpdate=true;im.material=mat}}
+  perModel[mi]=n;kept+=n;perCls[m.cls]=(perCls[m.cls]||0)+n});
+ const sp=$('tgSpl').checked&&state.layers.spline;spl.visible=state.layers.spline;terr.visible=state.layers.terrain;for(const k in mk)mk[k].visible=state.layers[k];for(const k in BR)BR[k].visible=state.layers['brush '+k];wpts.visible=state.layers['world mesh vertices'];window.__wm.visible=state.layers['world mesh (surfaces)'];unx.visible=state.layers.unexported;const total=kept+($('tgSpl').checked?S.splines:0);
+ $('kept').textContent=total.toLocaleString();const f=total/S.limit;$('fill').style.width=Math.min(f,1)*100+'%';$('fill').style.background=f<=1?'var(--ok)':'var(--bad)';
+ $('verdict').innerHTML=f<=1?`<span style="color:var(--ok)">Under the limit by ${(S.limit-total).toLocaleString()}</span>`:`<span style="color:var(--bad)">Over by ${(total-S.limit).toLocaleString()} &mdash; cut more</span>`;
+ $('classes').innerHTML='<tr><th>class</th><th>kept</th><th>of</th><th>draw surf</th></tr>'+classes.map(c=>{const ds=M.filter(m=>m.cls===c).reduce((a,m,)=>a+m.surfaces*m.count,0);return `<tr><td><span class="tag" style="background:#${COL[c].toString(16).padStart(6,'0')}"></span>${c}</td><td>${(perCls[c]||0).toLocaleString()}</td><td>${tot[c].toLocaleString()}</td><td>${ds.toLocaleString()}</td></tr>`}).join('');
+ $('models').innerHTML='<tr><th>model</th><th>src</th><th>kept</th><th>of</th><th>tris</th><th>drop</th></tr>'+M.slice(0,120).map((m,mi)=>`<tr data-n="${m.name}" class="${state.sel===m.name?'sel':''}"><td title="${m.name}">${m.name}</td><td>${m.source[0]}</td><td>${perModel[mi].toLocaleString()}</td><td>${m.count.toLocaleString()}</td><td>${m.trisLow}</td><td><input type="checkbox" data-d="${m.name}" ${state.drop.has(m.name)?'checked':''}></td></tr>`).join('');
+ $('mdl').textContent=M.length+' models';
+ $('inprev').innerHTML=`<b>In the preview</b><br>${S.total.toLocaleString()} rigid placements of ${M.length.toLocaleString()} models (static, entity, dynamic), lowest LOD<br>${S.splines.toLocaleString()} baked spline models (${S.spline_tris.toLocaleString()} tris)<br>terrain placeholder (render heights, 256-unit grid)<br>${UNX.length} placements whose model is <b>not exportable yet</b> (the game gave no mesh for it; they are the "not exportable yet" layer)<br>markers: ${MK.vehicles.length} vehicle entities (red, no model name captured), ${MK.scenes.length} animated scene props (pink), ${MK.fx.length} FX, ${MK.lights.length} lights, ${MK.probes.length} probes; animated models in cyan<br>brushes: ${BRI.reference.brushes} world (reference), ${BRI.volumes.brushes} volumes, ${BRI.triggers.brushes} trigger hulls. world mesh: ${(S.world||{}).surfaces||0} surfaces, ${((S.world||{}).triangles||0).toLocaleString()} triangles, ${(S.world||{}).materials||0} materials. Collision: ${(S.collision||{}).models||0} model collision meshes (candidate geometry), ${((S.collision||{}).instances||0).toLocaleString()} instances.`;
+}
+$('models').onclick=e=>{const d=e.target.dataset.d;if(d){e.target.checked?state.drop.add(d):state.drop.delete(d);update();return}
+ const tr=e.target.closest('tr');if(!tr||!tr.dataset.n)return;state.sel=state.sel===tr.dataset.n?null:tr.dataset.n;update()};
+{let uq=0;const upd=()=>{if(uq)return;uq=setTimeout(()=>{uq=0;update()},16)};['rad','thin','tgSpl','tgAll'].forEach(i=>$(i).oninput=upd)}
+$('exp').onclick=()=>{const R=+$('rad').value,K=+$('thin').value,all=$('tgAll').checked;const keep={};
+ M.forEach(m=>{if(!state.layers[m.cls]||state.drop.has(m.name))return;const ids=[];for(let i=0;i<m.count;i++){const o=(m.offset+i)*8;if(m.cls==='foliage'||all){if(rectDist(buf[o],buf[o+1])>R&&!(K>0&&hash(m.offset+i)%K===0))continue}ids.push(i)}keep[m.name]=ids.length===m.count?'all':ids});
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({radius:R,thin:K,applyAll:all,dropped:[...state.drop],keep},null,0)],{type:'application/json'}));a.download='keep_list.json';a.click()};
+
+// ---- vehicle assembly browser ----
+const ASM=await (await fetch('data/assemblies.json')).json();
+const bay=new THREE.Group();root.add(bay);const bayMat=new THREE.MeshLambertMaterial({color:0xffd166,flatShading:true});
+async function showPart(name){bay.clear();const g=await loadMesh(name);const m=new THREE.Mesh(g,bayMat);g.computeBoundingBox();const b=g.boundingBox;
+ m.position.set(0,-4200,-b.min.z+10);bay.add(m);const s=Math.max(b.max.x-b.min.x,b.max.y-b.min.y);
+ ctl.target.set(0,40,4200);cam.position.set(s*1.4,s*0.9+40,4200+s*1.4);ctl.update()}
+$('asm').innerHTML=ASM.map((a,ai)=>`<details><summary><b>${a.name.replace('veh_t9_','').replace('_assembly','')}</b> <span class="mute">${a.parts.length} parts, ${a.materials.length} materials, ${a.entities.length} entities</span></summary>
+ <div class="mute">name hash ${a.name_hash} &middot; pool 0xD4 slot ${a.slot}</div>
+ <table><tr><th>part</th><th>variant</th><th>entities</th></tr>${a.parts.map(p=>{const used=a.entities.filter(e=>e.part===p.index).map(e=>e.preset);const v=(p.paint_variants.join('/')||p.graffiti.length?'graffiti':'-');
+  return `<tr data-part="${p.model_a}" title="A ${p.model_a} / B ${p.model_b}"><td>${p.index}</td><td>${p.paint_variants.join('/')||(p.graffiti.length?'graffiti':'')||'-'}</td><td>${used.join(', ')||''}</td></tr>`}).join('')}</table>
+ ${a.entities.some(e=>!e.mapped)?'<div class="mute">entities with no preset-to-part mapping yet: '+a.entities.filter(e=>!e.mapped).map(e=>e.preset).join(', ')+' (shown with part 0)</div>':''}
+ <details><summary class="mute">material list (${a.materials.length})</summary><div class="mute" style="font-size:11px;word-break:break-all">${a.materials.map(m=>m.replace('mc/mtl_','')).join('<br>')||'none in the asset'}</div></details></details>`).join('');
+$('asm').onclick=e=>{const tr=e.target.closest('tr[data-part]');if(tr)showPart(tr.dataset.part)};
+
+// ---- world surface sorting ----
+const WG=await (await fetch('data/world_groups.json')).json();
+const wgeo=window.__wm.geometry;const nvW=wgeo.getAttribute('position').count;
+const CLSCOL={opaque:0xc9a7ff,'blend (reveal map)':0x6ec6ff,'multi-layer':0xffb86b,'alpha-tested':0x7be08a,decal:0xff6b9a,shadowcaster:0xffffff,mover:0xff5252};
+const FLAGCOL={0x210:0xc9a7ff,0x118:0x6ec6ff,0x18:0x7be08a,0x140:0xffd166,0x40:0xff6b9a,0x11c:0xffffff};
+const hue=i=>new THREE.Color().setHSL(((i*0.61803)%1),0.6,0.62);
+const wcol=new Float32Array(nvW*3);wgeo.setAttribute('color',new THREE.BufferAttribute(wcol,3));window.__wm.material.vertexColors=true;window.__wm.material.color.set(0xffffff);window.__wm.material.needsUpdate=true;
+const fullIdx=Uint32Array.from(wgeo.index.array);
+const wState={cls:{},tech:{},hide:new Set()};WG.surfaces.forEach(s=>{s.k=s.mover?'mover':s.cls;wState.cls[s.k]=true;wState.tech[s.tech]=true});
+const clsCount={};WG.surfaces.forEach(s=>clsCount[s.k]=(clsCount[s.k]||0)+s.tris);
+function surfColor(s,mode){const c=new THREE.Color();
+ if(mode==='cls')c.set(CLSCOL[s.k]||0xcccccc);else if(mode==='tech')c.copy(hue(s.tech));else if(mode==='flags')c.set(FLAGCOL[s.flags]||0x999999);else c.set(s.mover?0xff5252:0xc9a7ff);return c}
+function applyWorld(){const mode=$('wcolor').value;const out=[];const wSurf=window.__wSurf=[];
+ for(const s of WG.surfaces){const col=surfColor(s,mode);
+  for(let k=s.tri0*3;k<(s.tri0+s.tris)*3;k++){const v=fullIdx[k];wcol[v*3]=col.r;wcol[v*3+1]=col.g;wcol[v*3+2]=col.b}
+  if(wState.cls[s.k]&&wState.tech[s.tech]&&!wState.hide.has(s.i)){const a0=out.length/3;for(let k=s.tri0*3;k<(s.tri0+s.tris)*3;k++)out.push(fullIdx[k]);for(let q=0;q<s.tris;q++)wSurf[a0+q]=s.i}}
+ wgeo.setIndex(new THREE.BufferAttribute(Uint32Array.from(out),1));wgeo.getAttribute('color').needsUpdate=true;window.__wmTris=out.length/3;
+ $('wcls').innerHTML=Object.keys(clsCount).map(k=>`<label><input type="checkbox" data-wc="${k}" ${wState.cls[k]?'checked':''}><span class="tag" style="background:#${(CLSCOL[k]||0xcccccc).toString(16).padStart(6,'0')}"></span>${k==='mover'?'brush-model movers (script_brushmodel)':k} <span class="mute">${clsCount[k].toLocaleString()} tris</span></label>`).join('');
+ const techTris={};WG.surfaces.forEach(s=>techTris[s.tech]=(techTris[s.tech]||0)+s.tris);$('ntech').textContent=WG.techsets.length;
+ $('wtech').innerHTML=WG.techsets.map((n,i)=>`<label><input type="checkbox" data-wt="${i}" ${wState.tech[i]?'checked':''}><span class="tag" style="background:#${hue(i).getHexString()}"></span>${n.replace('techset_','')} <span class="mute">${(techTris[i]||0).toLocaleString()}</span></label>`).join('')}
+$('wcolor').onchange=applyWorld;
+document.addEventListener('change',e=>{const d=e.target.dataset||{};if(d.wc!==undefined){wState.cls[d.wc]=e.target.checked;applyWorld()}if(d.wt!==undefined){wState.tech[d.wt]=e.target.checked;applyWorld()}});
+applyWorld();
+// ---- entities by class ----
+const ENT=await (await fetch('data/entities.json')).json();const BM=await (await fetch('data/brush_models.json')).json();
+const entGroups={};
+ENT.forEach(e=>{let k=e.cls;if(k==='script_brushmodel'){const bm=BM[e.ref];k='script_brushmodel ('+(bm&&bm.surfaces?'render mover':'collision-only')+')'}(entGroups[k]=entGroups[k]||[]).push(e)});
+const ECOL={};Object.keys(entGroups).sort().forEach((k,i)=>ECOL[k]=hue(i+3));
+const entObjs={};
+for(const [k,list] of Object.entries(entGroups)){
+ const grp=new THREE.Group();
+ if(k.startsWith('script_brushmodel')){
+  for(const e of list){const bm=BM[e.ref];if(!bm)continue;const b=bm.bounds;const sx=b[3]-b[0],sy=b[4]-b[1],sz=b[5]-b[2];if(!isFinite(sx)||sx>20000)continue;
+   const box=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),new THREE.MeshBasicMaterial({color:ECOL[k],wireframe:true}));
+   box.position.set(e.x+(b[0]+b[3])/2,e.y+(b[1]+b[4])/2,e.z+(b[2]+b[5])/2);box.userData.ent=e;e._box=box;grp.add(box)}
+ }else{
+  const g=new THREE.BufferGeometry();const a=new Float32Array(list.length*3);list.forEach((e,i)=>{a[i*3]=e.x;a[i*3+1]=e.y;a[i*3+2]=e.z});g.setAttribute('position',new THREE.BufferAttribute(a,3));
+  {const pts=new THREE.Points(g,new THREE.PointsMaterial({color:ECOL[k],size:7,sizeAttenuation:false}));grp.add(pts);grp.userData.pts=pts}}
+ grp.visible=false;root.add(grp);entObjs[k]=grp}
+$('ents').innerHTML=Object.keys(entGroups).sort().map(k=>`<label><input type="checkbox" data-en="${k}"><span class="tag" style="background:#${ECOL[k].getHexString()}"></span>${k} <span class="mute">${entGroups[k].length}</span></label>`).join('');
+document.addEventListener('change',e=>{const d=e.target.dataset||{};if(d.en!==undefined)entObjs[d.en].visible=e.target.checked});
+// ---- collision layer ----
+const CM=await (await fetch('data/collision_models.json')).json();const CB=await (await fetch('data/collision_models.bin')).arrayBuffer();
+const CI=new Float32Array(await (await fetch('data/collision_instances.bin')).arrayBuffer());
+const colGroup=new THREE.Group();colGroup.visible=false;root.add(colGroup);
+{const per=CM.map(()=>[]);for(let i=0;i<CI.length;i+=9)per[CI[i]].push(i);
+ const cmat=new THREE.MeshBasicMaterial({color:0x35e0c0,wireframe:true,transparent:true,opacity:.5});const m4=new THREE.Matrix4(),pp=new THREE.Vector3(),qq=new THREE.Quaternion(),ss=new THREE.Vector3();
+ CM.forEach((m,mi)=>{const list=per[mi];if(!list.length)return;const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(CB,m.off,m.nv*3),3));g.setIndex(new THREE.BufferAttribute(new Uint32Array(CB,m.off+m.nv*12,m.ni),1));
+  const im=new THREE.InstancedMesh(g,cmat,list.length);im.frustumCulled=false;im.userData={cm:mi,list};
+  list.forEach((o,j)=>{pp.set(CI[o+1],CI[o+2],CI[o+3]);qq.set(CI[o+4],CI[o+5],CI[o+6],CI[o+7]);const s=CI[o+8]||1;ss.set(s,s,s);m4.compose(pp,qq,ss);im.setMatrixAt(j,m4)});colGroup.add(im)})}
+$('colinfo').innerHTML=`<label><input type="checkbox" id="colvis"> collision meshes: ${CM.length} models, ${(CI.length/9).toLocaleString()} instances placed</label><div>Render surfaces above are not collision. This layer is the separate clip_map collision, decoded outside Greyhound (candidate geometry).</div>`;
+$('colvis').onchange=e=>{colGroup.visible=e.target.checked};
+
+// ---- live game camera ----
+let followTimer=null,followRun=0;const folInfo=$('followinfo');
+function startFollow(){const W=window.__timerWin||window;const tok=++followRun;(async function loop(){while(tok===followRun){const t0=performance.now();try{await pollCam()}catch(e){}await new Promise(r=>W.setTimeout(r,Math.max(2,8-(performance.now()-t0))))}})()}
+async function pollCam(){try{const r=await (await fetch('/camera',{cache:'no-store'})).json();window.__camN=(window.__camN||0)+1;
+ if(!r.ok){folInfo.textContent='waiting: '+(r.error||'no camera');return}
+ const off=+$('eyeoff').value;$('eyev').textContent=off;
+ // CoD (x,y,z) -> three (x,z,-y) because the scene root is rotated -90deg about X
+ const px=r.pos[0],py=r.pos[1],pz=r.pos[2]+off;
+ cam.position.set(px,pz,-py);
+ cam.lookAt(px+r.fwd[0]*100,pz+r.fwd[2]*100,-(py+r.fwd[1]*100));
+ if(Math.abs(cam.fov-r.fov_y)>0.2){cam.fov=r.fov_y;cam.updateProjectionMatrix()}
+ folInfo.textContent='live: x '+px.toFixed(0)+'  y '+py.toFixed(0)+'  z '+r.pos[2].toFixed(0)+'   yaw '+(Math.atan2(r.fwd[1],r.fwd[0])*180/Math.PI).toFixed(0)+'°'}
+ catch(e){folInfo.textContent='no live server (run live_server.py instead of http.server)'}}
+window.__following=false;
+$('follow').onchange=e=>{window.__following=e.target.checked;ctl.enabled=!e.target.checked;
+ followRun++;followTimer=null;
+ if(e.target.checked){cam.near=2;cam.updateProjectionMatrix();startFollow()}else{folInfo.textContent='off.'}};
+
+// ---- mini player: index.html?mini=1 -> no sidebar, follows the game camera, shows a one-line status ----
+if(new URLSearchParams(location.search).has('mini')){
+ document.body.classList.add('mini');fit();
+ for(const n of ['foliage','spline','fx','lights','probes','vehicles','scenes']){const e=document.querySelector('[data-c="'+n+'"]');if(e&&e.checked)e.click()}
+ const f=$('follow');f.checked=true;f.dispatchEvent(new Event('change',{bubbles:true}));
+ setInterval(()=>{$('hud').textContent=$('followinfo').textContent+'   (Esc: stop following)'},300);
+ addEventListener('keydown',e=>{if(e.key==='Escape'){f.checked=!f.checked;f.dispatchEvent(new Event('change',{bubbles:true}))}});
+ addEventListener('resize',fit);
+}
+
+// mini mode: menu toggle (button or M)
+{const tog=()=>{document.body.classList.toggle('menu');setTimeout(()=>{try{fit()}catch(e){}},50)};
+ $('menubtn').onclick=tog;
+ addEventListener('keydown',e=>{if((e.key==='m'||e.key==='M')&&document.body.classList.contains('mini')&&!/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||''))tog()})}
+
+// ---- pop out: a floating always-on-top window (Document Picture-in-Picture), or a small browser window as a fallback ----
+{const MINI_OFF=['foliage','spline','fx','lights','probes','vehicles','scenes'];
+ let pip=null,holder=null;
+ const info=m=>{$('popinfo').textContent=m};
+ function miniDefaults(){for(const n of MINI_OFF){const e=document.querySelector('[data-c="'+n+'"]');if(e&&e.checked)e.click()}
+  window.__PERF.fps=30;$('pfps').value='30';$('pd0').value=600;$('pdr').value=25000;$('pd0').dispatchEvent(new Event('input'));window.__PERF.dirty=true}
+ function setFollow(on){const f=$('follow');if(f.checked!==on){f.checked=on}f.dispatchEvent(new Event('change',{bubbles:true}))}
+ async function floatIt(){
+  const w=await documentPictureInPicture.requestWindow({width:760,height:440});pip=w;
+  for(const ss of document.styleSheets){try{const st=w.document.createElement('style');st.textContent=[...ss.cssRules].map(r=>r.cssText).join('\n');w.document.head.appendChild(st)}catch(e){}}
+  const st=w.document.createElement('style');st.textContent='html,body{margin:0;height:100%;background:#14171c;overflow:hidden}#view{position:fixed;inset:0}canvas{position:absolute;left:0;top:0;width:100%!important;height:100%!important}#hud{font-size:12px}';w.document.head.appendChild(st);
+  w.document.body.className='mini';
+  const view=$('view');holder=document.createElement('div');holder.id='viewholder';holder.style.cssText='flex:1;display:flex;align-items:center;justify-content:center;color:#8d96a3;padding:20px;text-align:center';
+  holder.textContent='The viewer is floating in the mini window. Close that window to bring it back here.';
+  view.replaceWith(holder);w.document.body.appendChild(view);
+  window.__timerWin=w;miniDefaults();
+  setFollow(false);setFollow(true);   // restart the camera timer inside the floating window so it is not throttled
+  w.setInterval(()=>window.__tick&&window.__tick(performance.now()),10);
+  w.addEventListener('keydown',e=>{if(e.key==='Escape')setFollow(!$('follow').checked)});
+  window.__PERF.dirty=true;try{fit()}catch(e){}
+  $('popout').textContent='⧉ Bring the viewer back';info('Floating on top of other windows. Esc in it stops following. Close it to return here.');
+  w.addEventListener('pagehide',()=>{if(!holder)return;holder.replaceWith(view);holder=null;pip=null;window.__timerWin=null;setFollow(false);
+   $('popout').textContent='⧉ Pop out mini viewer';info('A small window that follows your game camera and stays on top of the game.');window.__PERF.dirty=true;try{fit()}catch(e){}});
+ }
+ $('popout').onclick=async()=>{
+  if(pip){pip.close();return}
+  if('documentPictureInPicture' in window){try{await floatIt();return}catch(e){info('Could not float the viewer ('+e.message+'); opening a small window instead.')}}
+  const u=location.pathname+'?mini=1';const w=window.open(u,'cwmini','popup=yes,width=760,height=460,left=20,top=20');
+  info(w?'Opened a small window. This browser cannot keep it on top: use Open_MiniPlayer.bat for an on-top window, or Edge / Chrome 116+ for the floating one.':'The browser blocked the pop-up: allow pop-ups for this page.')}}
+
+// model preparation banner (written by prepare_models.py)
+{let lastReady=0;async function prep(){try{const r=await (await fetch('data/prepare_status.json?'+Date.now(),{cache:'no-store'})).json();
+  const el=$('prep');const active=r.phase==='exporting'||r.phase==='converting';
+  if(active||(r.phase==='ready'&&r.message&&(Date.now()/1000-r.updated)<120)){el.style.display='block';el.classList.toggle('ready',r.phase==='ready');
+   $('prepmsg').textContent=r.message;$('prepbar').style.width=(r.total?Math.round(100*r.done/r.total):100)+'%'}else el.style.display='none'}catch(e){}}
+ prep();setInterval(prep,2000)}
+
+// ---- map cache panel ----
+const MAPID=location.pathname.split('/')[2]||'';
+{const fmt=b=>b>=1e9?(b/1e9).toFixed(1)+' GB':(b/1e6).toFixed(0)+' MB';let armed=null;
+ fetch('data/manifest.json',{cache:'no-store'}).then(r=>r.json()).then(m=>{$('maptitle').textContent=(m.label||MAPID)+' · most detailed LOD (game LOD0) of every exported model';document.title=(m.label||MAPID)+' - Placement Budget Viewer';const L={splines:'splines',terrain:'terrain',brushes:'brushes and collision',world:'world surfaces'};const miss=Object.keys(L).filter(k=>!(m.steps&&m.steps[k]&&m.steps[k].status==='done')).map(k=>L[k]);const nc=$('notcached');if(nc&&miss.length){nc.style.display='block';nc.innerHTML='<b>Models only.</b> Not cached for this map yet: '+miss.join(', ')+'. Those layers are empty here until the rest is cached. A model you can see here is one Greyhound can export; world surfaces are exported with the <i>world</i> command of the Cold War to BO3 plug-in.'}}).catch(()=>{});
+ async function refresh(){try{const s=await (await fetch('/api/maps',{cache:'no-store'})).json();const c=s.caches.find(x=>x.map_id===MAPID);
+   $('cacheinfo').textContent=c?(fmt(c.bytes)+' on disk in '+s.cache_root+'/'+MAPID+''):'cache folder is gone'}catch(e){$('cacheinfo').textContent='viewer server not reachable'}}
+ $('clearbtn').onclick=async()=>{if(armed===null){armed=setTimeout(()=>{armed=null;$('clearbtn').textContent="Clear this map's cache"},6000);$('clearbtn').textContent='Click again to delete this map\'s cache';return}
+  clearTimeout(armed);armed=null;const r=await fetch('/api/clear?confirm=yes&map='+MAPID,{method:'POST',headers:{'X-Viewer-Action':'1'}}).then(r=>r.json());
+  if(r.cleared){$('cachemsg').textContent='Deleting...';setTimeout(()=>location.href='/',1500)}else{$('cachemsg').textContent='Not cleared: '+(r.reason||r.error);$('clearbtn').textContent="Clear this map's cache"}};
+ refresh();setInterval(refresh,20000)}
+
+// ---- click to select / hide / info ----
+{
+const WMS={};(await (await fetch('data/world_material_settings.json')).json()).forEach(m=>WMS[m.mat]=m);
+let CNAMES={};try{CNAMES=await (await fetch('data/collision_names.json')).json()}catch(e){}
+const ray=new THREE.Raycaster();const hl=new THREE.Group();root.add(hl);
+const hlMat=new THREE.MeshBasicMaterial({color:0xffe14d,transparent:true,opacity:.55,depthTest:false,side:THREE.DoubleSide});
+const hidden=[];let cands=[],cur=null,hidOpen=false;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const f1=v=>(+v).toFixed(1),row=(k,v)=>`<tr><td class="mute">${k}</td><td>${v}</td></tr>`,vec=a=>a.map(f1).join(', ');
+const fmtv=v=>typeof v==='number'?(Number.isInteger(v)?v:+v.toFixed(3)):esc(v);
+const layerEl=n=>document.querySelector('[data-c="'+n+'"]');
+const layerOff=n=>{const e=layerEl(n);if(e&&e.checked)e.click()},layerOn=n=>{const e=layerEl(n);if(e&&!e.checked)e.click()};
+function hide(label,doFn,undoFn){doFn();hidden.push({label,undo:undoFn});cur=null;cands=[];setHl(null);render()}
+function setHl(o){hl.clear();if(o)hl.add(o)}
+function instHl(o,id){const m=new THREE.Matrix4();o.getMatrixAt(id,m);const x=new THREE.Mesh(o.geometry,hlMat);x.matrixAutoUpdate=false;x.matrix.copy(m);x.renderOrder=999;return x}
+function layerCand(key,title,rows,name){return {key,title,rows,acts:[{label:'Hide this layer',fn:()=>hide('layer: '+name,()=>layerOff(name),()=>layerOn(name))}],hl:()=>null}}
+
+function modelCand(o,h){const ck=o.userData.ids,mi=ck?o.userData.mi:objs.indexOf(o),m=M[mi],i=ck?ck[h.instanceId]:orig[mi][h.instanceId],g=m.offset+i,b=g*8;
+ const q=new THREE.Quaternion(buf[b+3],buf[b+4],buf[b+5],buf[b+6]),e=new THREE.Euler().setFromQuaternion(q,'ZYX'),d=v=>(v*180/Math.PI).toFixed(1),s=buf[b+7]||1;
+ return {key:'m'+g,title:m.name,
+  rows:[row('type','model instance'),row('class',m.cls),row('source',m.source),row('instance',(i+1).toLocaleString()+' of '+m.count.toLocaleString()),row('position',vec([buf[b],buf[b+1],buf[b+2]])),
+   row('yaw / pitch / roll',d(e.z)+' / '+d(e.y)+' / '+d(e.x)),row('scale',s.toFixed(3)),row('triangles, most detailed LOD (game LOD0)',m.trisLow.toLocaleString()),row('triangles, LOD0',(m.tris0||0).toLocaleString()),row('LODs',m.lods),row('draw surfaces',m.surfaces)],
+  acts:[{label:'Hide this one',fn:()=>hide(m.name+' #'+(i+1),()=>{state.hideI.add(g);update()},()=>{state.hideI.delete(g);update()})},
+   {label:'Hide all '+m.count.toLocaleString()+' of this model',fn:()=>hide('all '+m.name,()=>{state.drop.add(m.name);update()},()=>{state.drop.delete(m.name);update()})},
+   {label:state.sel===m.name?'Remove red tint':'Tint model red',fn:()=>{state.sel=state.sel===m.name?null:m.name;update();render()}}],
+  hl:()=>instHl(o,h.instanceId)}}
+
+function worldCand(h){const si=(window.__wSurf||[])[h.faceIndex];if(si===undefined)return null;const s=WG.surfaces[si],mt=WG.materials[s.mat],ms=WMS[s.mat];
+ const sets=ms?Object.entries(ms.settings).map(([k,v])=>`${esc(k)}: ${v.value.map(fmtv).join(', ')} ${v.pass_!==undefined?`<span class="mute">(pass ${v.pass_})</span>`:""}`).join('<br>'):'none decoded';
+ const same=WG.surfaces.filter(x=>x.mat===s.mat).map(x=>x.i);
+ return {key:'w'+si,title:'World surface #'+si,
+  rows:[row('type',s.mover?'brush-model surface (mover)':'static world surface'),row('render class',esc(s.cls)),row('material',esc(mt.name)),row('techset',esc(mt.techset)),row('flags','0x'+s.flags.toString(16)),
+   row('triangles',s.tris.toLocaleString()),row('brush-model group',s.grp<0?'none':s.grp),row('sub',s.sub),row('texture inputs',esc((mt.semantics||[]).join(', '))+' <span class="mute">(images are not loaded here)</span>'),
+   row('other surfaces with this material',(same.length-1).toLocaleString()),`<tr><td colspan="2"><details><summary>Material settings (${ms?Object.keys(ms.settings).length:0})</summary><div style="font-size:11px">${sets}</div></details></td></tr>`],
+  acts:[{label:'Hide this surface',fn:()=>hide('surface #'+si,()=>{wState.hide.add(si);applyWorld()},()=>{wState.hide.delete(si);applyWorld()})},
+   {label:'Hide all with this material ('+same.length+')',fn:()=>hide('material '+mt.name+' ('+same.length+')',()=>{same.forEach(i=>wState.hide.add(i));applyWorld()},()=>{same.forEach(i=>wState.hide.delete(i));applyWorld()})}],
+  hl:()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',wgeo.getAttribute('position'));g.setIndex(new THREE.BufferAttribute(fullIdx.slice(s.tri0*3,(s.tri0+s.tris)*3),1));const x=new THREE.Mesh(g,hlMat);x.renderOrder=999;return x}}}
+
+function collCand(o,h){const {cm,list}=o.userData,oi=list[h.instanceId],m=CM[cm],nm=CNAMES[m.model]||('collision model '+m.model);
+ const zero=new THREE.Matrix4().makeScale(0,0,0),orgM=new THREE.Matrix4(),pp=new THREE.Vector3(CI[oi+1],CI[oi+2],CI[oi+3]),qq=new THREE.Quaternion(CI[oi+4],CI[oi+5],CI[oi+6],CI[oi+7]),sc=CI[oi+8]||1;
+ orgM.compose(pp,qq,new THREE.Vector3(sc,sc,sc));const set=(mx)=>{o.setMatrixAt(h.instanceId,mx);o.instanceMatrix.needsUpdate=true};
+ return {key:'c'+oi,title:'Collision: '+nm,rows:[row('type','collision mesh (candidate geometry)'),row('model',esc(nm)),row('vertices',m.nv.toLocaleString()),row('triangles',(m.ni/3).toLocaleString()),row('position',vec([pp.x,pp.y,pp.z])),row('scale',sc.toFixed(3))],
+  acts:[{label:'Hide this one',fn:()=>hide('collision '+nm,()=>set(zero),()=>set(orgM))}],hl:()=>instHl(o,h.instanceId)}}
+
+function entCand(e,k){const rows=[row('type','entity'),row('group',esc(k))];
+ for(const [a,v] of Object.entries(e)){if(a[0]==='_')continue;rows.push(row(esc(a),a==='ref'&&v===4294967295?'none':fmtv(v)))}
+ const bm=(e.ref!==undefined&&e.ref!==4294967295)?BM[e.ref]:null;if(bm)rows.push(row('brush model',bm.surfaces?bm.surfaces+' render surfaces':'collision only'));
+ const refresh=()=>{if(e._box)e._box.visible=!e._hide;rebuildEnt(k)};
+ return {key:'e'+k+(e.x+','+e.y+','+e.z),title:(e.name||e.cls)+' ('+e.cls+')',rows,
+  acts:[{label:'Hide this entity',fn:()=>hide(e.name||e.cls,()=>{e._hide=true;refresh()},()=>{e._hide=false;refresh()})},
+   {label:'Hide all '+esc(k),fn:()=>hide('entities: '+k,()=>{const c=document.querySelector('[data-en="'+k+'"]');if(c&&c.checked)c.click()},()=>{const c=document.querySelector('[data-en="'+k+'"]');if(c&&!c.checked)c.click()})}],
+  hl:()=>{const x=e._box?new THREE.Mesh(e._box.geometry,hlMat):new THREE.Mesh(new THREE.SphereGeometry(30,10,8),hlMat);if(e._box)x.position.copy(e._box.position);else x.position.set(e.x,e.y,e.z);x.renderOrder=999;return x}}}
+function rebuildEnt(k){const grp=entObjs[k];if(!grp||!grp.userData.pts)return;const list=entGroups[k].filter(e=>!e._hide),a=new Float32Array(list.length*3);list.forEach((e,i)=>{a[i*3]=e.x;a[i*3+1]=e.y;a[i*3+2]=e.z});
+ const g=grp.userData.pts.geometry;g.setAttribute('position',new THREE.BufferAttribute(a,3));g.computeBoundingSphere()}
+
+function pickAt(cx,cy){const r=ren.domElement.getBoundingClientRect();
+ ray.setFromCamera({x:(cx-r.left)/r.width*2-1,y:-((cy-r.top)/r.height)*2+1},cam);
+ const T=[];objs.forEach(im=>{if(im&&im.count>0)T.push(im)});CH.forEach(c=>{if(c.mesh.visible&&c.mesh.count>0)T.push(c.mesh)});
+ if(window.__wm.visible)T.push(window.__wm);
+ for(const k in BR)if(BR[k].visible)T.push(BR[k].children[0]);
+ if(colGroup.visible)colGroup.children.forEach(c=>T.push(c));
+ for(const k in entObjs)if(entObjs[k].visible)entObjs[k].children.forEach(c=>{if(c.userData.ent&&!c.userData.ent._hide)T.push(c)});
+ const out=[],seen=new Set();
+ const add=(c,d)=>{if(c&&!seen.has(c.key)){seen.add(c.key);c.dist=d;out.push(c)}};
+ let n=0;let HH=ray.intersectObjects(T,false);if(!HH.length){const T2=[];if(terr.visible)T2.push(terr);if(spl.visible)T2.push(spl);HH=ray.intersectObjects(T2,false)}for(const h of HH){const o=h.object;let c=null;
+  if(o.isInstancedMesh&&o.userData.list)c=collCand(o,h);else if(o.isInstancedMesh)c=modelCand(o,h);else if(o===window.__wm)c=worldCand(h);
+  else if(o===terr)c=layerCand('terrain','Terrain',[row('type','terrain placeholder surface'),row('note','render heightfield stand-in; the real terrain is built separately')],'terrain');
+  else if(o===spl)c=layerCand('spline','Baked spline models',[row('type','baked spline geometry'),row('models',S.splines.toLocaleString()),row('triangles',S.spline_tris.toLocaleString()),row('note','all splines are one merged mesh in this viewer')],'spline');
+  else if(o.userData.ent){const e=o.userData.ent;const k=Object.keys(entGroups).find(g=>entGroups[g].includes(e));c=entCand(e,k)}
+  else{const k=Object.keys(BR).find(g=>BR[g].children[0]===o);if(k)c=layerCand('br'+k,'Brush layer: '+k,[row('type','brush geometry layer'),row('brushes',BRI[k].brushes),row('drawn',BRI[k].drawn),row('triangles',BRI[k].tris),row('note','the layer is one merged mesh; hide it as a whole')],'brush '+k)}
+  add(c,h.distance);if(++n>=40||out.length>=8)break}
+ // point layers (entities, markers): nearest on screen within 9 px
+ const w=new THREE.Vector3(),sx=cx-r.left,sy=cy-r.top,P=[];
+ const test=(x,y,z,mk)=>{w.set(x,z,-y);const d=cam.position.distanceTo(w);w.project(cam);if(w.z>1||w.z<-1)return;const px=(w.x*.5+.5)*r.width,py=(-w.y*.5+.5)*r.height,dd=Math.hypot(px-sx,py-sy);if(dd<9)P.push({dd,d,mk})};
+ for(const k in entGroups){if(!entObjs[k].visible||k.startsWith('script_brushmodel'))continue;for(const e of entGroups[k]){if(e._hide)continue;test(e.x,e.y,e.z,()=>entCand(e,k))}}
+ for(const k in mk){if(!mk[k].visible)continue;MK[k].forEach((q,i)=>test(q[0],q[1],q[2],()=>layerCand('mk'+k+i,'Marker: '+k,[row('type','marker point'),row('layer',k),row('index',i),row('position',vec(q))],k)))}
+ P.sort((a,b)=>a.dd-b.dd);P.slice(0,5).forEach(p=>{const c=p.mk();if(c)c.pt=true;add(c,p.d)});
+ const pr=c=>/^(terrain|spline|br)/.test(c.key)?2:/^(mk)/.test(c.key)||c.pt?1:0;return out.sort((a,b)=>pr(a)-pr(b)||a.dist-b.dist)}
+
+function render(){const p=$('selpanel');if(!cur&&!hidden.length){p.style.display='none';return}p.style.display='block';let h='';
+ if(cur){h+=`<div class="sh"><b>${esc(cur.title)}</b><button data-sx="close">&times;</button></div><table>${cur.rows.join('')}</table><div class="acts">${cur.acts.map((a,i)=>`<button data-sa="${i}">${esc(a.label)}</button>`).join('')}</div>`;
+  if(cands.length>1)h+='<div class="mute">Also under the cursor (click to switch)</div>'+cands.map((c,i)=>`<div class="cd ${c===cur?'on':''}" data-sc="${i}">${esc(c.title)}</div>`).join('')}
+ if(hidden.length)h+=`<details ${hidOpen?'open':''}><summary>Hidden (${hidden.length}) <button data-sx="unall">show all</button></summary>${hidden.map((x,i)=>`<div class="cd" data-sh="${i}">${esc(x.label)} <span class="mute">&mdash; show</span></div>`).join('')}</details>`;
+ p.innerHTML=h}
+function choose(c){cur=c;setHl(c?c.hl():null);render()}
+$('selpanel').addEventListener('toggle',e=>{hidOpen=e.target.open},true);
+$('selpanel').addEventListener('click',e=>{const d=e.target.dataset||{};
+ if(d.sx==='close'){cands=[];choose(null)}
+ else if(d.sx==='unall'){e.preventDefault();hidden.splice(0).reverse().forEach(x=>x.undo());render()}
+ else if(d.sa!==undefined)cur.acts[+d.sa].fn();
+ else if(d.sc!==undefined)choose(cands[+d.sc]);
+ else if(d.sh!==undefined){const x=hidden.splice(+d.sh,1)[0];x.undo();render()}
+ else{const r=e.target.closest('[data-sc]');if(r)choose(cands[+r.dataset.sc])}});
+let pd=null;const cv=ren.domElement;
+cv.addEventListener('pointerdown',e=>{pd={x:e.clientX,y:e.clientY,b:e.button}});
+cv.addEventListener('pointerup',e=>{if(!pd||pd.b!==0)return;const mv=Math.hypot(e.clientX-pd.x,e.clientY-pd.y);pd=null;if(mv>4)return;
+ cands=pickAt(e.clientX,e.clientY);choose(cands[0]||null)});
+window.__pick={pickAt:(x,y)=>{cands=pickAt(x,y);choose(cands[0]||null);return cands.map(c=>c.title)}};
+}
+
+update();
+{const P=window.__PERF;const mini=new URLSearchParams(location.search).has('mini');if(mini){P.fps=30;$('pfps').value='30'}
+ const _cr=new THREE.Vector3();
+ function lodPass(){const q=cam.position;_cr.set(q.x,-q.z,q.y);const D=P.dist,draw=P.draw;
+  for(const c of CH){const m=c.mesh;if(!m.userData.on){m.visible=false;continue}
+   const dc=_cr.distanceTo(c.c);if(dc-c.r>draw){m.visible=false;continue}const d=Math.max(0,dc-c.r*.5);
+   const tr=d<D[0]*c.k?0:d<D[1]*c.k?1:2;m.visible=true;if(tr!==c.tier){c.tier=tr;m.geometry=c.tiers[tr]}}}
+ $('paa').checked=AA;$('paa').onchange=e=>{try{localStorage.setItem('cw_aa',e.target.checked?'1':'0')}catch(err){}location.reload()};{const gl=ren.getContext();const ext=gl.getExtension('WEBGL_debug_renderer_info');const name=(ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)).replace(/^ANGLE \(|, D3D11\)$|\(0x[0-9A-F]+\)|Direct3D11 vs_5_0 ps_5_0/gi,'').trim();
+ const weak=/intel|uhd|iris|llvmpipe|swiftshader|software|microsoft basic/i.test(name);
+ $('gpuinfo').innerHTML='Drawing on: <b>'+name+'</b>'+(weak?'<br><span style="color:var(--warn)">This browser is using the slow built-in graphics, not your NVIDIA card. Fix: Windows Settings &rarr; System &rarr; Display &rarr; Graphics &rarr; add this browser (Edge/Chrome) &rarr; Options &rarr; High performance, then restart the browser.</span>':'')}
+$('pfps').value=String(P.fps);$('pres').value=String(P.maxh||720);$('pfps').onchange=e=>{P.fps=+e.target.value;P.dirty=true;try{localStorage.setItem('cw_fps',P.fps)}catch(_){}};$('pres').onchange=e=>{P.maxh=+e.target.value;try{localStorage.setItem('cw_maxh',P.maxh)}catch(_){};fit()};$('pauto').onchange=e=>{P.auto=e.target.checked;if(!P.auto){P.ratio=1;fit()}};
+ const dist=()=>{P.dist=[+$('pd0').value,+$('pd0').value*3.5];P.draw=+$('pdr').value;$('pd0v').textContent=P.dist[0];$('pdrv').textContent=P.draw>=140000?'everything':P.draw;P.dirty=true};
+ $('pd0').oninput=dist;$('pdr').oninput=dist;dist();
+ ['pointerup','pointerdown','wheel','keydown','change','input','click'].forEach(ev=>addEventListener(ev,()=>{P.dirty=true},true));
+ addEventListener('pointermove',e=>{if(e.buttons)P.dirty=true},true);setInterval(()=>{P.dirty=true},2000);
+ let last=0,lastRender=0,lk=[0,0,0,0,0,0,0,0,0],drawn=0,infoAt=performance.now(),slow=0,maxGap=0,prevAt=0,camAt=0,camN0=0;
+ function tick(now){if(now-last<1000/P.fps-2)return;last=now;
+  if(!window.__following)ctl.update();
+  const k=[cam.position.x,cam.position.y,cam.position.z,cam.quaternion.x,cam.quaternion.y,cam.quaternion.z,cam.quaternion.w,cam.fov,cam.aspect];
+  let moved=false;for(let i=0;i<9;i++)if(Math.abs(k[i]-lk[i])>(i<3?1e-3:1e-5)){moved=true;break}
+  if(!P.dirty&&!moved){lastRender=0;return}
+  P.dirty=false;lk=k;lodPass();ren.render(scene,cam);drawn++;if(prevAt)maxGap=Math.max(maxGap,now-prevAt);prevAt=now;
+  const dt=lastRender?now-lastRender:0;lastRender=now;
+  if(P.auto&&dt>0&&dt<400){P.ema=P.ema*.9+dt*.1;const tg=1000/P.fps;
+   if(P.ema>tg*1.6&&P.ratio>.5){P.ratio=Math.max(.5,P.ratio*.85);P.ema=tg;slow=0;fit()}
+   else if(P.ema<tg*1.2&&P.ratio<1&&++slow>90){P.ratio=Math.min(1,P.ratio*1.1);slow=0;fit()}}
+  if(now-infoAt>1000){const i=ren.info.render;const camHz=Math.round(((window.__camN||0)-camN0)*1000/(now-infoAt));camN0=window.__camN||0;$('perfinfo').textContent=drawn+' fps · slowest frame '+Math.round(maxGap)+' ms'+(window.__following?' · camera feed '+camHz+'/s':'')+' · '+i.calls+' draw calls · '+(i.triangles/1e6).toFixed(1)+'M triangles'+' · drawn at '+ren.domElement.width+'x'+ren.domElement.height;drawn=0;maxGap=0;if(!window.__following)prevAt=0;infoAt=now}}
+ const frame=now=>{requestAnimationFrame(frame);tick(now)};requestAnimationFrame(frame);setInterval(()=>tick(performance.now()),10);window.__perfFrame=frame;window.__tick=tick;window.__dbg={ren,scene,cam,ctl,lodPass}}
+</script></body></html>

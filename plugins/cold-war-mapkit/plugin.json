@@ -1,0 +1,210 @@
+{
+  "schema": "greyhound-plugin-v1",
+  "id": "cold-war-mapkit",
+  "name": "Cold War Map Kit",
+  "version": "0.3.0",
+  "api": 2,
+  "description": "Caches the models, terrain, collision, brushes, world mesh, splines and entities of the Cold War map loaded in the game (no images or textures, ever) and opens them in a fast web or native viewer that follows the game camera.",
+  "author": "cw_mapkit",
+  "games": [
+    "black_ops_cw"
+  ],
+  "runtime": "python",
+  "entry": "mapkit.py",
+  "requires": [
+    "numpy",
+    "scipy",
+    "PIL"
+  ],
+  "needs": [
+    {
+      "id": "cold-war-bo3-materials",
+      "version": "0.3.0",
+      "for": "Export to BO3, Install, Repair, Uninstall, ZM / MP copies, ropes, the offline export's material translation and the light group names",
+      "required": false
+    },
+    {
+      "id": "bo4-offline-export",
+      "version": "0.1.0",
+      "for": "the offline export (its bin\\bo4_reader.dll reads the game packages)",
+      "required": false
+    }
+  ],
+  "provides": [
+    "greyhound.server"
+  ],
+  "cards": [
+    {
+      "where": "map-export",
+      "label": "Cold War",
+      "card": "ui/export_card.js",
+      "style": "ui/export_card.css"
+    },
+    {
+      "where": "plugins",
+      "card": "ui/offline_card.js"
+    }
+  ],
+  "app_settings": {
+    "cwinstallroot": "",
+    "cwofflinetoolkit": "",
+    "cwofflinemaps": "all",
+    "cwbo3exportkind": "map",
+    "cwbo3mapname": "",
+    "cwbo3mapnamefor": "",
+    "cwbo3dest": "",
+    "cwbo3work": "",
+    "cwbo3resumefolder": "",
+    "cwbo3experimental": "",
+    "cwbo3skywidth": "2048",
+    "cwbo3playarea": "auto",
+    "cwbo3template": "",
+    "cwbo3pkgaction": "",
+    "cwbo3pkgfolder": "",
+    "cwbo3pkgpart": "",
+    "cwbo3pkgmap": ""
+  },
+  "commands": [
+    {
+      "name": "serve",
+      "description": "Start the Map Kit launcher and web viewer on http://127.0.0.1:8770/ (background).",
+      "args": [
+        "serve"
+      ],
+      "detached": true
+    },
+    {
+      "name": "status",
+      "description": "Show the map loaded in the game and the cached maps.",
+      "args": [
+        "status"
+      ],
+      "detached": false
+    },
+    {
+      "name": "prepare",
+      "description": "Use the cache for the loaded map, or build it (first time only; also resumes a paused prepare). Add --force to rebuild.",
+      "args": [
+        "prepare"
+      ],
+      "detached": false
+    },
+    {
+      "name": "load",
+      "description": "Use the cache for the loaded map; never exports (fails if there is none).",
+      "args": [
+        "load"
+      ],
+      "detached": false
+    },
+    {
+      "name": "verify",
+      "description": "Check a map's cache for missing or inconsistent files.",
+      "args": [
+        "verify"
+      ],
+      "detached": false
+    },
+    {
+      "name": "clear",
+      "description": "Delete a map's cache (MAP_ID or --all; add --yes to skip the question).",
+      "args": [
+        "clear"
+      ],
+      "detached": false
+    },
+    {
+      "name": "logs",
+      "description": "Print a map's export log (--report for the one-page summary).",
+      "args": [
+        "logs"
+      ],
+      "detached": false
+    },
+    {
+      "name": "label",
+      "description": "Give the loaded map a friendly name.",
+      "args": [
+        "label"
+      ],
+      "detached": false
+    },
+    {
+      "name": "view",
+      "description": "Open the native viewer (cw_view.exe) for the loaded or named map.",
+      "args": [
+        "view"
+      ],
+      "detached": false
+    },
+    {
+      "name": "offline",
+      "description": "Prepare Cold War maps for offline use: asks for the Cold War and Black Ops III folders it needs, checks what is missing, reads the map files out of your own install (a window shows the progress).",
+      "args": [
+        "offline"
+      ],
+      "detached": true
+    },
+    {
+      "name": "export-bo3",
+      "description": "Export the map loaded in Cold War to Black Ops 3 (full map or gallery): a window shows the progress and ends with where the package is.",
+      "args": [
+        "export-bo3"
+      ],
+      "detached": true
+    },
+    {
+      "name": "open-exports",
+      "description": "Open the folder the Black Ops 3 packages are made in.",
+      "args": [
+        "open-exports"
+      ],
+      "detached": true
+    },
+    {
+      "name": "package-bo3",
+      "description": "Install or uninstall a finished Black Ops 3 package (the one chosen on the card in Greyhound): a window shows what will happen and asks first.",
+      "args": [
+        "package-bo3"
+      ],
+      "detached": true
+    },
+    {
+      "name": "stop-export",
+      "description": "Stop the running Black Ops 3 export (the big red Stop button on the export card): its window and everything it started. What is finished is kept.",
+      "args": [
+        "stop-export"
+      ],
+      "detached": false
+    },
+    {
+      "name": "export-status",
+      "description": "Which map is loaded and every export made so far, with state and folder (JSON, for the card in Greyhound).",
+      "args": [
+        "export-status"
+      ],
+      "detached": false
+    },
+    {
+      "name": "serve-quiet",
+      "description": "Start the Map Kit server without opening a browser page (Greyhound shows it in its Server page).",
+      "args": [
+        "serve",
+        "--no-browser"
+      ],
+      "detached": true
+    },
+    {
+      "name": "doctor",
+      "description": "What this plug-in needs and whether this PC has it (Check on the plug-in card: doctor.json).",
+      "args": [
+        "doctor"
+      ],
+      "detached": false
+    }
+  ],
+  "menu": {
+    "label": "Map Kit...",
+    "command": "serve"
+  }
+}

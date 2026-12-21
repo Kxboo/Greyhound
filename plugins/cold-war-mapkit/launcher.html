@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Cold War Map Cache</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#14171c;--panel:#1c2027;--line:#2d333d;--text:#e6e9ee;--mute:#8d96a3;--ok:#3fb27f;--warn:#e0a030;--bad:#e5534b;--acc:#5aa9ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,Segoe UI,sans-serif}
+main{max-width:760px;margin:0 auto;padding:26px 16px 70px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute);margin:30px 0 8px}
+.mute{color:var(--mute)}.small{font-size:12.5px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:10px 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+button,a.btn{background:#2a3340;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 15px;cursor:pointer;font:inherit;text-decoration:none;display:inline-block}
+button:hover,a.btn:hover{background:#344052}.pri{background:#2563b8!important;border-color:#3b7be0!important}.pri:hover{background:#2f72d0!important}
+.go{background:#1f7a52!important;border-color:#3fb27f!important;font-size:17px;padding:12px 26px;font-weight:600}.go:hover{background:#25946a!important}
+button.danger{border-color:#7a2f2b;color:#ffb4ae}button.danger.armed{background:#8b2b26;color:#fff}button:disabled{opacity:.45;cursor:default}
+.title{font-size:20px;font-weight:650}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:var(--mute)}.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}
+.bar{height:14px;border-radius:7px;background:#2a303a;overflow:hidden;margin:14px 0 6px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#2563b8,#5aa9ff);width:0;transition:width .6s}
+.pct{font-size:34px;font-weight:700;line-height:1}
+ol.steps{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 18px}
+ol.steps li{padding:2px 0;color:var(--mute)}ol.steps li.done{color:var(--text)}ol.steps li.now{color:var(--acc);font-weight:600}ol.steps li.failed{color:var(--bad)}
+ol.steps li::before{content:"\25CB  ";}ol.steps li.done::before{content:"\2713  ";color:var(--ok)}ol.steps li.now::before{content:"\25B6  "}ol.steps li.failed::before{content:"\2717  "}
+.banner{border-radius:10px;padding:14px 16px;margin-top:14px}.banner.ok{background:#16382a;border:1px solid #2c7d58}.banner.warn{background:#3a2f14;border:1px solid #8a6a1f}
+details summary{cursor:pointer;color:var(--mute)}code{background:#222833;padding:1px 5px;border-radius:4px}
+@media(max-width:560px){ol.steps{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>Cold War map cache</h1>
+<div class="mute">Saves a light copy of the map loaded in the game (models, terrain, brushes, world, splines) so you can look around it in the viewer. It never exports textures or images.</div>
+
+<h2>Map in the game</h2>
+<div class="card" id="game"><span class="mute">checking the game...</span></div>
+
+<div id="logbox" style="display:none;margin-top:12px"><div class="row"><b id="logtitle">Export log</b><span class="grow"></span><label class="small mute"><input type="checkbox" id="logfollow" checked> keep scrolled to the end</label><button id="logcopy" title="Copies the whole log (not just the part on screen)">Copy log</button><button id="logcopyvis" title="Copies only what is shown">Copy shown</button><button id="logclose">Close</button></div>
+ <pre id="logtext" style="background:#0f1216;border:1px solid var(--line);border-radius:8px;padding:10px;max-height:360px;overflow:auto;font-size:12px;line-height:1.35;white-space:pre-wrap;word-break:break-all"></pre></div>
+
+
+<h2>Saved maps</h2>
+<div class="row small" style="margin:0 0 8px"><span class="mute">Sort by</span><select id="sortmaps"><option value="date">newest</option><option value="name">name</option><option value="size">size</option></select><span class="grow"></span><button id="supportrep" title="Versions, every map's steps and errors and the last log lines, ready to paste">Copy support report</button></div>
+<div id="maps"></div>
+<details style="margin-top:12px"><summary>Manage / delete everything</summary>
+ <div class="row" style="margin-top:10px"><button class="danger" id="clearall">Delete every saved map</button><span class="mute" id="total"></span></div>
+ <div class="row small" style="margin-top:10px"><span class="mute" id="lib"></span><span class="grow"></span><button class="danger" id="clearlib" title="Models are exported again the next time a map needs them. Saved maps keep working.">Clear shared model library</button></div>
+ <div class="small mute" style="margin-top:8px">Each map is one folder in <code id="root"></code>. Deleting it from here, or by hand in Explorer, removes everything saved for that map.</div></details>
+<div class="card" id="where" style="margin-top:12px"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=b=>b>=1e9?(b/1e9).toFixed(1)+' GB':b>=1e6?(b/1e6).toFixed(0)+' MB':(b/1e3).toFixed(0)+' KB';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mins=s=>s<60?'under a minute':Math.round(s/60)+' min';
+const post=p=>fetch(p,{method:'POST',headers:{'X-Viewer-Action':'1'}}).then(r=>r.json());
+const STEPS=[['pools','Read the game',1],['placements','Read placements',3],['vehicles','Vehicles',1],['models','Export models (the slow part)',60],['splines','Splines',8],['terrain','Terrain',1],['brushes','Brushes and collision',8],['world','World mesh and materials',4],['pack','Pack for the viewer',4]];
+const TOTALW=STEPS.reduce((a,s)=>a+s[2],0);
+let S=null,armed={},wasRunning=false,started=0,samples=[],notified=false;
+function arm(key,btn,label,fn){if(armed[key]){clearTimeout(armed[key]);delete armed[key];btn.textContent=btn.dataset.l;btn.classList.remove('armed');fn();return}
+ btn.dataset.l=btn.textContent;btn.textContent=label;btn.classList.add('armed');armed[key]=setTimeout(()=>{delete armed[key];btn.textContent=btn.dataset.l;btn.classList.remove('armed')},6000)}
+function overall(steps,prog,running){let w=0;for(const [k,,wt] of STEPS){if(steps[k]==='done')w+=wt;else if(running&&prog&&prog.step===k&&prog.total)w+=wt*Math.min(1,prog.done/prog.total)}return Math.min(100,Math.round(100*w/TOTALW))}
+function eta(prog){if(!prog||prog.step!=='models'||!prog.total)return '';const now=Date.now();samples.push([now,prog.done]);samples=samples.filter(s=>now-s[0]<240000);
+ if(samples.length<2)return '';const a=samples[0],b=samples[samples.length-1];const rate=(b[1]-a[1])/((b[0]-a[0])/1000);if(rate<=0)return '';return mins((prog.total-prog.done)/rate)+' left for the models'}
+function stepList(steps,prog,running){return '<ol class="steps">'+STEPS.map(([k,t])=>{let c=steps[k]==='done'?'done':steps[k]==='failed'?'failed':(running&&prog&&prog.step===k)||steps[k]==='running'?'now':'';
+ return `<li class="${c}">${t}${c==='now'&&prog&&prog.total>1&&k==='models'?` &mdash; ${prog.done} of ${prog.total}`:''}</li>`}).join('')+'</ol>'}
+function render(){const s=S;if(!s)return;const j=s.job||{};const running=!!j.running;const busy=running||j.clearing;
+ const cur=s.caches.find(c=>c.map_id===s.map_id);const steps=(cur&&cur.steps)||{};const prog=j.progress;
+ let g='',title='Cold War Map Cache';
+ if(!s.checked){g=`<div class="row"><span class="dot"></span><span class="title">Load a map in Cold War, then press Detect</span></div><div class="mute" style="margin:8px 0 14px">Nothing is read from the game until you ask. Saved maps below open without the game.</div><button class="pri go" id="detect">Detect current map</button>`}
+ else if(!s.game_running){g=`<div class="row"><span class="dot bad"></span><span class="title">No map found in Cold War</span></div><div class="mute" style="margin:8px 0 14px">${esc(s.error||'')} Start the game, load into a map, then press Detect. Saved maps below still open without the game.</div><button class="pri go" id="detect">Detect current map</button>`}
+ else if(running){const pct=overall(steps,prog,true);const e=eta(prog);title=pct+'% - preparing '+s.label;
+  g=`<div class="row"><span class="dot ok"></span><span class="title">Preparing ${esc(s.label)}</span></div>
+   <div class="row" style="margin-top:12px;align-items:flex-end"><span class="pct">${pct}%</span><span class="grow mute">${esc(prog&&prog.message||'working...')}${e?'<br>'+e:''}</span></div>
+   <div class="bar"><i style="width:${pct}%"></i></div>${stepList(steps,prog,true)}
+   <div class="row small" style="margin-top:10px"><button id="pause" ${j.pausing?'disabled':''}>${j.pausing?'Pausing... finishing the current batch':'Pause (continue later)'}</button><button class="danger" id="stopnow">Stop now</button><button data-log="${s.map_id}">Show live export log</button></div>
+   <div class="banner warn small"><b>Keep Cold War open on this map</b> until this reaches 100%, or press <b>Pause</b>: everything finished so far is saved and you can resume later (the game must be on this map again). Use <b>Stop now</b> only if something is stuck or the game crashed; finished models are still kept.</div>`}
+ else if(cur&&cur.complete){title='Ready - '+s.label;
+  g=`<div class="row"><span class="dot ok"></span><span class="title">${esc(s.label)}</span></div>
+   <div class="banner ok"><div style="font-size:17px;font-weight:650;margin-bottom:4px">&#10003; Ready</div><div class="mute">${(cur.warnings||[]).length?'Saved ('+fmt(cur.bytes)+'), but not everything:':'Everything for this map is saved ('+fmt(cur.bytes)+'). Nothing needs exporting.'}</div>${(cur.warnings||[]).map(w=>`<div style="color:var(--bad,#e0766a);font-weight:650;margin-top:6px">&#9888; ${esc(w)}</div>`).join('')}
+   <div class="row" style="margin-top:14px">${s.native?`<button class="go" id="native">Open fast native viewer</button>`:''}<a class="btn ${s.native?'':'go'}" href="/m/${s.map_id}/index.html">Open web viewer</a><a class="btn" href="/mini" onclick="window.open('/mini','cwmini','popup=yes,width=760,height=460,left=20,top=20');return false">Open small follow-camera window</a><button data-log="${s.map_id}" data-which="report">Show export summary</button></div></div>`}
+ else if(cur&&cur.viewable){title='Models only - '+s.label;const miss=(cur.missing_layers||[]).join(', ');
+  g=`<div class="row"><span class="dot ok"></span><span class="title">${esc(s.label)}</span></div>
+   <div class="banner ok"><div style="font-size:17px;font-weight:650;margin-bottom:4px">&#10003; Models cached</div><div class="mute">The placed models of this map are saved (${fmt(cur.bytes)}): open the viewer and walk around. A model you can see there is one Greyhound can export.<br><b>Not cached yet:</b> ${esc(miss||'nothing')}. Those layers are empty in the viewer until you cache the rest.</div>
+   <div class="row" style="margin-top:14px">${s.native?`<button class="go" id="native">Open fast native viewer</button>`:''}<a class="btn ${s.native?'':'go'}" href="/m/${s.map_id}/index.html">Open web viewer</a><button class="pri" id="prep" ${busy?'disabled':''}>Cache the rest</button></div></div>`}
+ else{const failed=Object.values(steps).includes('failed');
+  g=`<div class="row"><span class="dot ok"></span><span class="title">${esc(s.label)}</span></div>
+   <div class="mute" style="margin:8px 0 14px">${cur?(failed?'The last attempt had a problem. Press the button to try again; finished steps are kept.':'Paused or stopped. Everything finished so far is saved; it picks up where it stopped.'):'This map has not been saved yet. The first time usually takes a few minutes (most of it is exporting models, 16 at a time inside Greyhound). After that it opens instantly.'}</div>
+   <button class="pri go" id="prep" ${busy?'disabled':''}>${cur?'Resume preparing':'Prepare this map'}</button> ${cur?'':`<button id="prepm" ${busy?'disabled':''} title="Only the placed models: a few minutes. Terrain, world surfaces, brushes and splines can be cached later.">Models only (fast)</button>`}
+   ${cur?stepList(steps,null,false):''}`}
+ if(wasRunning&&!running&&cur&&cur.complete&&!notified){notified=true;try{if(window.Notification&&Notification.permission==='granted')new Notification('Map ready',{body:s.label+' is ready to open.'})}catch(e){}}
+ if(s.checked&&s.game_running&&!running)g+=`<div class="small mute" style="margin-top:12px">Detected ${new Date(s.checked_at*1000).toLocaleTimeString()}. Changed map? <button id="detect">Detect again</button></div>`;
+ if(j.error&&!running)g=`<div class="banner warn"><b>The last prepare stopped with an error</b><pre class="small" style="white-space:pre-wrap;max-height:220px;overflow:auto;margin:8px 0 0">${esc(j.error)}</pre><div class="small mute" style="margin-top:6px"><button id="errcopy">Copy error</button> Full text: prepare.log in the plugin data folder (next to the cache folder).</div></div>`+g;
+ wasRunning=running;if(running)notified=false;document.title=title;$('game').innerHTML=g;
+ const ec=$('errcopy');if(ec)ec.onclick=()=>copyText(j.error,ec);
+ const pausebtn=$('pause');if(pausebtn)pausebtn.onclick=async()=>{pausebtn.disabled=true;await post('/api/pause');poll()};
+ const sb=$('stopnow');if(sb)sb.onclick=()=>arm('stop',sb,'Click again to stop now',async()=>{await post('/api/stop');poll()});
+ const d=$('detect');if(d)d.onclick=async()=>{d.disabled=true;d.textContent='Checking the game...';try{S=await (await fetch('/api/status?fresh=1',{cache:'no-store'})).json();render()}catch(e){d.disabled=false;d.textContent='Detect current map'}};
+ $('maps').innerHTML=s.caches.length?sortCaches(s.caches).map(c=>`<div class="card"><div class="row"><div class="grow"><div class="title" style="font-size:17px">${esc(c.label)}</div>
+   <div class="mute small">${fmt(c.bytes)} &middot; ${c.complete?((c.warnings||[]).length?'<span style="color:var(--bad,#e0766a);font-weight:650">ready, with '+c.warnings.length+' thing'+(c.warnings.length==1?'':'s')+' left out: '+esc(c.warnings.join('; '))+'</span>':'<span style="color:var(--ok)">ready</span>'):c.viewable?'<span style="color:var(--ok)">models only</span> &middot; not cached yet: '+esc((c.missing_layers||[]).join(', ')):'not finished'}</div></div>
+   ${c.complete||c.viewable?`<a class="btn pri" href="/m/${c.map_id}/index.html">Open</a>`:''}
+   <button class="danger" data-clear="${c.map_id}" ${busy?'disabled':''}>${j.clearing?'Deleting…':'Delete'}</button>${j.clearing?'<span class="mute small" style="margin-left:8px">deleting a saved map: large maps take a few minutes on a hard disk</span>':''}</div>
+   <details style="margin-top:8px"><summary class="small">More</summary><div class="row" style="margin-top:8px"><button data-log="${c.map_id}">Show export log</button><button data-log="${c.map_id}" data-which="report">Show summary</button><a class="btn" href="/api/log?map=${c.map_id}&tail=200000&download=1">Download log</a><button data-rebuild="${c.map_id}" ${busy?'disabled':''}>Delete and rebuild from scratch</button><span class="mute small">${esc(c.map_id)}</span></div><div class="row" style="margin-top:8px"><input data-rname="${c.map_id}" value="${esc(c.label)}" size="22" style="background:#0f1216;color:inherit;border:1px solid var(--line);border-radius:6px;padding:5px 8px"><button data-rename="${c.map_id}">Rename</button><button data-verify="${c.map_id}">Check files</button></div>${c.complete?'':'<div class="small mute" style="margin-top:8px">To finish this map: load it in the game, press Detect, then Resume. Finished steps are kept.</div>'}</details></div>`).join(''):'<div class="mute">Nothing saved yet.</div>';
+ $('total').textContent=s.caches.length?fmt(s.caches.reduce((a,c)=>a+c.bytes,0))+' on disk':'';$('clearall').disabled=busy||!s.caches.length;
+ const L=s.library;$('lib').textContent=L?`Shared model library: ${L.models} models${L.bytes==null?'':' ('+fmt(L.bytes)+')'} - exported once, reused by every map`:'';$('clearlib').disabled=busy||!L||!L.models;
+ const nb=$('native');if(nb)nb.onclick=async()=>{nb.disabled=true;const r=await post('/api/native?map='+S.map_id);nb.textContent=r.started?'Opened (small window, stays on top)':'Could not start: '+r.reason;setTimeout(()=>{nb.disabled=false;nb.textContent='Open fast native viewer'},4000)};
+ const pb=$('prep');if(pb)pb.onclick=async()=>{try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
+   const r=await post('/api/prepare');if(!r.started)alert('Not started: '+r.reason);poll()};
+ const pm=$('prepm');if(pm)pm.onclick=async()=>{const r=await post('/api/prepare?models=1');if(!r.started)alert('Not started: '+r.reason);poll()};
+ document.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>arm('c'+b.dataset.clear,b,'Click again to delete',async()=>{await post('/api/clear?confirm=yes&map='+b.dataset.clear);poll()}));
+ document.querySelectorAll('[data-rebuild]').forEach(b=>b.onclick=()=>arm('r'+b.dataset.rebuild,b,'Click again: delete and rebuild',async()=>{
+   if(S.map_id!==b.dataset.rebuild){alert('Load that map in the game first, then rebuild.');return}
+   const r=await post('/api/prepare?force=1');if(!r.started)alert('Not started: '+r.reason);poll()}))}
+let logSel=null;
+async function showLog(){if(!logSel)return;const r=await fetch(`/api/log?map=${logSel.map}&which=${logSel.which}&tail=${logSel.which==='report'?200:400}`,{cache:'no-store'});const t=await r.text();$('logtext').textContent=t||'(nothing logged yet)';
+ if($('logfollow').checked)$('logtext').scrollTop=$('logtext').scrollHeight}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-log]');if(!b)return;logSel={map:b.dataset.log,which:b.dataset.which||'export'};$('logtitle').textContent=logSel.which==='report'?'Summary':'Export log';$('logbox').style.display='block';showLog();$('logbox').scrollIntoView({behavior:'smooth'})});
+$('logclose').onclick=()=>{logSel=null;$('logbox').style.display='none'};
+async function copyText(t,btn){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(_){}ta.remove()}
+ const o=btn.textContent;btn.textContent=ok?'Copied!':'Copy failed - select the text and press Ctrl+C';setTimeout(()=>btn.textContent=o,2000)}
+$('logcopy').onclick=async()=>{if(!logSel)return;const r=await fetch(`/api/log?map=${logSel.map}&which=${logSel.which}&tail=200000`,{cache:'no-store'});copyText(await r.text(),$('logcopy'))};
+$('logcopyvis').onclick=()=>copyText($('logtext').textContent,$('logcopyvis'));
+setInterval(showLog,3000);
+function sortCaches(a){const k=($('sortmaps')||{}).value||'date';const r=[...a];if(k==='name')r.sort((x,y)=>x.label.localeCompare(y.label));else if(k==='size')r.sort((x,y)=>y.bytes-x.bytes);else r.sort((x,y)=>(y.updated||0)-(x.updated||0));return r}
+$('sortmaps').onchange=()=>{try{localStorage.setItem('sortmaps',$('sortmaps').value)}catch(e){}if(S)render()};try{const v=localStorage.getItem('sortmaps');if(v)$('sortmaps').value=v}catch(e){}
+$('supportrep').onclick=async()=>{const t=await (await fetch('/api/report',{cache:'no-store'})).text();copyText(t,$('supportrep'))};
+document.addEventListener('click',async e=>{const rn=e.target.closest('[data-rename]');if(rn){const id=rn.dataset.rename;const v=document.querySelector(`[data-rname="${id}"]`).value;await post('/api/label?map='+id+'&label='+encodeURIComponent(v));poll();return}
+ const vf=e.target.closest('[data-verify]');if(vf){const id=vf.dataset.verify;vf.disabled=true;vf.textContent='Checking...';const r=await (await fetch('/api/verify?map='+id,{cache:'no-store'})).json();vf.disabled=false;vf.textContent='Check files';logSel=null;$('logtitle').textContent='File check';$('logtext').textContent=r.ok?'All files present and consistent. '+(r.bytes?Math.round(r.bytes/1e6)+' MB.':''):'Problems found:\n- '+(r.problems||[]).join('\n- ');$('logbox').style.display='block';$('logbox').scrollIntoView({behavior:'smooth'})}});
+$('clearlib').onclick=()=>arm('lib',$('clearlib'),'Click again: clear the model library',async()=>{await post('/api/clear_library?confirm=yes');poll()});
+$('clearall').onclick=()=>arm('all',$('clearall'),'Click again: delete ALL saved maps',async()=>{await post('/api/clear?confirm=yes&all=1');poll()});
+let LOC=null,locBusy=false;
+async function loadLoc(){try{LOC=await (await fetch('/api/location',{cache:'no-store'})).json();renderLoc()}catch(e){}}
+function renderLoc(){const L=LOC;if(!L)return;const src={custom:'a folder you chose',export:'inside Greyhound\'s export folder',plugin:'the plugin data folder'}[L.source]||'';
+ let h=`<div class="row"><b>Where Map Kit stores things</b><span class="grow"></span><span class="mute small">${esc(src)}</span></div><div class="small" style="margin:6px 0"><code>${esc(L.home)}</code><div class="mute">cache\\ (saved maps and the shared model library) and exports\\ (models exported from the viewer)</div></div>`;
+ if(L.move&&(L.move.running||L.move.message||L.move.error)){h+=`<div class="small ${L.move.error?'bad':'mute'}" style="margin:6px 0">${esc(L.move.error||L.move.message)}${L.move.running?' ('+L.move.done+' of '+L.move.total+')':''}</div>`}
+ const dis=(S&&S.job&&S.job.running)||locBusy||(L.move&&L.move.running);
+ h+=`<div class="row" style="flex-wrap:wrap"><button id="locpick" ${dis?'disabled':''}>Choose another folder...</button>`;
+ if(L.export_default&&L.source==='custom')h+=`<button id="locdefault" ${dis?'disabled':''} title="${esc(L.export_default)}">Use Greyhound's export folder</button>`;
+ h+=`<label class="small mute"><input type="checkbox" id="locmove" checked> bring my saved maps along</label></div>`;
+ for(const o of L.other||[])h+=`<div class="row small" style="margin-top:8px"><span class="mute">${o.maps} saved map${o.maps==1?'':'s'} in <code>${esc(o.folder)}</code></span><span class="grow"></span><button data-adopt="${esc(o.folder)}" ${dis?'disabled':''}>Move them here</button></div>`;
+ $('where').innerHTML=h;
+ const go=async(q)=>{locBusy=true;renderLoc();const r=await post('/api/location?'+q);if(!r.started){locBusy=false;alert(r.reason||'Could not change the folder');await loadLoc();return}
+  for(let i=0;i<600;i++){await new Promise(z=>setTimeout(z,1000));try{const x=await (await fetch('/api/location',{cache:'no-store'})).json();LOC=x;renderLoc();if(x.move&&x.move.error){locBusy=false;renderLoc();return}if(x.move&&!x.move.running&&i>1){break}}catch(e){break}}
+  for(let i=0;i<30;i++){await new Promise(z=>setTimeout(z,1000));try{await fetch('/api/location',{cache:'no-store'});break}catch(e){}}locBusy=false;location.reload()};
+ const pk=$('locpick');if(pk)pk.onclick=async()=>{pk.disabled=true;pk.textContent='Waiting for the folder dialog...';const r=await post('/api/pick_folder?initial='+encodeURIComponent(L.home));if(!r.folder){renderLoc();return}
+  go('mode=custom&folder='+encodeURIComponent(r.folder)+($('locmove').checked?'&move_from='+encodeURIComponent(L.home):''))};
+ const df=$('locdefault');if(df)df.onclick=()=>go('mode=default'+($('locmove').checked?'&move_from='+encodeURIComponent(L.home):''));
+ document.querySelectorAll('[data-adopt]').forEach(b=>b.onclick=()=>go('mode=keep&move_from='+encodeURIComponent(b.dataset.adopt)))}
+loadLoc();
+const postj=(p,b)=>fetch(p,{method:'POST',headers:{'X-Viewer-Action':'1','Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json());
+let EXHID=false,EX=null,PK=null,EXNAME=localStorage.getItem('cw_bo3_name')||'mp_',EXGAL=localStorage.getItem('cw_bo3_gal')!=='0',EXMSG='';
+function renderBo3(){const el=$('bo3');if(!el||!S)return;const s=S,e=EX||{};const cur=(s.caches||[]).find(c=>c.map_id===s.map_id);
+ const ready=s.game_running&&cur&&(cur.complete||cur.viewable);const busy=e.state==='running';const okName=/^(zm|mp)_[a-z0-9_]{1,24}$/.test(EXNAME);
+ const why=!s.game_running?'Cold War is not running with a map loaded: the export reads the models, world and splines from the running game.':!cur?'This map is not cached yet: press Prepare above first (the export needs its placements).':'';
+ let h=`<div class="mute">One button: every placed model at its place, the world surfaces, the splines, the terrain and the collision package, with their materials, as one package with an installer. The viewer does not have to be open.</div>
+  <details class="small" style="margin:8px 0"><summary>What the export does</summary><div class="mute" style="margin-top:6px"><b>Part 1, placed models (the longest):</b> every model on the map is read from the running game with its levels of detail, materials and textures, and converted for Black Ops 3.<br><b>Part 2, world surfaces:</b> walls, floors and other geometry that is not a model, cut into pieces Radiant can load.<br><b>Part 3, splines:</b> cables, pipes and rails baked into their bent shape.<br><b>Part 4, terrain (TIN):</b> the ground as triangles fitted to the collision heights; an approximation.<br><b>Then:</b> models the game did not give are taken from the game's files, the map file is written, the collision package is made and every material type is checked.<br><b>The last line</b> says COMPLETE, or INCOMPLETE with exactly what is missing. Keep Cold War on this map until then.</div></details>`;
+ if(why)h+=`<div class="banner warn small">${esc(why)}</div>`;
+ const hidden=cur&&cur.hidden_for_export?cur.hidden_for_export:null;
+ if(hidden&&(hidden.models||hidden.placements))h+=`<div style="color:var(--bad,#e0766a);font-weight:650;margin:6px 0">&#9888; ${hidden.models} models and ${hidden.placements} single placements are hidden in the viewer: they will be LEFT OUT of the export (the package lists them in left_out_on_purpose.txt). <label style="font-weight:400"><input type="checkbox" id="bo3hidden" ${EXHID?'checked':''}> export them too</label></div>`;
+ h+=`<div class="row" style="margin-top:10px"><span>Map name</span><input id="bo3name" value="${esc(EXNAME)}" style="width:190px" placeholder="mp_mymap or zm_mymap" ${busy?'disabled':''}>
+  <button class="go" id="bo3go" ${ready&&okName&&!busy?'':'disabled'}>Export map to Black Ops 3</button><button id="bo3gal" ${ready&&okName&&!busy?'':'disabled'} title="Only the models: a map that shows every placed model once, in rows">Gallery map only</button></div>
+  <div class="row small" style="margin-top:8px"><label><input type="checkbox" id="bo3withgal" ${EXGAL?'checked':''}> also make a gallery map (name_gallery)</label><label title="Continue the newest export of this map and name that did not finish: what it made is kept"><input type="checkbox" id="bo3resume"> continue an export that stopped</label></div>
+  ${okName?'':'<div class="small mute" style="margin-top:6px">The name starts with zm_ (a Zombies map) or mp_ (a Multiplayer map): small letters, digits and _.</div>'}`;
+ if(e.state&&e.state!=='idle'){const pct=e.total?Math.round(100*e.done/e.total):0;const col=e.state==='failed'?'var(--bad,#e0766a)':(e.incomplete?'var(--bad,#e0766a)':e.state==='done'?'var(--ok)':'inherit');
+  h+=`${busy?`<div class="bar" style="margin-top:10px"><i style="width:${pct}%"></i></div>`:''}<div style="margin-top:8px;color:${col};font-weight:${e.state==='running'?400:650}">${esc(e.message||'')}</div>
+  <div class="row small" style="margin-top:8px">${busy?'<button class="danger" id="bo3cancel">Cancel</button>':''}${e.folder?'<button id="bo3open">Open folder</button>':''}${e.state==='done'&&(e.message||'').includes('Ready for Black Ops 3')?'<button class="go" id="bo3install">Install into Black Ops 3...</button>':''}</div>`}
+ if(EXMSG)h+=`<div class="small" style="margin-top:6px;color:var(--bad,#e0766a)">${esc(EXMSG)}</div>`;
+ const focus=document.activeElement&&document.activeElement.id==='bo3name';const pos=focus?document.activeElement.selectionStart:0;
+ el.innerHTML=h;
+ const n=$('bo3name');n.oninput=()=>{EXNAME=n.value.trim().toLowerCase();localStorage.setItem('cw_bo3_name',EXNAME);renderBo3()};if(focus){n.focus();n.setSelectionRange(pos,pos)}
+ const hb=$('bo3hidden');if(hb)hb.onchange=e2=>{EXHID=e2.target.checked};
+ $('bo3withgal').onchange=e2=>{EXGAL=e2.target.checked;localStorage.setItem('cw_bo3_gal',EXGAL?'1':'0')};
+ const start=async kind=>{EXMSG='';const r=await postj('/api/export_bo3',{map_id:s.map_id,kind,name:EXNAME,gallery:EXGAL,resume:$('bo3resume').checked,include_hidden:EXHID});if(!r.started)EXMSG=r.reason||'could not start';pollEx()};
+ $('bo3go').onclick=()=>start('map');$('bo3gal').onclick=()=>start('gallery');
+ const c=$('bo3cancel');if(c)c.onclick=()=>post('/api/export_cancel').then(pollEx);const o=$('bo3open');if(o)o.onclick=()=>post('/api/export_open');
+ const i=$('bo3install');if(i)i.onclick=()=>post('/api/export_install')}
+function renderPk(){const el=$('pkgs');if(!el||!PK)return;const L=PK.packages||[];
+ el.innerHTML=(PK.bo3?`<div class="small mute" style="margin-bottom:8px">Black Ops III folder (chosen in Greyhound, used by Install and Remove): <code>${esc(PK.bo3)}</code></div>`:`<div class="small mute" style="margin-bottom:8px">No Black Ops III folder is chosen in Greyhound (Map export &gt; Plugins &gt; Folders): Install and Remove ask for it.</div>`)+
+ (L.length?L.map((p,k)=>`<div class="card"><div class="row"><div class="grow"><div class="title" style="font-size:16px">${esc(p.name)}${p.maps.length?' <span class="mute small">creates '+esc(p.maps.join(', '))+'</span>':''}</div>
+  <div class="small"><span class="mute">${new Date(p.made*1000).toLocaleString()} &middot; ${esc(p.map_label)}</span>${p.installed?' &middot; <span style="color:var(--ok)">installed from here</span>':' &middot; <span class="mute">not installed from here</span>'}${p.notes.map(n=>' &middot; <span style="'+(/missing|NOT MADE/.test(n)?'color:var(--bad,#e0766a);font-weight:650':'')+'">'+esc(n)+'</span>').join('')}</div>
+  <div class="small mute" style="word-break:break-all">${esc(p.folder)}</div></div>
+  <button data-pk="${k}" data-act="open">Open folder</button><button data-pk="${k}" data-act="install">Install...</button><button class="danger" data-pk="${k}" data-act="uninstall" title="Lists what would be removed and asks first. Identical files are deleted (the package keeps them), changed files and the map are moved to a backup.">Remove from Black Ops III...</button></div></div>`).join(''):'<div class="mute">No package yet.</div>');
+ el.querySelectorAll('[data-pk]').forEach(b=>b.onclick=async()=>{const p=L[+b.dataset.pk];const r=await postj('/api/package',{folder:p.folder,action:b.dataset.act});if(b.dataset.act!=='open')alert(r.message||(r.ok?'started':'could not start'))})}
+async function pollEx(){try{EX=await (await fetch('/api/export_status',{cache:'no-store'})).json();renderBo3()}catch(e){}}
+async function pollPk(){try{PK=await (await fetch('/api/packages',{cache:'no-store'})).json();renderPk()}catch(e){}}
+/* the export is a card in Greyhound itself (Map export > Plugins): this page only prepares and views maps */
+async function poll(){try{S=await (await fetch('/api/status',{cache:'no-store'})).json();$('root').textContent=S.cache_root||'cache';render()}catch(e){$('game').innerHTML='<span class="mute">The viewer server is not responding. Start it with Open_Viewer.bat.</span>'}}
+poll();setInterval(poll,2500);
+</script></body></html>
