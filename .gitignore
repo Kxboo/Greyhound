@@ -349,3 +349,22 @@ ASALocalRun/
 /exported_files/
 /.venv/
 /tools/cold_war/terrain/run_composition.exe
+
+# Cold War / Black Ops 3 plug-ins: backups, working files and per-PC settings (never shipped, never committed)
+*.before_*
+*.bak
+*.bak_*
+__pycache__/
+*.py[co]
+_backup_*/
+uv_backup_*/
+/plugins/*/cache/
+/plugins/*/exports/
+/plugins/*/plugin_data/
+/plugins/*/settings.json
+/plugins/*/settings.json.*
+/plugins/*/tools/local_paths.json
+/plugins/*/export-status.json
+/plugins/cold-war-mapkit/cw_view/target/
+/plugins/cold-war-bo3-materials/**/_vehicle_poses_raw/
+/plugins/cold-war-bo3-materials/rules/cw_material_db.json.gz
