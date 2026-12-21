@@ -51,6 +51,19 @@ def world_models(prefab):
     return out
 
 
+def target_only_models(prefab):
+    """(2026-12-21, the user on zm_nuke_c's plank ceilings: "either honor the setting from radiant or fix this issue directly") the world
+    pieces marked "umbra_target_only" "1" in Radiant (its filter UmbraTargetEnts): the linker lets such a placed model hide nothing, so
+    Inject world keeps that - every surface of the piece is a target only, whatever its material"""
+    t = Path(prefab).read_text(encoding='utf8', errors='replace')
+    out = set()
+    for b in re.findall(r'\{\r?\n(.*?)\r?\n\}', t, re.S):
+        kv = dict(re.findall(r'^"([^"]+)" "([^"]*)"', b, re.M))
+        if kv.get('classname') == 'misc_model' and kv.get('model') and kv.get('umbra_target_only', '').strip() == '1':
+            out.add(kv['model'].lower())
+    return out
+
+
 def material_types(bo3, name, wanted):
     """{material: materialType} from the installed GDTs (the map's own first, then every other source_data GDT)"""
     out = {}
@@ -178,9 +191,10 @@ def missing_in_gdts(bo3, name, materials):
     return sorted(want - found)
 
 
-def load_world(bo3, name, prefab, say=print, only=None):
+def load_world(bo3, name, prefab, say=print, only=None, target_only=frozenset()):
     """the world pieces' triangles from the installed model files, per material. only = the model names taken out of the compiled map
-    (2026-12-21 review: inject exactly those, nothing else, so no piece is drawn twice or lost); None = every piece the prefab places"""
+    (2026-12-21 review: inject exactly those, nothing else, so no piece is drawn twice or lost); None = every piece the prefab places.
+    target_only = pieces marked umbra_target_only in Radiant: their surfaces hide nothing (kept apart from the same material's others)"""
     placed = world_models(prefab)
     if only is not None:
         only = {m.lower() for m in only}
@@ -202,17 +216,18 @@ def load_world(bo3, name, prefab, say=print, only=None):
         got = world_bins.read_piece(f)
         if not got:
             empty.append(model)          # (2026-12-21) no faces read from the file: said, and the one-step mode stops (it would leave a hole)
+        marked = model.lower() in target_only
         for mat, v in got.items():
-            acc.setdefault(mat, []).append((v, np.asarray(o, np.float64)))
+            acc.setdefault((mat, marked), []).append((v, np.asarray(o, np.float64)))
     if missing:
         say('!! %d world pieces of the prefab have no LOD0 model file installed (left out): %s' % (len(missing), ', '.join(missing[:6])))
     if empty:
         say('!! %d world pieces have a model file with no triangles read from it: %s' % (len(empty), ', '.join(empty[:6])))
     if moved:
         say('!! %d world pieces are not at 0 0 0 in the prefab: moved by their origin, their angles are NOT applied' % moved)
-    types = material_types(bo3, name, set(acc))
+    types = material_types(bo3, name, {m for m, _ in acc})
     pieces, tools = [], collections.Counter()
-    for mat, parts in acc.items():
+    for (mat, marked), parts in acc.items():
         ty = types.get(mat, '')
         if ty.lower() in TOOL_TYPES:          # (2026-12-13 rule of load_raw, 2026-12-21 here too) shadow-only geometry is never drawn: a world
             tools[mat] += sum(len(v['tris']) for v, _o in parts)          # surface with BO3's shadowcaster material is a black box
@@ -223,15 +238,17 @@ def load_world(bo3, name, prefab, say=print, only=None):
             n0 += len(v['pos'])
         # (2026-12-13 rule of load_raw, 2026-12-21 here too) frosted glass comes as lit_backlit / lit_plus: the type says nothing, the name does.
         # A glass never hides what is behind it in Umbra.
-        see = any(w in ty.lower() for w in SEE_THROUGH) or not ty or 'glass' in mat.lower()
+        see = any(w in ty.lower() for w in SEE_THROUGH) or not ty or 'glass' in mat.lower() or marked
         pieces.append(dict(material=mat, pos=np.concatenate(P), nrm=np.concatenate(N), col=np.concatenate(C), uv=np.concatenate(U),
-                           tris=np.concatenate(T), b5=2 if see else 3, what='world %s (%s)' % (mat, ty or 'type not found'),
-                           stats=dict(material_type=ty, umbra='target' if see else 'occluder + target')))
+                           tris=np.concatenate(T), b5=2 if see else 3,
+                           what='world %s (%s)%s' % (mat, ty or 'type not found', ', umbra_target_only in Radiant' if marked else ''),
+                           stats=dict(material_type=ty, umbra=('target (umbra_target_only in Radiant)' if marked else 'target') if see
+                                      else 'occluder + target')))
     if tools:
         say('!! not drawn (shadow-only tool materials; as world surfaces they would be black boxes): %s triangles of %s' % (
             format(sum(tools.values()), ','), ', '.join('%s x%d' % kv for kv in tools.most_common())))
     return pieces, dict(placed=len(placed), missing=missing, empty=empty, moved=moved, materials=len(pieces), not_drawn=dict(tools),
-                        no_type=sorted(m for m in acc if m not in types))
+                        no_type=sorted({m for m, _ in acc if m not in types}))
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------
@@ -291,7 +308,7 @@ def _zero(v):
         return False
 
 
-def drop_world(raw, names, dropped_out=None):
+def drop_world(raw, names, dropped_out=None, marked_out=None):
     """the compiled map without the placed world pieces (misc_model, model in names, at 0 0 0, not turned) -> (bytes, dropped, entities
     before); every other entity kept byte for byte in order, every other lump byte-identical (checked). dropped_out (a list) gets the model
     names taken out: exactly those are injected (2026-12-21 review)"""
@@ -311,6 +328,11 @@ def drop_world(raw, names, dropped_out=None):
     if dropped_out is not None:
         dropped_out.extend(dict(re.findall(rb'^"([^"]+)" "([^"]*)"\r?$', b, re.M)).get(b'model', b'').decode('latin-1').lower()
                            for b in blocks if world(b))
+    if marked_out is not None:          # (2026-12-21) the compiled map's own copy of a Radiant umbra_target_only mark
+        for b in blocks:
+            kv = dict(re.findall(rb'^"([^"]+)" "([^"]*)"\r?$', b, re.M))
+            if world(b) and kv.get(b'umbra_target_only', b'').strip() == b'1':
+                marked_out.add(kv.get(b'model', b'').decode('latin-1').lower())
     dropped = len(blocks) - len(keep)
     bsp.lumps[ENTS] = b''.join(keep) + tail
     new = bsp.write()
@@ -353,8 +375,9 @@ def in_place(a):
         raise SystemExit('STOPPED: %s places no world pieces: put the world back in the prefab, Compile + Light, then run this. Nothing was changed.' % prefab)
     compiled = find_compiled(bo3, target)
     raw = compiled.read_bytes()
-    taken = []
-    dropped_raw, dropped, ents = drop_world(raw, names, taken)
+    taken, marked = [], set()
+    dropped_raw, dropped, ents = drop_world(raw, names, taken, marked)
+    marked |= target_only_models(prefab) & {m.lower() for m in taken}
     if not dropped:
         raise SystemExit('STOPPED: the compiled map has no world pieces in it: it is already injected, it was compiled without the world '
                          'prefab, or the world prefab was moved or turned away from 0 0 0%s (Inject world needs it at 0 0 0, not turned). Compile + '
@@ -364,7 +387,10 @@ def in_place(a):
               'last Compile? Compile + Light again to include the rest)' % (len(names), dropped, dropped), flush=True)
     print('compiled map: %s (%s bytes, %s); %d world pieces placed by the prefab, %d found in the compiled map' % (
         compiled, format(len(raw), ','), time.strftime('%Y-%m-%d %I:%M %p', time.localtime(compiled.stat().st_mtime)), len(names), dropped), flush=True)
-    pieces, led = load_world(bo3, name, prefab, only=taken)
+    if marked:
+        print('%d world pieces are marked umbra_target_only in Radiant: injected, their surfaces hide nothing in Umbra, as the linker treats the '
+              'marked model: %s' % (len(marked), ', '.join(sorted(marked)[:8]) + (' ...' if len(marked) > 8 else '')), flush=True)
+    pieces, led = load_world(bo3, name, prefab, only=taken, target_only=marked)
     if led['missing'] or led['empty']:
         raise SystemExit('STOPPED: %d world pieces taken out of the compiled map have %s: injecting would leave holes in the world (%s). Repair '
                          'the map (or install its package again), Compile + Light, then run this again. Nothing was changed.' % (
@@ -484,7 +510,7 @@ def main():
         led['no_type'] = []
     else:
         print('reading the world pieces placed by %s ...' % prefab, flush=True)
-        pieces, led = load_world(a.bo3, a.map, prefab)
+        pieces, led = load_world(a.bo3, a.map, prefab, target_only=target_only_models(prefab))
         tri = sum(len(p['tris']) for p in pieces)
         print('world: %d pieces, %d materials, %s triangles (%d materials occlude in Umbra, %d see-through)' % (
             led['placed'], led['materials'], format(tri, ','), sum(1 for p in pieces if p['b5'] == 3), sum(1 for p in pieces if p['b5'] == 2)), flush=True)
