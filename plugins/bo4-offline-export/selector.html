@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Black Ops 4 offline export</title>
+<style>
+:root { --bg:#14161a; --panel:#1c1f25; --line:#2c313a; --text:#e6e8ec; --dim:#98a0ad; --accent:#f0883e; --accent-text:#1a1206; --ok:#56c271; --bad:#ef6a6a; --field:#12141a; }
+@media (prefers-color-scheme: light) { :root { --bg:#f3f4f6; --panel:#fff; --line:#d9dce2; --text:#1b1e24; --dim:#5d6572; --accent:#c9601a; --accent-text:#fff; --ok:#1f8a3d; --bad:#c0392b; --field:#fff; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 "Segoe UI",system-ui,sans-serif; }
+main { max-width:1080px; margin:0 auto; padding:20px 16px 60px; }
+h1 { font-size:20px; margin:0 0 2px; } h2 { font-size:15px; margin:0 0 10px; }
+.sub { color:var(--dim); margin:0 0 18px; }
+section { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:14px; }
+section.off { opacity:.45; pointer-events:none; }
+.step { display:inline-block; width:22px; height:22px; line-height:22px; text-align:center; border-radius:50%; background:var(--line); font-size:12px; font-weight:600; margin-right:8px; }
+label { display:block; color:var(--dim); font-size:12px; margin:8px 0 3px; }
+input[type=text], input[type=search] { width:100%; padding:7px 9px; background:var(--field); color:var(--text); border:1px solid var(--line); border-radius:6px; font:inherit; }
+.row { display:flex; gap:10px; align-items:flex-end; flex-wrap:wrap; } .row > .grow { flex:1 1 260px; min-width:0; }
+button { padding:7px 14px; border-radius:6px; border:1px solid var(--line); background:transparent; color:var(--text); font:inherit; cursor:pointer; }
+button:hover { border-color:var(--dim); } button:disabled { opacity:.45; cursor:default; }
+button.primary { background:var(--accent); border-color:var(--accent); color:var(--accent-text); font-weight:600; }
+.flag { font-size:12px; margin-top:3px; } .ok { color:var(--ok); } .bad { color:var(--bad); } .dim { color:var(--dim); }
+.maps { display:grid; grid-template-columns:repeat(auto-fill,minmax(168px,1fr)); gap:8px; }
+.map { text-align:left; padding:9px 11px; } .map b { display:block; } .map span { color:var(--dim); font-size:12px; }
+.map.on { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+.group { color:var(--dim); font-size:12px; text-transform:uppercase; letter-spacing:.05em; margin:12px 0 6px; } .group:first-child { margin-top:0; }
+.bar { height:8px; background:var(--line); border-radius:4px; overflow:hidden; margin:10px 0 6px; } .bar i { display:block; height:100%; background:var(--accent); width:0; transition:width .3s; }
+.bar.wait i { width:35%; animation:slide 1.4s infinite ease-in-out; } @keyframes slide { 0% { margin-left:-35%; } 100% { margin-left:100%; } }
+@media (prefers-reduced-motion: reduce) { .bar.wait i { animation:none; width:100%; opacity:.5; } }
+.stats { display:flex; gap:22px; flex-wrap:wrap; margin:4px 0 10px; } .stats div b { display:block; font-size:18px; }
+.zones { display:flex; flex-wrap:wrap; gap:6px; } .zones span { border:1px solid var(--line); border-radius:12px; padding:2px 9px; font-size:12px; } .zones em { color:var(--dim); font-style:normal; }
+.list { border:1px solid var(--line); border-radius:8px; max-height:420px; overflow:auto; margin-top:10px; }
+table { width:100%; border-collapse:collapse; font-size:13px; } th, td { padding:5px 9px; text-align:left; white-space:nowrap; }
+th { position:sticky; top:0; background:var(--panel); color:var(--dim); font-weight:500; border-bottom:1px solid var(--line); }
+td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; } td.name { overflow:hidden; text-overflow:ellipsis; max-width:420px; }
+tr.skip td { color:var(--dim); } tbody tr:hover { background:rgba(128,128,128,.08); }
+.checks { display:flex; gap:18px; flex-wrap:wrap; margin:10px 0; } .checks label { display:flex; gap:6px; align-items:center; color:var(--text); font-size:14px; margin:0; }
+.note { color:var(--dim); font-size:12px; margin:6px 0 0; }
+.result { border-left:3px solid var(--ok); padding:6px 12px; margin-top:12px; } .result.bad { border-color:var(--bad); }
+code { font-family:Consolas,monospace; font-size:12px; word-break:break-all; }
+</style>
+</head>
+<body>
+<main>
+<h1>Black Ops 4 offline export</h1>
+<p class="sub">Reads a map straight from the game's files and writes Black Ops 3 mod-tools source: models, images and a GDT with material types. The game does not need to run.</p>
+
+<section id="s-folders">
+  <h2><span class="step">1</span>Folders</h2>
+  <div class="row">
+    <div class="grow"><label for="f-install">Black Ops 4 install (holds BlackOps4.exe and Data)</label><input type="text" id="f-install" spellcheck="false"><div class="flag" id="k-install"></div></div>
+    <div class="grow"><label for="f-bo3">Black Ops 3 with mod tools (optional)</label><input type="text" id="f-bo3" spellcheck="false"><div class="flag" id="k-bo3"></div></div>
+  </div>
+  <div class="row">
+    <div class="grow"><label for="f-out">Export folder</label><input type="text" id="f-out" spellcheck="false"></div>
+    <button id="b-folders">Save folders</button>
+  </div>
+</section>
+
+<section id="s-maps">
+  <h2><span class="step">2</span>Choose a map</h2>
+  <div id="maps"><span class="dim">Opening the install…</span></div>
+</section>
+
+<section id="s-read" class="off">
+  <h2><span class="step">3</span>What was read</h2>
+  <div id="read"><span class="dim">Nothing is read until you choose a map.</span></div>
+</section>
+
+<section id="s-models" class="off">
+  <h2><span class="step">4</span>Choose models</h2>
+  <div class="row">
+    <div class="grow"><input type="search" id="q" placeholder="Filter by name…" aria-label="Filter models by name"></div>
+    <button id="b-shown">Select all shown</button>
+    <button id="b-top">Select 200 most placed</button>
+    <button id="b-none">Clear</button>
+  </div>
+  <div class="checks">
+    <label><input type="checkbox" id="c-named"> Only models with a known name</label>
+    <label><input type="checkbox" id="c-skipped"> Show models that cannot be exported</label>
+  </div>
+  <div class="list"><table><thead><tr><th></th><th>Model</th><th class="n">Triangles</th><th class="n">Materials</th><th class="n">Placed</th><th class="n">Size</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  <p class="note" id="count"></p>
+</section>
+
+<section id="s-export" class="off">
+  <h2><span class="step">5</span>Export</h2>
+  <div class="row">
+    <div class="grow"><label for="o-prefix">Asset-name prefix (empty = keep the game's names)</label><input type="text" id="o-prefix" placeholder="none" spellcheck="false"></div>
+    <div class="grow"><label for="o-set">Folder and GDT name</label><input type="text" id="o-set" spellcheck="false"></div>
+  </div>
+  <div class="checks">
+    <label><input type="checkbox" id="o-gallery" checked> Also write a gallery prefab (every model on a grid)</label>
+    <label><input type="checkbox" id="o-install"> Copy into Black Ops 3 and refresh its asset database</label>
+  </div>
+  <div class="row"><button class="primary" id="b-export">Export</button><button id="b-cancel" hidden>Stop</button><button id="b-open">Open export folder</button></div>
+  <div id="progress"></div>
+  <div id="result"></div>
+</section>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const api = async (path, body) => (await fetch(path, body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
+const GROUPS = [["zm", "Zombies"], ["mp", "Multiplayer (not checked yet)"], ["wz", "Blackout (not checked yet)"]];
+const STAGES = { models: "Writing models and images", convert: "Converting to XMODEL_BIN", install: "Copying into Black Ops 3", done: "Finishing" };
+const MAX_ROWS = 400;
+let state = null, models = [], modelsVersion = -1, selected = new Set(), foldersShown = false, mapsKey = "", setTouched = false;
+
+function folders(s) {
+  if (!foldersShown) { $("f-install").value = s.install || ""; $("f-bo3").value = s.bo3 || ""; $("f-out").value = s.out || ""; foldersShown = true; }
+  $("k-install").innerHTML = s.install_ok ? '<span class="ok">Found</span>' : '<span class="bad">Not a Black Ops 4 install</span>';
+  $("k-bo3").innerHTML = s.bo3_ok ? '<span class="ok">Found: models are written as XMODEL_BIN</span>' : '<span class="dim">Not set: models stay XMODEL_EXPORT (Black Ops 3 converts them itself)</span>';
+  $("o-install").disabled = !s.bo3_ok; if (!s.bo3_ok) $("o-install").checked = false;
+}
+function maps(s) {
+  const key = JSON.stringify([s.maps, s.maps_error, s.map, s.phase === "reading"]);
+  if (key === mapsKey) return; mapsKey = key;
+  if (!s.maps) { $("maps").innerHTML = '<span class="dim">Opening the install…</span>'; return; }
+  let html = s.maps_error ? `<p class="bad">${esc(s.maps_error)}</p>` : "";
+  for (const [kind, label] of GROUPS) {
+    if (!(s.maps[kind] || []).length) continue;
+    html += `<div class="group">${label}</div><div class="maps">` + s.maps[kind].map(m =>
+      `<button class="map${m === s.map ? " on" : ""}" data-map="${esc(m)}"><b>${esc(s.map_names[m] || m)}</b><span>${esc(m)}</span></button>`).join("") + "</div>";
+  }
+  $("maps").innerHTML = html;
+}
+function read(s) {
+  $("s-read").classList.toggle("off", s.phase === "idle");
+  if (s.phase === "idle") $("read").innerHTML = '<span class="dim">Nothing is read until you choose a map.</span>';
+  else if (s.phase === "reading") $("read").innerHTML = `Reading <b>${esc(s.map)}</b> from the install: its zone, the shared zones it needs and their texture packs. This takes about a minute.<div class="bar wait"><i></i></div><span class="dim">${Math.round(s.elapsed)} s</span>`;
+  else if (s.phase === "failed") $("read").innerHTML = `<div class="result bad"><b>${esc(s.map)} did not read.</b><br>${esc(s.message)}</div>`;
+  else if (s.read) {
+    const ok = models.filter(m => !m.skip).length;
+    $("read").innerHTML = `<div class="stats"><div><b>${esc(s.map_names[s.map] || s.map)}</b>${esc(s.map)}, read in ${s.read.seconds} s</div><div><b>${s.read.models.toLocaleString()}</b>models</div>` +
+      `<div><b>${ok.toLocaleString()}</b>can be exported</div><div><b>${s.read.materials.toLocaleString()}</b>materials</div><div><b>${s.read.placements.toLocaleString()}</b>placements in the map</div></div>` +
+      `<div class="dim" style="margin-bottom:6px">Zones opened (${s.read.zones.length}):</div><div class="zones">` + s.read.zones.map(z => `<span>${esc(z.zone)} <em>${esc(z.why)}</em></span>`).join("") + "</div>";
+  }
+}
+function shown() {
+  const q = $("q").value.trim().toLowerCase(), named = $("c-named").checked, skipped = $("c-skipped").checked;
+  return models.filter(m => (skipped || !m.skip) && (!named || m.named) && (!q || m.name.toLowerCase().includes(q)));
+}
+function rows() {
+  const list = shown();
+  $("rows").innerHTML = list.slice(0, MAX_ROWS).map(m => `<tr class="${m.skip ? "skip" : ""}"><td><input type="checkbox" data-key="${m.key}" aria-label="${esc(m.name)}"${selected.has(m.key) ? " checked" : ""}${m.skip ? " disabled" : ""}></td>` +
+    `<td class="name" title="${esc(m.name)}">${esc(m.name)}</td><td class="n">${m.triangles.toLocaleString()}</td><td class="n">${m.materials}</td><td class="n">${m.placements.toLocaleString()}</td><td class="n">${m.size}</td><td class="dim">${esc(m.skip)}</td></tr>`).join("");
+  $("count").textContent = `${selected.size.toLocaleString()} selected. ${list.length.toLocaleString()} match` + (list.length > MAX_ROWS ? `; the first ${MAX_ROWS} are listed (filter to narrow; "Select all shown" takes every match).` : ".");
+  $("b-export").textContent = selected.size ? `Export ${selected.size.toLocaleString()} model${selected.size === 1 ? "" : "s"}` : "Export";
+  $("b-export").disabled = !selected.size || state.phase !== "ready";
+}
+function exporting(s) {
+  const busy = s.phase === "exporting";
+  $("b-cancel").hidden = !busy; $("b-export").disabled = busy || !selected.size || s.phase !== "ready";
+  const p = s.progress;
+  $("progress").innerHTML = busy && p ? `<div class="bar"><i style="width:${Math.round(100 * p.done / Math.max(1, p.total))}%"></i></div><span class="dim">${STAGES[p.stage] || p.stage}: ${p.done.toLocaleString()} of ${p.total.toLocaleString()} (${Math.round(s.elapsed)} s)</span>` : "";
+  const r = s.result;
+  let html = "";
+  if (s.phase === "ready" && s.message) html += `<div class="result bad">${esc(s.message)}</div>`;
+  if (r) {
+    const basis = r.material_basis || {};
+    html += `<div class="result"><b>${r.cancelled ? "Stopped: " : ""}${r.models.toLocaleString()} models, ${r.materials.toLocaleString()} materials, ${r.images.toLocaleString()} images written.</b><br>` +
+      (r.xmodel_bin ? `${r.converted_to_bin.toLocaleString()} of ${r.models.toLocaleString()} converted to XMODEL_BIN.` : "Models are XMODEL_EXPORT (no Black Ops 3 folder set).") +
+      (r.paths_too_long ? ` <span class="bad">${r.paths_too_long} stayed XMODEL_EXPORT because their file path is over 260 characters: use a shorter export folder.</span>` : "") +
+      ` Material types: ${basis.learned || 0} from a known port, ${basis["input match"] || 0} matched by shader inputs, ${basis.fallback || 0} by fallback.` +
+      (r.images_failed ? ` <span class="bad">${r.images_failed} image(s) did not read.</span>` : "") +
+      `<br>GDT: <code>${esc(r.gdt)}</code>` + (r.prefab ? `<br>Gallery prefab: <code>${esc(r.prefab)}</code>` : "") +
+      (r.install ? `<br><span class="${r.install.ok && !(r.install.problems || []).length ? "ok" : "bad"}">${esc(r.install.message)}</span>` + (r.install.problems || []).slice(0, 4).map(x => `<br><code>${esc(x)}</code>`).join("") : "") +
+      `<br><span class="dim">Per-material details are in export_report.json in that folder.</span></div>`;
+  }
+  $("result").innerHTML = html;
+}
+async function tick() {
+  let s;
+  try { s = await api("/api/state"); } catch { return; }
+  state = s;
+  if (s.phase !== "ready" && s.phase !== "exporting" && models.length) { models = []; selected.clear(); modelsVersion = -1; rows(); }
+  if ((s.phase === "ready" || s.phase === "exporting") && s.models_version !== modelsVersion) {
+    const data = await api("/api/models");
+    models = data.models; modelsVersion = data.version; selected.clear(); setTouched = false; $("o-set").value = "bo4_" + s.map; rows();
+  }
+  folders(s.settings); maps(s); read(s); exporting(s);
+  const ready = s.phase === "ready" || s.phase === "exporting";
+  $("s-models").classList.toggle("off", !ready); $("s-export").classList.toggle("off", !ready);
+}
+$("b-folders").onclick = async () => { await api("/api/folders", { install: $("f-install").value, bo3: $("f-bo3").value, out: $("f-out").value }); foldersShown = false; tick(); };
+$("maps").onclick = async e => {
+  const b = e.target.closest("[data-map]"); if (!b) return;
+  if (state && state.phase === "exporting") return;
+  if (state && state.phase === "ready" && state.map !== b.dataset.map && selected.size && !confirm("Read " + b.dataset.map + " instead? The current selection is dropped.")) return;
+  if (state && state.phase === "reading" && state.map === b.dataset.map) return;
+  const r = await api("/api/load", { map: b.dataset.map }); if (!r.ok) alert(r.message); tick();
+};
+$("rows").onchange = e => { const k = e.target.dataset.key; if (!k) return; e.target.checked ? selected.add(k) : selected.delete(k); rows(); };
+for (const id of ["q", "c-named", "c-skipped"]) $(id).oninput = rows;
+$("b-shown").onclick = () => { for (const m of shown()) if (!m.skip) selected.add(m.key); rows(); };
+$("b-top").onclick = () => { for (const m of models.filter(m => !m.skip).sort((a, b) => b.placements - a.placements).slice(0, 200)) selected.add(m.key); rows(); };
+$("b-none").onclick = () => { selected.clear(); rows(); };
+$("o-set").oninput = () => { setTouched = true; };
+$("o-prefix").oninput = () => { if (!setTouched && state) $("o-set").value = $("o-prefix").value.trim() ? $("o-prefix").value.trim() + state.map : "bo4_" + state.map; };
+$("b-export").onclick = async () => {
+  const r = await api("/api/export", { keys: [...selected], prefix: $("o-prefix").value.trim(), set: $("o-set").value.trim(), gallery: $("o-gallery").checked, install: $("o-install").checked });
+  if (!r.ok) alert(r.message); tick();
+};
+$("b-cancel").onclick = () => api("/api/cancel", {});
+$("b-open").onclick = async () => { const r = await api("/api/open-folder", {}); if (!r.ok) alert(r.message); };
+tick(); setInterval(tick, 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+# runtime data when the plugin runs without GREYHOUND_PLUGIN_DATA (standalone / source checkout)
+plugin_data/
+__pycache__/

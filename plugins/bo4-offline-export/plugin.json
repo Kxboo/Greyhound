@@ -1,0 +1,22 @@
+{
+  "schema": "greyhound-plugin-v1",
+  "id": "bo4-offline-export",
+  "name": "Black Ops 4 Offline Export",
+  "version": "0.2.0",
+  "api": 2,
+  "description": "Pick a Black Ops 4 map and export its models, materials and images as Black Ops 3 mod-tools source (XMODEL_BIN, PNG and a GDT with material types). Reads the game's files directly: the game does not need to run.",
+  "author": "bo4_offline",
+  "games": ["black_ops_4"],
+  "runtime": "python",
+  "entry": "bo4_offline.py",
+  "requires": ["numpy", "PIL"],
+  "commands": [
+    {"name": "open", "description": "Open the map and model selector on http://127.0.0.1:8771/ (background).", "args": ["open"], "detached": true},
+    {"name": "maps", "description": "List the maps found in the Black Ops 4 install.", "args": ["maps"], "detached": false},
+    {"name": "scan", "description": "Read a map and show which zones were opened and how many models it holds (scan MAP).", "args": ["scan"], "detached": false},
+    {"name": "export", "description": "Export a map's models (export MAP [--count N] [--filter TEXT] [--prefix P] [--install-to-bo3]).", "args": ["export"], "detached": false},
+    {"name": "folders", "description": "Show or set the Black Ops 4, Black Ops 3 and export folders.", "args": ["folders"], "detached": false},
+    {"name": "doctor", "description": "What this plug-in needs and whether this PC has it (Check on the plug-in card: doctor.json).", "args": ["doctor"], "detached": false}
+  ],
+  "menu": {"label": "Offline Export...", "command": "open"}
+}
