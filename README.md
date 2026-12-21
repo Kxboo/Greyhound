@@ -8,8 +8,9 @@ capture, decoding, and conversion tools.
 - **[What's new](https://kxboo.github.io/Greyhound/)**: the patch notes of the latest release
   (21 December 2026).
 - **[Download the latest release](https://github.com/Kxboo/Greyhound/releases/latest)**: unzip
-  the whole folder and run `Greyhound.exe`. Already using it? **Diagnostics > Check for updates**
-  updates it in place and keeps your settings and exports.
+  the whole folder and run `Greyhound.exe`. After that, **Diagnostics > Check for updates** updates
+  it in place and keeps your settings and exports (builds before `cw-bo3-20261221-f` need this
+  download once).
 
 ## Build and use
 
